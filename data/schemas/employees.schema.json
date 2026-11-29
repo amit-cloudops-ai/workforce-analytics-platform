@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employees.schema.json",
+  "title": "Employee",
+  "type": "object",
+  "properties": {
+    "employee_id": {"type": "string"},
+    "name": {"type": "string"},
+    "title": {"type": "string"},
+    "department": {"type": "string", "enum": ["engineering", "product", "design", "sales", "marketing", "hr", "finance", "operations"]},
+    "manager_id": {"type": "string"},
+    "hire_date": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "termination_date": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "status": {"type": "string", "enum": ["ACTIVE", "TERMINATED"]},
+    "performance_score": {"type": "integer", "minimum": 1, "maximum": 5}
+  },
+  "required": ["employee_id", "name", "title", "department", "hire_date", "status", "performance_score"]
+}

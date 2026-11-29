@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "leave_records.schema.json",
+  "title": "Leave record",
+  "type": "object",
+  "properties": {
+    "employee_id": {"type": "string"},
+    "leave_start": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "days": {"type": "integer"},
+    "type": {"type": "string", "enum": ["annual", "sick", "casual"]}
+  },
+  "required": ["employee_id", "leave_start", "days", "type"]
+}

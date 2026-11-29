@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attrition_risk.schema.json",
+  "title": "Attrition risk item",
+  "type": "object",
+  "properties": {
+    "period": {"type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"},
+    "employee_id": {"type": "string"},
+    "name": {"type": "string"},
+    "department": {"type": "string", "enum": ["engineering", "product", "design", "sales", "marketing", "hr", "finance", "operations"]},
+    "title": {"type": "string"},
+    "risk_score": {"type": "number", "minimum": 0, "maximum": 100, "multipleOf": 0.1},
+    "band": {"type": "string", "enum": ["low", "medium", "high"]},
+    "performance_points": {"type": "number"},
+    "leave_points": {"type": "number"},
+    "tenure_points": {"type": "number"},
+    "performance_score": {"type": "integer", "minimum": 1, "maximum": 5},
+    "leave_days_12m": {"type": "number"},
+    "tenure_months": {"type": "number"},
+    "computed_at": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"}
+  },
+  "required": ["period", "employee_id", "name", "department", "title", "risk_score", "band", "performance_points", "leave_points", "tenure_points", "performance_score", "leave_days_12m", "tenure_months", "computed_at"]
+}

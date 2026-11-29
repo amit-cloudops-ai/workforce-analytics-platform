@@ -1,0 +1,4 @@
+[
+  {"period":"2026-10","employee_id":"E0002","name":"Bailey Chen","department":"engineering","title":"Engineering Director","risk_score":24.5,"band":"low","performance_points":10,"leave_points":7,"tenure_points":7.5,"performance_score":4,"leave_days_12m":3,"tenure_months":91,"computed_at":"2026-11-01T00:00:00Z"},
+  {"period":"2026-10","employee_id":"E0007","name":"Gray Wilson","department":"hr","title":"HR Analyst","risk_score":50.0,"band":"medium","performance_points":10,"leave_points":17.5,"tenure_points":22.5,"performance_score":4,"leave_days_12m":5,"tenure_months":0,"computed_at":"2026-11-01T00:00:00Z"}
+]
