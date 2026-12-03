@@ -43,9 +43,10 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | #41 | WFA-001 — governance audit | Open | Records current settings and blockers; does not claim settings are complete |
 | #42 | WFA-006 — API mocks | Open | Six endpoint mocks and OpenAPI response contract test added; CI evidence still required |
 | #43 | WFA-007 — UI direction | Open | Three visual directions proposed; project-lead selection pending |
-| #45 | WFA-041 — contract clarifications | Open | Proposed API/data/cost contract corrections; explicit lead approval required |
+| #45 | WFA-041 — contract clarifications | Open | Proposed API/data/cost contract corrections; latest CI run passed; explicit lead approval required |
+| #47 | WFA-042 — audit and roadmap realignment | Open | This audit/roadmap PR; CI was still running at the time of this snapshot |
 
-The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. No combined commit statuses were returned for the new PR heads at the time of this snapshot; treat CI as unverified until GitHub Actions shows completed green checks.
+The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #41, #42 and #43. The latest corrected head commit on PR #45 also passed all four checks; an earlier commit on that branch failed verify before the OpenAPI file was repaired. PR #47 checks were still running at the time of this snapshot. PR #1's existing CI run passed, but its review remains REQUEST_CHANGES.
 
 ## Backlog reconciliation — original 40 work items
 
