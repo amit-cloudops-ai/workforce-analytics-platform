@@ -7,7 +7,7 @@ All tables: DynamoDB, **provisioned** capacity, AWS-owned-key encryption, no PIT
 
 Seed headcount (active at reference date): engineering 26, product 8, design 6, sales 14, marketing 8, hr 5, finance 6, operations 7 = **80 active**, plus ~14 employees terminated during the last 12 months.
 
-## Capacity budget (free tier = 25 RCU + 25 WCU total, all tables)
+## Capacity budget (project design ceiling = 25 RCU + 25 WCU total across all tables; verify current account eligibility and pricing before provisioning)
 | Table | RCU | WCU |
 |---|---|---|
 | employees | 5 | 5 |
