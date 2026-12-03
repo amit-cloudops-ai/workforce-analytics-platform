@@ -32,7 +32,7 @@ Headroom of 2/2 is reserved. **Do not raise any value without updating this tabl
 | `status` | S | `ACTIVE` or `TERMINATED` |
 | `performance_score` | N | integer 1-5 (5 best) |
 
-Rules: exactly one root; every other `manager_id` exists; no cycles; managers are never terminated while they have active reports; max depth 6.
+Rules: exactly one root; every other `manager_id` exists; no cycles; managers are never terminated while they have active reports. **Hierarchy depth is measured in manager edges from the root: root depth = 0 and maximum permitted depth = 6.** A node at depth 6 is valid; a node at depth 7 is invalid.
 
 ## `leave_records` (source)
 PK `employee_id` (S), SK `leave_start` (S, `YYYY-MM-DD`). Attributes: `days` (N, whole days), `type` (`annual|sick|casual`). **A leave never spans two months** (seed guarantees it). Annual quota: **24 days per employee** (2 days/month accrual).
