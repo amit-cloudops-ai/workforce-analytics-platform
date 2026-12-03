@@ -15,8 +15,8 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 BACKLOG = Path(__file__).resolve().parent.parent / "docs" / "backlog.json"
