@@ -15,6 +15,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | WFA-005 | B | Validate and finalise data model with fixtures and schemas | - |
 | WFA-006 | C | Mock API responses from the OpenAPI contract | - |
 | WFA-007 | C | UI design direction proposal (needs lead approval before building) | - |
+| WFA-041 | ALL | Resolve contract ambiguities before v1 specification freeze | WFA-005, WFA-006, WFA-007 |
 
 ## M2 Data & Compute (Wk2)
 
@@ -707,3 +708,29 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - [ ] Step-by-step demo with expected screens
 - [ ] Talking points: architecture, free-tier design, SRE practices, AI-assisted workflow with guardrails
 - [ ] Each teammate's contribution described
+
+
+## WFA-041: Resolve contract ambiguities before v1 specification freeze
+
+**Workstream:** ALL · **Milestone:** M1 Foundation & Design · **Depends on:** WFA-005, WFA-006, WFA-007
+
+**Goal:** Resolve the contract ambiguities found during the Phase 1 review and record the v1 product/API/data decisions in an ADR. Documentation and contract changes only; no AWS resources.
+
+**Allowed paths:**
+- `docs/01-requirements.md`
+- `docs/03-data-model.md`
+- `docs/08-free-tier-guardrails.md`
+- `docs/openapi.yaml`
+- `docs/adr/0010-contract-clarifications.md`
+- `docs/BACKLOG.md`
+- `docs/backlog.json`
+
+**Acceptance criteria:**
+- [ ] Attrition top-10 means up to 10 active employees.
+- [ ] Hierarchy depth is measured in manager edges: root depth 0; maximum depth 6.
+- [ ] OpenAPI rejects invalid calendar months.
+- [ ] Attrition factors require exactly three entries.
+- [ ] Cost is a target, not a guarantee; account eligibility and current pricing are checked before AWS provisioning.
+- [ ] ADR and source-of-truth contracts are consistent.
+- [ ] Backlog Markdown and JSON both include WFA-041.
+- [ ] No implementation or AWS resource changes are included.
