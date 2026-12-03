@@ -5,65 +5,98 @@
     "medium_max": 64.9
   },
   "distribution": {
-    "low": 45,
-    "medium": 25,
-    "high": 10
+    "low": 40,
+    "medium": 32,
+    "high": 8
   },
   "employees": [
     {
       "rank": 1,
-      "employee_id": "E0021",
-      "name": "Jordan Lee",
+      "employee_id": "E0014",
+      "name": "Avery Rao",
       "department": "engineering",
       "title": "Senior Engineer",
-      "risk_score": 78.5,
+      "risk_score": 92.5,
       "band": "high",
       "factors": [
         {
           "factor": "performance",
           "input": {
-            "performance_score": 3
+            "performance_score": 1
           },
-          "weighted_points": 3
+          "weighted_points": 40
+        },
+        {
+          "factor": "leave",
+          "input": {
+            "leave_days_12m": 24,
+            "quota_12m": 24
+          },
+          "weighted_points": 35
+        },
+        {
+          "factor": "tenure",
+          "input": {
+            "tenure_months": 4
+          },
+          "weighted_points": 17.5
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "employee_id": "E0021",
+      "name": "Jordan Lee",
+      "department": "engineering",
+      "title": "Platform Engineer",
+      "risk_score": 87.5,
+      "band": "high",
+      "factors": [
+        {
+          "factor": "performance",
+          "input": {
+            "performance_score": 2
+          },
+          "weighted_points": 30
         },
         {
           "factor": "leave",
           "input": {
             "leave_days_12m": 18,
-            "quota_12m": 24
+            "quota_12m": 16
           },
-          "weighted_points": 18
+          "weighted_points": 35
         },
         {
           "factor": "tenure",
           "input": {
             "tenure_months": 8
           },
-          "weighted_points": 90
+          "weighted_points": 22.5
         }
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "employee_id": "E0044",
       "name": "Morgan Shah",
       "department": "sales",
       "title": "Sales Manager",
-      "risk_score": 72,
+      "risk_score": 70,
       "band": "high",
       "factors": [
         {
           "factor": "performance",
           "input": {
-            "performance_score": 4
+            "performance_score": 2
           },
-          "weighted_points": 2
+          "weighted_points": 30
         },
         {
           "factor": "leave",
           "input": {
-            "leave_days_12m": 12,
-            "quota_12m": 24
+            "leave_days_12m": 10,
+            "quota_12m": 20
           },
           "weighted_points": 17.5
         },
@@ -72,17 +105,17 @@
           "input": {
             "tenure_months": 10
           },
-          "weighted_points": 90
+          "weighted_points": 22.5
         }
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "employee_id": "E0038",
       "name": "Taylor Kim",
       "department": "product",
       "title": "Product Analyst",
-      "risk_score": 68.5,
+      "risk_score": 67.5,
       "band": "high",
       "factors": [
         {
@@ -90,164 +123,65 @@
           "input": {
             "performance_score": 3
           },
-          "weighted_points": 3
+          "weighted_points": 20
         },
         {
           "factor": "leave",
           "input": {
-            "leave_days_12m": 14,
+            "leave_days_12m": 24,
             "quota_12m": 24
           },
-          "weighted_points": 20.5
-        },
-        {
-          "factor": "tenure",
-          "input": {
-            "tenure_months": 18
-          },
-          "weighted_points": 70
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "employee_id": "E0061",
-      "name": "Avery Rao",
-      "department": "marketing",
-      "title": "Marketing Lead",
-      "risk_score": 64.5,
-      "band": "medium",
-      "factors": [
-        {
-          "factor": "performance",
-          "input": {
-            "performance_score": 2
-          },
-          "weighted_points": 4
-        },
-        {
-          "factor": "leave",
-          "input": {
-            "leave_days_12m": 12,
-            "quota_12m": 24
-          },
-          "weighted_points": 17.5
-        },
-        {
-          "factor": "tenure",
-          "input": {
-            "tenure_months": 15
-          },
-          "weighted_points": 70
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "employee_id": "E0017",
-      "name": "Riley Das",
-      "department": "engineering",
-      "title": "Platform Engineer",
-      "risk_score": 62,
-      "band": "medium",
-      "factors": [
-        {
-          "factor": "performance",
-          "input": {
-            "performance_score": 2
-          },
-          "weighted_points": 4
-        },
-        {
-          "factor": "leave",
-          "input": {
-            "leave_days_12m": 12,
-            "quota_12m": 24
-          },
-          "weighted_points": 18
-        },
-        {
-          "factor": "tenure",
-          "input": {
-            "tenure_months": 28
-          },
-          "weighted_points": 60
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "employee_id": "E0052",
-      "name": "Casey Nair",
-      "department": "finance",
-      "title": "Finance Analyst",
-      "risk_score": 59.5,
-      "band": "medium",
-      "factors": [
-        {
-          "factor": "performance",
-          "input": {
-            "performance_score": 1
-          },
-          "weighted_points": 5
-        },
-        {
-          "factor": "leave",
-          "input": {
-            "leave_days_12m": 12,
-            "quota_12m": 24
-          },
-          "weighted_points": 17.5
-        },
-        {
-          "factor": "tenure",
-          "input": {
-            "tenure_months": 42
-          },
-          "weighted_points": 60
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "employee_id": "E0073",
-      "name": "Jamie Chen",
-      "department": "operations",
-      "title": "Operations Lead",
-      "risk_score": 54,
-      "band": "medium",
-      "factors": [
-        {
-          "factor": "performance",
-          "input": {
-            "performance_score": 2
-          },
-          "weighted_points": 6
-        },
-        {
-          "factor": "leave",
-          "input": {
-            "leave_days_12m": 12,
-            "quota_12m": 24
-          },
-          "weighted_points": 18
+          "weighted_points": 35
         },
         {
           "factor": "tenure",
           "input": {
             "tenure_months": 30
           },
-          "weighted_points": 50
+          "weighted_points": 12.5
         }
       ]
     },
     {
-      "rank": 8,
-      "employee_id": "E0007",
-      "name": "Gray Wilson",
-      "department": "hr",
-      "title": "HR Analyst",
-      "risk_score": 50,
+      "rank": 5,
+      "employee_id": "E0061",
+      "name": "Casey Nair",
+      "department": "finance",
+      "title": "Finance Analyst",
+      "risk_score": 53.8,
+      "band": "medium",
+      "factors": [
+        {
+          "factor": "performance",
+          "input": {
+            "performance_score": 3
+          },
+          "weighted_points": 20
+        },
+        {
+          "factor": "leave",
+          "input": {
+            "leave_days_12m": 18,
+            "quota_12m": 24
+          },
+          "weighted_points": 26.3
+        },
+        {
+          "factor": "tenure",
+          "input": {
+            "tenure_months": 48
+          },
+          "weighted_points": 7.5
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "employee_id": "E0017",
+      "name": "Riley Das",
+      "department": "engineering",
+      "title": "Engineer",
+      "risk_score": 53.8,
       "band": "medium",
       "factors": [
         {
@@ -260,8 +194,74 @@
         {
           "factor": "leave",
           "input": {
-            "leave_days_12m": 5,
+            "leave_days_12m": 18,
             "quota_12m": 24
+          },
+          "weighted_points": 26.3
+        },
+        {
+          "factor": "tenure",
+          "input": {
+            "tenure_months": 18
+          },
+          "weighted_points": 17.5
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "employee_id": "E0052",
+      "name": "Jamie Chen",
+      "department": "operations",
+      "title": "Operations Lead",
+      "risk_score": 46.7,
+      "band": "medium",
+      "factors": [
+        {
+          "factor": "performance",
+          "input": {
+            "performance_score": 4
+          },
+          "weighted_points": 10
+        },
+        {
+          "factor": "leave",
+          "input": {
+            "leave_days_12m": 20,
+            "quota_12m": 24
+          },
+          "weighted_points": 29.2
+        },
+        {
+          "factor": "tenure",
+          "input": {
+            "tenure_months": 48
+          },
+          "weighted_points": 7.5
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "employee_id": "E0073",
+      "name": "Gray Wilson",
+      "department": "hr",
+      "title": "HR Analyst",
+      "risk_score": 45,
+      "band": "medium",
+      "factors": [
+        {
+          "factor": "performance",
+          "input": {
+            "performance_score": 4
+          },
+          "weighted_points": 10
+        },
+        {
+          "factor": "leave",
+          "input": {
+            "leave_days_12m": 8,
+            "quota_12m": 16
           },
           "weighted_points": 17.5
         },
@@ -270,7 +270,7 @@
           "input": {
             "tenure_months": 0
           },
-          "weighted_points": 90
+          "weighted_points": 17.5
         }
       ]
     },
@@ -280,30 +280,30 @@
       "name": "Drew Patel",
       "department": "design",
       "title": "Product Designer",
-      "risk_score": 42.5,
-      "band": "medium",
+      "risk_score": 35,
+      "band": "low",
       "factors": [
         {
           "factor": "performance",
           "input": {
-            "performance_score": 4
+            "performance_score": 5
           },
-          "weighted_points": 12
+          "weighted_points": 0
         },
         {
           "factor": "leave",
           "input": {
-            "leave_days_12m": 7,
+            "leave_days_12m": 12,
             "quota_12m": 24
           },
-          "weighted_points": 10.5
+          "weighted_points": 17.5
         },
         {
           "factor": "tenure",
           "input": {
-            "tenure_months": 36
+            "tenure_months": 12
           },
-          "weighted_points": 50
+          "weighted_points": 17.5
         }
       ]
     },
@@ -311,32 +311,32 @@
       "rank": 10,
       "employee_id": "E0049",
       "name": "Quinn Singh",
-      "department": "sales",
-      "title": "Account Executive",
-      "risk_score": 38,
+      "department": "marketing",
+      "title": "Marketing Specialist",
+      "risk_score": 32.3,
       "band": "low",
       "factors": [
         {
           "factor": "performance",
           "input": {
-            "performance_score": 4
+            "performance_score": 3
           },
-          "weighted_points": 14
+          "weighted_points": 20
         },
         {
           "factor": "leave",
           "input": {
-            "leave_days_12m": 10,
+            "leave_days_12m": 5,
             "quota_12m": 24
           },
-          "weighted_points": 14
+          "weighted_points": 7.3
         },
         {
           "factor": "tenure",
           "input": {
-            "tenure_months": 54
+            "tenure_months": 60
           },
-          "weighted_points": 30
+          "weighted_points": 5
         }
       ]
     }
