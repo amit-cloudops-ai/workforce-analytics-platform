@@ -92,13 +92,17 @@ def test_apply_updates_existing_issue_and_pr_and_creates_missing_issue():
     assert runner.call_args_list[2].args[:4] == ("issue", "create", "--repo", "org/repo")
 
 
-def test_duplicate_work_item_across_issue_and_pr_is_rejected():
-    import pytest
+def test_same_work_item_issue_and_pr_are_both_updated_without_creating_duplicate():
+    plan = build_plan(
+        sample_data(),
+        existing_issues=[{"number": 2, "title": "WFA-001: Repo governance"}],
+        existing_prs=[
+            {"number": 41, "title": "WFA-001: Record governance audit"},
+            {"number": 1, "title": "WFA-005: Add schemas"},
+        ],
+        existing_milestones=[{"title": "M1 Foundation"}],
+    )
 
-    with pytest.raises(ValueError, match="both issue and PR"):
-        build_plan(
-            sample_data(),
-            existing_issues=[{"number": 2, "title": "WFA-005: duplicate"}],
-            existing_prs=[{"number": 1, "title": "WFA-005: existing PR"}],
-            existing_milestones=[],
-        )
+    wfa001_actions = [a for a in plan if a.get("id") == "WFA-001"]
+    assert {a["action"] for a in wfa001_actions} == {"update_issue", "update_pr"}
+    assert not any(a.get("id") == "WFA-001" and a["action"] == "create_issue" for a in plan)
