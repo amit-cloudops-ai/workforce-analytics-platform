@@ -83,6 +83,7 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 3. Create dev and prod environments; require amit-cloudops-ai approval for prod and restrict deployment tags to v*.
 4. Enable secret scanning and push protection.
 5. Create the Actions variables only after the AWS roles exist in the later AWS bootstrap phase. Do not add AWS credentials or placeholder ARNs.
-6. Capture screenshots of the ruleset, collaborators, environments and security settings in the WFA-001 evidence.
+6. After WFA-043 merges, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the four milestones/labels and sync the existing WFA issues and PRs. Do not run the current main-branch version before WFA-043 merges; it does not reconcile existing PRs or apply labels/milestones to existing issues.
+7. Capture screenshots of the ruleset, collaborators, environments and security settings in the WFA-001 evidence.
 
 **Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, collaborator permissions, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
