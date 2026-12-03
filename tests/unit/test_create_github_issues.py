@@ -1,8 +1,16 @@
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
 from unittest.mock import Mock
 
-from scripts.create_github_issues import build_plan, execute_plan
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "create_github_issues.py"
+SPEC = importlib.util.spec_from_file_location("create_github_issues", SCRIPT_PATH)
+assert SPEC is not None and SPEC.loader is not None
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+build_plan = MODULE.build_plan
+execute_plan = MODULE.execute_plan
 
 
 def sample_data():
@@ -68,7 +76,13 @@ def test_dry_run_never_calls_mutating_github_commands():
     plan = [
         {"action": "ensure_label", "name": "task", "color": "0e8a16"},
         {"action": "create_milestone", "title": "M1 Foundation"},
-        {"action": "update_issue", "number": 2, "id": "WFA-001", "labels": ["task"], "milestone": "M1 Foundation"},
+        {
+            "action": "update_issue",
+            "number": 2,
+            "id": "WFA-001",
+            "labels": ["task"],
+            "milestone": "M1 Foundation",
+        },
     ]
 
     execute_plan(plan, "org/repo", apply=False, runner=runner)
@@ -79,9 +93,28 @@ def test_dry_run_never_calls_mutating_github_commands():
 def test_apply_updates_existing_issue_and_pr_and_creates_missing_issue():
     runner = Mock()
     plan = [
-        {"action": "update_issue", "number": 2, "id": "WFA-001", "labels": ["task", "ws:A"], "milestone": "M1"},
-        {"action": "update_pr", "number": 1, "id": "WFA-005", "labels": ["task", "ws:B"], "milestone": "M1"},
-        {"action": "create_issue", "id": "WFA-006", "title": "WFA-006: Mocks", "labels": ["task", "ws:C"], "milestone": "M2", "body": "body"},
+        {
+            "action": "update_issue",
+            "number": 2,
+            "id": "WFA-001",
+            "labels": ["task", "ws:A"],
+            "milestone": "M1",
+        },
+        {
+            "action": "update_pr",
+            "number": 1,
+            "id": "WFA-005",
+            "labels": ["task", "ws:B"],
+            "milestone": "M1",
+        },
+        {
+            "action": "create_issue",
+            "id": "WFA-006",
+            "title": "WFA-006: Mocks",
+            "labels": ["task", "ws:C"],
+            "milestone": "M2",
+            "body": "body",
+        },
     ]
 
     execute_plan(plan, "org/repo", apply=True, runner=runner)
@@ -103,6 +136,9 @@ def test_same_work_item_issue_and_pr_are_both_updated_without_creating_duplicate
         existing_milestones=[{"title": "M1 Foundation"}],
     )
 
-    wfa001_actions = [a for a in plan if a.get("id") == "WFA-001"]
-    assert {a["action"] for a in wfa001_actions} == {"update_issue", "update_pr"}
-    assert not any(a.get("id") == "WFA-001" and a["action"] == "create_issue" for a in plan)
+    wfa001_actions = [action for action in plan if action.get("id") == "WFA-001"]
+    assert {action["action"] for action in wfa001_actions} == {"update_issue", "update_pr"}
+    assert not any(
+        action.get("id") == "WFA-001" and action["action"] == "create_issue"
+        for action in plan
+    )
