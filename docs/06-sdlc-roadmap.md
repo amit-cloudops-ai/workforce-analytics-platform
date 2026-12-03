@@ -1,34 +1,54 @@
-# 06. SDLC roadmap (zero to hero)
+# 06. SDLC roadmap — GitHub first, AWS second
 
-Timeline assumes **4 weeks** and can be stretched; phase order and exit criteria must not change. Each phase maps to a GitHub milestone and to issues in [`BACKLOG.md`](BACKLOG.md).
+**Non-negotiable sequencing rule:** Complete Phases 0–7 in GitHub before creating AWS infrastructure. Phase 7 is the formal release-readiness gate. AWS account bootstrap and resource provisioning begin only after that gate passes.
 
-| Phase | Wk | Goal | Exit criteria (all must be true) |
+The original backlog IDs remain the execution source of truth. This roadmap changes the order in which AWS-specific work is allowed to begin; it does not waive any acceptance criteria.
+
+## Part A — GitHub-first product delivery
+
+| Phase | Goal | Primary work items | Exit criteria |
 |---|---|---|---|
-| **0 Requirements** | 1 | Scope agreed | Charter + requirements merged; issues and milestones created |
-| **1 Design** | 1 | Contracts frozen | `openapi.yaml`, data model, scoring, architecture, ADRs merged; design direction for UI approved by lead |
-| **2 Foundation** | 1 | Pipeline to AWS works | Branch protection on; AWS bootstrap done; Terraform skeleton validates in CI; deploy workflow assumes OIDC role and applies an empty dev stack |
-| **3 Data layer** | 2 | Data exists | 5 tables via Terraform within 23/23 capacity; seed script deterministic and passing validation tests |
-| **4 Compute** | 2 | Metrics computed | Aggregator + risk scoring unit-tested; golden test green; EventBridge runs it daily in dev; `analytics` holds 12 months |
-| **5 API + Auth** | 3 | Secure API | Cognito pool/groups/client; HTTP API with JWT authorizer; all 6 routes pass contract tests; non-group user gets 403 |
-| **6 Frontend** | 3 | Dashboard usable | Visual direction approved; login works; 4+ chart types, sortable table, org chart, health widget; served via CloudFront |
-| **7 Observability** | 4 | Operable | Alarms + SNS email; budget alerts; health widget live; runbook written |
-| **8 Hardening** | 4 | Production-ready | IAM least-privilege review; secret scan clean; checkov reviewed; smoke test + game day completed on dev |
-| **9 Release** | 4 | Live | `v1.0.0` tag; approved prod deploy; DoD fully ticked; demo script + screenshots in README |
+| **0. Repository audit and governance** | Establish a controlled, auditable repository and team workflow | WFA-001, WFA-042 | Main-branch protection, required reviews/checks, collaborator permissions, GitHub environments/security settings verified; all 40 original backlog items tracked; team workstreams claimed; README status accurate |
+| **1. Product specification and architecture freeze** | Agree one product, data model, API contract and visual direction | WFA-005, WFA-006, WFA-007, WFA-041 | Data schemas/fixtures reviewed; six API mocks validate against OpenAPI; one UI direction approved; requirements, scoring, data model, API and ADRs approved and frozen |
+| **2. Data layer and data quality** | Build a reproducible, locally testable workforce dataset | WFA-009, WFA-010 | Deterministic seed generator; synthetic data only; hierarchy and referential integrity tests; moto coverage; reproducible checksum; no AWS required |
+| **3. Analytics and intelligence engine** | Implement all workforce calculations | WFA-011 through WFA-016 | Headcount, hires, departures, leave, funnel and attrition calculations implemented; idempotent 12-month aggregation; golden tests pass |
+| **4. Backend APIs and application authorisation** | Implement the six API endpoints and shared security logic | WFA-019 through WFA-022, WFA-024 | Shared auth/error/response library; API handlers; contract tests; unauthenticated and wrong-group cases proven locally; no AWS deployment |
+| **5. Frontend and dashboard** | Build the complete user-facing product | WFA-026 through WFA-031 | All seven dashboard areas implemented against mocks and API contracts; responsive layouts; loading, empty and error states; approved visual direction followed |
+| **6. Full testing, security and reliability** | Prove application quality before AWS | WFA-033, WFA-035 (static checks and policy design) | Unit, integration, contract, frontend, regression and resilience tests pass; secret/dependency/SAST/IaC scans reviewed; accessibility pass; no unresolved critical/high findings without approved exception |
+| **7. GitHub release-readiness review** | Freeze and approve the release candidate before AWS | WFA-003 plus all preceding work | Protected main; required checks green; all code reviewed and merged; Terraform skeleton formats/validates without creating resources; docs and runbooks complete; release-readiness report approved; no AWS infrastructure created |
 
-## Parallelism rules
-- Phase 1 contracts unblock everyone. Nobody builds before they are merged.
-- **Frontend (C)** builds against `frontend/mock/*.json` (generated from the OpenAPI examples) so it never waits for the API.
-- **API (C)** builds against seeded dev tables or `moto`, so it never waits for the aggregator, but the metric names in `03-data-model.md` are fixed.
-- **Platform (A)** modules are written to the outputs contract in `02-architecture.md`.
+### Phase 0 and Phase 1 rules
 
-## Gates between phases
-Lead reviews the phase's exit criteria checklist in the milestone and closes the milestone. Next phase PRs are not merged before.
+- One backlog item = one branch = one PR.
+- Do not merge teammate work without reviewing its code, tests, CI evidence and allowed-path scope.
+- Do not mark work complete from a README statement alone.
+- Contract changes require an ADR, producer/consumer review, tests and project-lead approval.
+- WFA-026 frontend implementation cannot begin until WFA-007 visual direction is approved.
+- WFA-005 remains subject to the requested hierarchy-depth test correction and contract clarification.
+- Workstream owners must claim their areas through PRs; CODEOWNERS must reflect confirmed ownership, not proposed assignments.
 
-## Release process
-1. All DoD items green on dev.
-2. Lead tags `v1.0.0` on `main`.
-3. Actions → deploy → `Run workflow` → environment `prod`, ref = the tag → approve.
-4. Run the smoke test against prod; tick DoD.
+## Part B — AWS account and production delivery
 
-## Rollback
-Re-run the deploy workflow on the previous tag. Data is derived and re-creatable (re-run aggregator). No stateful destroy on rollback.
+| Phase | Goal | Primary work items | Exit criteria |
+|---|---|---|---|
+| **8. AWS account and cost-readiness** | Prove the account can host the intended design within the approved budget | WFA-002 | Account plan, credits and expiry recorded; service eligibility and regional pricing verified; MFA, budgets and billing alerts configured; OIDC trust design approved; no application stack deployed yet |
+| **9. Infrastructure as Code** | Build the serverless infrastructure from reviewed Terraform | WFA-008, WFA-017, WFA-018, WFA-023, WFA-025, WFA-032, WFA-034 | Dev/prod Terraform modules validate; provisioned DynamoDB capacity stays within the approved design ceiling; Cognito, Lambda, API, S3/CloudFront, schedules and monitoring have least-privilege policies; plans reviewed before apply |
+| **10. CI/CD and controlled deployment** | Prove repeatable deployment using GitHub OIDC | WFA-004, WFA-035 (role hardening) | CI plan is reviewable; dev deploys through OIDC; no static AWS keys; production deploy restricted to version tags and protected approval; rollback path tested |
+| **11. Production verification and release** | Prove the live system and publish v1.0.0 | WFA-036, WFA-037, WFA-038, WFA-039, WFA-040 | Game day and smoke tests pass; HTTPS, auth, role restrictions, APIs, aggregation, monitoring, backup/recovery and cost controls verified; DoD evidence complete; release tag and demo documentation published |
+
+## Workstream parallelism
+
+- Workstream A — Platform: can prepare Terraform and CI configuration in GitHub, but must not provision AWS before Phase 8/9.
+- Workstream B — Data: can implement schemas, seed logic, analytics and golden tests locally.
+- Workstream C — API and frontend: can build against the OpenAPI contract and checked-in mocks.
+- Amit remains project lead and integration owner. Workstream ownership is not considered assigned until the owner claims it in docs/07-team-and-workstreams.md and the matching CODEOWNERS entries are updated.
+
+## Release and rollback
+
+1. Complete all Phase 0–7 exit criteria and approve the release-readiness report.
+2. Complete account and cost-readiness before creating application resources.
+3. Deploy dev through OIDC, validate, then deploy production from an approved version tag.
+4. Verify the production Definition of Done with evidence.
+5. Roll back application releases using the previous approved tag. Do not destroy stateful resources as a routine rollback.
+
+**AWS gate:** No AWS infrastructure deployment before Phase 7 is formally approved.
