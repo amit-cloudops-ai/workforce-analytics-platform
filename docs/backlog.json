@@ -846,6 +846,37 @@
       "depends_on": [
         "WFA-039"
       ]
+    },
+    {
+      "id": "WFA-041",
+      "workstream": "ALL",
+      "milestone": "M1 Foundation & Design (Wk1)",
+      "title": "Resolve contract ambiguities before v1 specification freeze",
+      "goal": "Resolve the contract ambiguities found during the Phase 1 review and record the v1 product/API/data decisions in an ADR. Documentation and contract changes only; no AWS resources.",
+      "paths": [
+        "docs/01-requirements.md",
+        "docs/03-data-model.md",
+        "docs/08-free-tier-guardrails.md",
+        "docs/openapi.yaml",
+        "docs/adr/0010-contract-clarifications.md",
+        "docs/BACKLOG.md",
+        "docs/backlog.json"
+      ],
+      "acceptance": [
+        "Attrition top-10 means up to 10 active employees, never more than 10.",
+        "Hierarchy depth is measured in manager edges: root depth 0; maximum depth 6.",
+        "OpenAPI rejects invalid calendar months in shared schema and query parameters.",
+        "Attrition factor array requires exactly three entries.",
+        "Cost is a target, not a guarantee; verify account eligibility, usage and current pricing before AWS provisioning.",
+        "ADR records decisions and source-of-truth documents are consistent.",
+        "Backlog Markdown and JSON both include WFA-041.",
+        "No implementation or AWS resource changes are included."
+      ],
+      "depends_on": [
+        "WFA-005",
+        "WFA-006",
+        "WFA-007"
+      ]
     }
   ]
 }
