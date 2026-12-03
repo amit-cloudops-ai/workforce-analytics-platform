@@ -2,10 +2,10 @@
 
 **Repo:** https://github.com/amit-cloudops-ai/workforce-analytics-platform
 **Team:** Amit (lead), Sushmitha M (@sush-kush), GopiKrishna (@dggk78)
-**Timeline:** 4 weeks (adjustable) · **Budget:** $0 (AWS free tier) · **Region:** ap-south-1
+**Timeline:** 4 weeks (adjustable) · **Cost objective:** target $0 where eligible, not guaranteed · **Target region:** ap-south-1 (subject to service and account eligibility)
 
 ## What we are building
-A real, production-deployed analytics dashboard for HR and leadership: headcount trends (hires vs departures), leave utilisation, recruitment funnel, top-10 attrition risk with explanations, a live org chart, and a system-health panel. Data is dummy (80 employees). Everything is serverless on AWS free tier, built with Terraform, deployed with GitHub Actions, secured with Cognito.
+A production-targeted analytics dashboard for HR and leadership (not yet deployed): headcount trends (hires vs departures), leave utilisation, recruitment funnel, top-10 attrition risk with explanations, a live org chart, and a system-health panel. Data is dummy (80 employees). The target architecture is serverless and cost-constrained, built with Terraform, deployed through GitHub Actions and secured with Cognito. AWS eligibility and pricing must be verified before provisioning.
 
 ## What "done" means
 The checklist in `docs/12-definition-of-done.md`. We keep working until every box is ticked on prod.
@@ -33,5 +33,5 @@ Amit remains lead and integration owner whichever you choose. If two people want
 ## First 48 hours
 - Everyone: accept the repo invite, read the charter, requirements, architecture, and your workstream section.
 - Everyone: claim a workstream (PR to doc 07 + CODEOWNERS).
-- Amit: AWS and GitHub bootstrap (`docs/09`), create issues/milestones.
+- Amit: complete GitHub governance and product-contract gates first. AWS account bootstrap starts only after Phase 7 release readiness.
 - B and C: start Phase 1 issues (WFA-005, WFA-006, WFA-007).
