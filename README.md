@@ -8,17 +8,17 @@
   />
 </p>
 
-**A production-deployed, serverless analytics layer that turns raw HR data into decisions.**
+**A serverless workforce analytics platform being built for a controlled production deployment.**
 A daily pipeline aggregates workforce metrics and computes a transparent attrition-risk score per employee. A Cognito-protected dashboard visualises headcount, leave, recruitment and risk, with an interactive org chart and a live system-health panel. Everything is infrastructure-as-code, deployed through CI/CD using GitHub OIDC, and designed to run inside the AWS free tier.
 
 | | |
 |---|---|
-| **Status** | Phase 0-2 (planning and foundation). See [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md) |
+| **Status** | Pre-production. GitHub-first implementation and review are in progress; no production deployment has been verified. See [`docs/13-phase-0-audit.md`](docs/13-phase-0-audit.md) and [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md). |
 | **Region** | `ap-south-1` (Mumbai) |
-| **Cost target** | $0 (AWS free tier). See [`docs/08-free-tier-guardrails.md`](docs/08-free-tier-guardrails.md) |
+| **Cost objective** | Target $0 where account eligibility and current service allowances permit; not a guaranteed bill. See [`docs/08-free-tier-guardrails.md`](docs/08-free-tier-guardrails.md). |
 | **Team** | [@amit-cloudops-ai](https://github.com/amit-cloudops-ai) (lead), [@sush-kush](https://github.com/sush-kush), [@dggk78](https://github.com/dggk78) |
 
-## What it shows
+## Planned dashboard capabilities
 
 - **Headcount trend:** monthly hires vs departures per department
 - **Leave utilisation:** % of leave quota used per department, current month vs 3-month average
@@ -29,7 +29,7 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 
 ## Architecture
 
-The image above is the high-level AWS deployment view. The Mermaid diagram below is retained as the editable logical data-flow view.
+The image above is the target AWS architecture, not evidence of a live deployment. The Mermaid diagram below is the editable logical data-flow view.
 
 ```mermaid
 flowchart LR
@@ -61,11 +61,11 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 |---|---|
 | `docs/` | The full plan: charter, requirements, architecture, data model, scoring, API contract, roadmap, runbook |
 | `docs/adr/` | Architecture Decision Records |
-| `infra/` | Terraform (`bootstrap/`, `envs/dev`, `envs/prod`, `modules/*`) |
-| `services/` | Lambda code (`aggregator`, `health_snapshot`, `api_*`, `shared`) |
-| `data/` | Deterministic seed script and fixtures |
-| `frontend/` | Static single-page dashboard (Chart.js + D3 via CDN) |
-| `tests/` | `unit/`, `contract/`, `golden/` |
+| `infra/` | Terraform scaffolding and module placeholders; deployment implementation is pending |
+| `services/` | Lambda service directories and README placeholders; handlers are pending |
+| `data/` | Data README; schemas and fixtures are under review in WFA-005 |
+| `frontend/` | Frontend scaffold; mock API responses are under review in WFA-006 |
+| `tests/` | Test scaffolding; coverage is being added with each work item |
 | `scripts/` | `verify.sh`, `package.sh`, `create_github_issues.py` |
 | `AGENTS.md` | **Rules every AI/human contributor must follow** |
 
