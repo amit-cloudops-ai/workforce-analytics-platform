@@ -16,7 +16,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 BACKLOG = Path(__file__).resolve().parent.parent / "docs" / "backlog.json"
 WORK_ITEM_RE = re.compile(r"^(WFA-\d{3}):")
