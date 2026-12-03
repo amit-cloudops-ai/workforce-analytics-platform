@@ -46,7 +46,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | #45 | WFA-041 — contract clarifications | Open | Proposed API/data/cost contract corrections; latest CI run passed; explicit lead approval required |
 | #47 | WFA-042 — audit and roadmap realignment | Open | This audit/roadmap PR; CI was still running at the time of this snapshot |
 
-The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #41, #42 and #43. The latest corrected head commit on PR #45 also passed all four checks; an earlier commit on that branch failed verify before the OpenAPI file was repaired. PR #47 checks were still running at the time of this snapshot. PR #1's existing CI run passed, but its review remains REQUEST_CHANGES.
+The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #41, #42 and #43. The latest corrected head commit on PR #45 also passed all four checks; an earlier commit on that branch failed verify before the OpenAPI file was repaired. PR #47's latest head also passed all four required checks. CI evidence is therefore green on PRs #41, #42, #43, #45 and #47; the WFA-005 review state remains REQUEST_CHANGES. PR #1's existing CI run passed, but its review remains REQUEST_CHANGES.
 
 ## Backlog reconciliation — original 40 work items
 
