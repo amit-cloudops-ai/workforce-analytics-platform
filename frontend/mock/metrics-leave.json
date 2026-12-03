@@ -1,0 +1,54 @@
+{
+  "month": "2026-11",
+  "departments": [
+    {
+      "slug": "engineering",
+      "name": "Engineering",
+      "utilisation_pct": 72.4,
+      "three_month_avg_pct": 68.1
+    },
+    {
+      "slug": "product",
+      "name": "Product",
+      "utilisation_pct": 61.5,
+      "three_month_avg_pct": 58.7
+    },
+    {
+      "slug": "design",
+      "name": "Design",
+      "utilisation_pct": 66.7,
+      "three_month_avg_pct": 62
+    },
+    {
+      "slug": "sales",
+      "name": "Sales",
+      "utilisation_pct": 78.6,
+      "three_month_avg_pct": 71.2
+    },
+    {
+      "slug": "marketing",
+      "name": "Marketing",
+      "utilisation_pct": 55,
+      "three_month_avg_pct": 57.4
+    },
+    {
+      "slug": "hr",
+      "name": "Human Resources",
+      "utilisation_pct": 48,
+      "three_month_avg_pct": 52.3
+    },
+    {
+      "slug": "finance",
+      "name": "Finance",
+      "utilisation_pct": 63.3,
+      "three_month_avg_pct": 60.1
+    },
+    {
+      "slug": "operations",
+      "name": "Operations",
+      "utilisation_pct": 70,
+      "three_month_avg_pct": 66.8
+    }
+  ],
+  "generated_at": "2026-12-03T04:30:00Z"
+}
