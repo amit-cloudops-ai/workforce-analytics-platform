@@ -135,14 +135,20 @@ def execute_plan(
         if kind == "ensure_label":
             print(f"label: {action['name']}")
             if apply:
-                runner("label", "create", action["name"], "--color", action["color"], "--repo", repo, "--force")
+                runner(
+                    "label", "create", action["name"], "--color", action["color"],
+                    "--repo", repo, "--force"
+                )
         elif kind == "create_milestone":
             print(f"milestone: {action['title']}")
             if apply:
                 runner("api", f"repos/{repo}/milestones", "-f", f"title={action['title']}")
         elif kind in {"update_issue", "update_pr"}:
             noun = "issue" if kind == "update_issue" else "PR"
-            print(f"update {noun} #{action['number']} ({action['id']}): labels + milestone {action['milestone']}")
+            print(
+                f"update {noun} #{action['number']} ({action['id']}): "
+                f"labels + milestone {action['milestone']}"
+            )
             if apply:
                 runner(
                     "issue" if kind == "update_issue" else "pr",
@@ -180,7 +186,11 @@ def execute_plan(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", help="owner/name (default: from backlog.json)")
-    parser.add_argument("--apply", action="store_true", help="create/update GitHub metadata (default: dry run)")
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="create/update GitHub metadata (default: dry run)",
+    )
     args = parser.parse_args()
 
     data = json.loads(BACKLOG.read_text(encoding="utf-8"))
