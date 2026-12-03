@@ -1,19 +1,19 @@
 # 08. Free-tier guardrails
 
-> AWS changes free-tier terms. **Before building**, open Billing and Cost Management → Free Tier and note (a) whether the account is on the newer time-limited free plan or the older 12-month model, and (b) the expiry date. Re-check monthly.
+> AWS pricing, Free Tier eligibility and account-plan terms change. **Before provisioning anything**, inspect the account's current plan, remaining credits, expiry date, region-specific service eligibility and usage quotas. Record the evidence and re-check before each deployment and monthly. Do not assume the historical 12-month Free Tier model or an always-verify current IAM, Budgets and STS pricing/limits allowance applies.
 
 ## Allowed services (and how we stay free)
-| Service | Our usage | Limit we respect |
+| Service | Our intended usage | Cost-control assumption to verify before provisioning |
 |---|---|---|
-| Lambda | 5 functions, arm64, ≤512 MB | well under 1M requests / 400k GB-s monthly |
-| DynamoDB | 5 tables, **provisioned** | ≤ 25 RCU + 25 WCU total (doc 03); storage ≪ 25 GB |
-| API Gateway (HTTP API) | 6 routes, throttled | low request volume; watch the free-tier counter |
-| S3 | 2 buckets (site, tf state), tiny | small storage and requests |
-| CloudFront | 1 distribution | always-free monthly transfer/requests |
-| Cognito | 1 user pool, a handful of users | stay on Lite/Essentials, **never Plus** |
-| EventBridge Scheduler | 2 schedules | free quota |
-| CloudWatch | Logs (14-day retention), metrics, ≤10 alarms, EMF custom metrics ≤10 | stay under free quotas |
-| SNS | email alerts | free email quota |
+| Lambda | 5 functions, arm64, ≤512 MB | verify current account quota and regional pricing; keep requests and duration minimal |
+| DynamoDB | 5 tables, **provisioned** | provisioned capacity is constrained to 25 RCU + 25 WCU total by our design; verify current pricing and free allowance |
+| API Gateway (HTTP API) | 6 routes, throttled | verify current HTTP API pricing and any applicable free allowance; keep request volume low |
+| S3 | 2 buckets (site, tf state), tiny | verify storage, request and transfer pricing; keep both buckets minimal |
+| CloudFront | 1 distribution | verify current CloudFront free allowance and data-transfer pricing; set usage alarms |
+| Cognito | 1 user pool, a handful of users | verify current Cognito feature-tier pricing and free allowance; do not enable paid features without approval |
+| EventBridge Scheduler | 2 schedules | verify current scheduler pricing and free allowance |
+| CloudWatch | Logs (14-day retention), metrics, ≤10 alarms, EMF custom metrics ≤10 | verify log ingestion, retention, metrics and alarm pricing |
+| SNS | email alerts | verify current SNS email notification pricing and quotas |
 | IAM, Budgets (≤2 free budgets), STS | | free |
 
 ## Banned (cost money or add risk)
