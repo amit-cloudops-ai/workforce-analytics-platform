@@ -81,10 +81,6 @@ def build_plan(
 ) -> list[dict[str, Any]]:
     issue_index = index_work_items(existing_issues)
     pr_index = index_work_items(existing_prs)
-    duplicate_ids = set(issue_index) & set(pr_index)
-    if duplicate_ids:
-        raise ValueError("Work item exists as both issue and PR: " + ", ".join(sorted(duplicate_ids)))
-
     plan: list[dict[str, Any]] = []
     for name, color in data["labels"].items():
         plan.append({"action": "ensure_label", "name": name, "color": color})
@@ -97,7 +93,9 @@ def build_plan(
     for item in data["issues"]:
         item_id = item["id"]
         labels = ["task", data["workstream_labels"][item["workstream"]]]
+        found_existing = False
         if item_id in issue_index:
+            found_existing = True
             plan.append({
                 "action": "update_issue",
                 "number": issue_index[item_id]["number"],
@@ -105,7 +103,8 @@ def build_plan(
                 "labels": labels,
                 "milestone": item["milestone"],
             })
-        elif item_id in pr_index:
+        if item_id in pr_index:
+            found_existing = True
             plan.append({
                 "action": "update_pr",
                 "number": pr_index[item_id]["number"],
@@ -113,7 +112,7 @@ def build_plan(
                 "labels": labels,
                 "milestone": item["milestone"],
             })
-        else:
+        if not found_existing:
             plan.append({
                 "action": "create_issue",
                 "id": item_id,
