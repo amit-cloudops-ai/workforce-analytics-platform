@@ -17,7 +17,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import Any
 
-from boto3.dynamodb.types import TypeSerializer
+from botocore.exceptions import ClientError
 
 REFERENCE_DATE = date(2026, 11, 27)
 RANDOM_SEED = 42
@@ -299,39 +299,39 @@ def dataset_checksum(dataset: dict[str, list[dict[str, Any]]]) -> str:
 
 
 def _write_batch_with_backoff(
-    table: Any, requests: list[dict[str, Any]], max_attempts: int = 8
+    table: Any,
+    items: list[dict[str, Any]],
+    key_fields: tuple[str, ...],
+    max_attempts: int = 8,
 ) -> None:
-    """Submit one DynamoDB batch and retry unprocessed items exponentially."""
-    serializer = TypeSerializer()
-    pending = [
-        {
-            "PutRequest": {
-                "Item": {
-                    key: serializer.serialize(value)
-                    for key, value in request["PutRequest"]["Item"].items()
-                }
-            }
-        }
-        for request in requests
-    ]
+    """Write one bounded batch, retrying throttling with exponential backoff.
+
+    Table.batch_writer retries DynamoDB UnprocessedItems. The outer retry handles
+    throttling exceptions; PutItem overwrite semantics make a replay safe.
+    """
+    retryable_codes = {
+        "ProvisionedThroughputExceededException",
+        "ThrottlingException",
+        "RequestLimitExceeded",
+        "InternalServerError",
+    }
     for attempt in range(max_attempts):
-        response = table.meta.client.batch_write_item(
-            RequestItems={table.name: pending}
-        )
-        pending = response.get("UnprocessedItems", {}).get(table.name, [])
-        if not pending:
+        try:
+            with table.batch_writer(overwrite_by_pkeys=list(key_fields)) as batch:
+                for item in items:
+                    batch.put_item(Item=item)
             return
-        if attempt + 1 < max_attempts:
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code")
+            if code not in retryable_codes or attempt + 1 >= max_attempts:
+                raise
             time.sleep(min(0.1 * (2**attempt), 2.0))
-    raise RuntimeError(
-        f"DynamoDB left {len(pending)} items unprocessed after {max_attempts} attempts"
-    )
 
 
 def write_dataset(
     tables: dict[str, Any], dataset: dict[str, list[dict[str, Any]]]
 ) -> None:
-    """Write through caller-supplied table objects, including moto test tables.
+    """Write through caller-supplied DynamoDB table objects, including moto.
 
     No boto3 session/client is created here. Callers control the table endpoints.
     PutItem semantics make repeated runs idempotent for the declared table keys.
@@ -341,18 +341,13 @@ def write_dataset(
     if missing:
         raise ValueError(f"missing table handles: {', '.join(sorted(missing))}")
 
-    for table_name in TABLE_KEYS:
+    for table_name, key_fields in TABLE_KEYS.items():
         table = tables[table_name]
-        requests = [
-            {
-                "PutRequest": {
-                    "Item": {key: value for key, value in item.items()}
-                }
-            }
-            for item in dataset[table_name]
-        ]
-        for start in range(0, len(requests), 25):
-            _write_batch_with_backoff(table, requests[start : start + 25])
+        items = dataset[table_name]
+        for start in range(0, len(items), 25):
+            _write_batch_with_backoff(
+                table, items[start : start + 25], key_fields
+            )
 
 
 def _parse_date(value: str) -> date:
