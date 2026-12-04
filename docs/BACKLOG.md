@@ -91,9 +91,9 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-002: AWS account and cost readiness (Phase 8 — deferred)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** AWS Account & Cost Readiness (Phase 8) · **Depends on:** WFA-001 and Phase 7 release-readiness approval
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Account & Cost Readiness (Phase 8) · **Depends on:** WFA-001, WFA-035 and Phase 7 release-readiness approval
 
-**Goal:** After the GitHub-first release-readiness gate passes, prepare the AWS account for a controlled, cost-verified deployment. This is not a Phase 0 or Phase 1 task.
+**Goal:** After the GitHub-first release-readiness gate passes and WFA-035 is complete, prepare the AWS account for a controlled, cost-verified deployment using the reviewed custom least-privilege OIDC policies. This is not a Phase 0 or Phase 1 task.
 
 **Allowed paths (touch nothing else):**
 - `(AWS Console only, after Phase 7 approval)`
