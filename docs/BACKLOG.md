@@ -189,7 +189,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-008: Terraform module `data`: five DynamoDB tables
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-003, WFA-005
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-002, WFA-003 and WFA-005
 
 **Goal:** Create `employees`, `leave_records`, `recruitment_events`, `analytics` (with TTL on `ttl`), `attrition_risk` exactly as doc 03.
 
@@ -333,7 +333,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-017: Terraform module `compute`: aggregator Lambda + daily schedule
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-008, WFA-015
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-008, WFA-015
 
 **Goal:** Deploy the aggregator with least-privilege IAM and EventBridge Scheduler (daily 01:00 IST).
 
@@ -350,7 +350,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-018: Terraform module `auth`: Cognito
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-002 and WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-002 and WFA-003
 
 **Goal:** User pool, groups `HR_Admin` and `Leadership`, public app client (auth code + PKCE, no secret), hosted UI domain.
 
@@ -433,7 +433,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-023: Terraform module `api`: HTTP API, JWT authorizer, routes
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-017, WFA-018, WFA-020, WFA-021, WFA-022, WFA-025
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-017, WFA-018, WFA-020, WFA-021, WFA-022, WFA-025
 
 **Goal:** Wire the three API Lambdas and the health route to API Gateway with Cognito JWT authorizer.
 
@@ -464,7 +464,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-025: health_snapshot Lambda + 15-minute schedule
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-008, WFA-015
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-008, WFA-015
 
 **Goal:** Every 15 min read last 60 min of API Gateway and Lambda metrics and store `sys_*` rows in `analytics` (served to the UI by `api_metrics`, see WFA-020).
 
@@ -573,7 +573,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-032: Terraform module `frontend`: private S3 + CloudFront (OAC)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-002 and WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-002 and WFA-003
 
 **Goal:** Host the SPA securely over HTTPS.
 
@@ -605,7 +605,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-034: Terraform module `monitoring`: alarms, SNS, budgets visibility
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-017, WFA-023
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-017, WFA-023
 
 **Goal:** Alarms for aggregator no-success 26 h, Lambda errors, API 5xx, with SNS email.
 
@@ -637,7 +637,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-036: Game day on dev
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-034
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-034
 
 **Goal:** Break things on purpose and prove detection and recovery.
 
@@ -652,7 +652,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-037: Smoke test script
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-023, WFA-032
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-023, WFA-032
 
 **Goal:** `scripts/smoke.sh <env>` verifies a deployed environment end to end.
 
@@ -667,7 +667,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-038: Production release v1.0.0
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-035, WFA-036, WFA-037, WFA-033, WFA-039
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-035, WFA-036, WFA-037, WFA-033, WFA-039
 
 **Goal:** Tag, approve and deploy to prod; tick the Definition of Done.
 
