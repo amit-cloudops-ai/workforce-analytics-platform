@@ -73,3 +73,101 @@ def test_orphan_is_attached_to_root_and_counted() -> None:
     assert orphan is not None
     assert payload["employee_count"] == 9
     assert any("E0099" in warning and "attached to the root" in warning for warning in payload["warnings"])
+
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def rounded_one_decimal(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+
+def test_leave_utilisation_mocks_are_derivable_from_whole_days() -> None:
+    headcount = load_json(MOCK_DIR / "metrics-headcount.json")
+    leave = load_json(MOCK_DIR / "metrics-leave.json")
+    latest_headcount = {
+        row["slug"]: row["headcount"][-1] for row in headcount["departments"]
+    }
+    november_days = {
+        "engineering": 38,
+        "product": 10,
+        "design": 8,
+        "sales": 22,
+        "marketing": 9,
+        "hr": 5,
+        "finance": 8,
+        "operations": 10,
+    }
+    three_month_days = {
+        "engineering": (34, 35, 37),
+        "product": (9, 9, 10),
+        "design": (7, 7, 8),
+        "sales": (20, 20, 20),
+        "marketing": (8, 10, 10),
+        "hr": (5, 5, 6),
+        "finance": (7, 7, 8),
+        "operations": (9, 9, 10),
+    }
+
+    for row in leave["departments"]:
+        denominator = Decimal(latest_headcount[row["slug"]] * 2)
+        current_pct = rounded_one_decimal(
+            Decimal(november_days[row["slug"]] * 100) / denominator
+        )
+        monthly_pcts = [
+            rounded_one_decimal(Decimal(days * 100) / denominator)
+            for days in three_month_days[row["slug"]]
+        ]
+        average_pct = rounded_one_decimal(sum(monthly_pcts) / Decimal(3))
+        assert current_pct == Decimal(str(row["utilisation_pct"]))
+        assert average_pct == Decimal(str(row["three_month_avg_pct"]))
+
+
+def test_attrition_mock_matches_scoring_formula_and_ranking() -> None:
+    payload = load_json(MOCK_DIR / "attrition-top10.json")
+    tenure_points = [
+        (0, 6, 70),
+        (6, 12, 90),
+        (12, 24, 70),
+        (24, 36, 50),
+        (36, 60, 30),
+        (60, 10**9, 20),
+    ]
+    expected_order = sorted(
+        payload["employees"],
+        key=lambda employee: (-employee["risk_score"], employee["employee_id"]),
+    )
+    assert [employee["employee_id"] for employee in payload["employees"]] == [
+        employee["employee_id"] for employee in expected_order
+    ]
+
+    for rank, employee in enumerate(payload["employees"], start=1):
+        assert employee["rank"] == rank
+        factors = {factor["factor"]: factor for factor in employee["factors"]}
+        performance = factors["performance"]["input"]["performance_score"]
+        leave = factors["leave"]["input"]
+        tenure = factors["tenure"]["input"]["tenure_months"]
+        quota = Decimal(24 * min(max(tenure, 1), 12)) / Decimal(12)
+        assert Decimal(str(leave["quota_12m"])) == quota
+
+        tenure_component = next(
+            points for lower, upper, points in tenure_points if lower <= tenure < upper
+        )
+        performance_component = Decimal(5 - performance) / Decimal(4) * Decimal(100)
+        leave_component = min(
+            Decimal(leave["leave_days_12m"]) / quota, Decimal(1)
+        ) * Decimal(100)
+        expected_points = {
+            "performance": performance_component * Decimal("0.40"),
+            "leave": leave_component * Decimal("0.35"),
+            "tenure": Decimal(tenure_component) * Decimal("0.25"),
+        }
+        for name, points in expected_points.items():
+            assert Decimal(str(factors[name]["weighted_points"])) == rounded_one_decimal(
+                points
+            )
+        expected_score = rounded_one_decimal(sum(expected_points.values()))
+        assert Decimal(str(employee["risk_score"])) == expected_score
+        expected_band = (
+            "high" if expected_score >= 65 else "medium" if expected_score >= 40 else "low"
+        )
+        assert employee["band"] == expected_band
