@@ -98,7 +98,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 **Acceptance criteria:**
 - [ ] Free-tier plan type and expiry noted in project channel
-- [ ] $1 budget and zero-spend budget active
+- [ ] Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps
 - [ ] State bucket `wfa-tfstate-amit-cloudops-ap-south-1` with versioning and public access blocked
 - [ ] OIDC provider and roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` (and `wfa-github-plan`) exist with exact `sub` conditions
 - [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set
