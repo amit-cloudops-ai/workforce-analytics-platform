@@ -43,7 +43,7 @@ The project lead selected Direction A. This decision supersedes the earlier reco
 | Secondary accent | `#92501F` | Secondary emphasis and comparison series |
 | Alert | `#A33A3A` | High-severity states, always paired with text/icon |
 | Quiet divider | `#DCE1E7` | Decorative separators and chart grid lines only; never the sole cue for an interactive boundary |
-| Control boundary | `#7F8D9D` | Interactive control boundaries and component edges that must be visually identifiable |
+| Control boundary | `#7C8A9A` | Interactive control boundaries and component edges that must be visually identifiable |
 | Subtle surface | `#EEF1F5` | Hover, selected and quiet information backgrounds |
 
 **Explicit exclusions:** green branding, green primary CTA, green navigation, dark backgrounds, dark cards, dark theme, and decorative gradients.
@@ -69,7 +69,7 @@ These ratios cover the listed foreground/background pairs only. Component states
 
 
 
-**Non-text contrast rule:** `Control boundary` (`#7F8D9D`) provides at least 3:1 contrast against both the canvas (`#F6F7F9`) and surface (`#FFFFFF`). `Quiet divider` is decorative-only and must not be the sole visual indicator of a control, input, selected state or focus boundary.
+**Non-text contrast rule:** `Control boundary` (`#7C8A9A`) provides at least 3:1 contrast against the canvas (`#F6F7F9`, 3.29:1), surface (`#FFFFFF`, 3.52:1) and subtle surface (`#EEF1F5`, 3.11:1). `Quiet divider` is decorative-only and must not be the sole visual indicator of a control, input, selected state or focus boundary.
 
 ### Typography
 
