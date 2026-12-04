@@ -32,17 +32,17 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 
   Use `StringEquals` for `aud` and `sub`. Do **not** use wildcards for `sub`.
 - [ ] Copy each role's ARN (role page → ARN).
+- [ ] **WFA-002 only, after Phase 7 approval and after the OIDC roles exist:** Settings → Secrets and variables → Actions → **Variables** tab (not Secrets):
+  - `AWS_ROLE_ARN_DEV` = ARN of `wfa-github-deploy-dev`
+  - `AWS_ROLE_ARN_PROD` = ARN of `wfa-github-deploy-prod`
+  - `AWS_ROLE_ARN_PLAN` = ARN of `wfa-github-plan` (if created)
+  - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 
 ## Part 4: GitHub repository settings
 - [ ] Settings → Collaborators → add `sush-kush` and `dggk78` with **Write** (not Admin).
 - [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging* (1 approving review from someone other than the author, dismiss stale approvals, require conversation resolution), *Require status checks to pass* (add `pr-title`, `verify`, `terraform`, `secrets` after the first CI run), *Block force pushes*, *Require linear history*. No bypass list. **Do not enable Require review from Code Owners yet:** `.github/CODEOWNERS` currently routes all paths to the project lead and workstream owners have not claimed their areas. Keep the independent one-approval rule until ownership is confirmed; then update CODEOWNERS and enable Code Owner review.
 - [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
 - [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: an independent approver who is not the workflow initiator → enable *Prevent self-review* if available → *Deployment branches and tags*: selected → add tag rule `v*`.
-- [ ] **WFA-002 only, after Phase 7 approval and after the OIDC roles exist:** Settings → Secrets and variables → Actions → **Variables** tab (not Secrets):
-  - `AWS_ROLE_ARN_DEV` = ARN of `wfa-github-deploy-dev`
-  - `AWS_ROLE_ARN_PROD` = ARN of `wfa-github-deploy-prod`
-  - `AWS_ROLE_ARN_PLAN` = ARN of `wfa-github-plan` (if created)
-  - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 - [ ] Settings → Code security → enable *Secret scanning* and *Push protection*.
 - [ ] Repo → Issues → after WFA-043 and WFA-044 merge, run `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run (needs `gh auth login`); inspect the plan, then add `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs.
 
