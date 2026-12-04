@@ -68,8 +68,7 @@
       ],
       "depends_on": [
         "WFA-001",
-        "WFA-035",
-        "PHASE-7-RELEASE-READINESS"
+        "WFA-035"
       ]
     },
     {
