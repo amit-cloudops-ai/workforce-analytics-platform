@@ -17,7 +17,7 @@ A $1 AWS Budget is an alert threshold, **not a hard spending cap**. Budget notif
 | API Gateway HTTP API | Six read-only routes | Verify current regional pricing and applicable allowance; enforce throttling |
 | S3 | Static site and Terraform state buckets | Keep storage and requests minimal; block public access; verify storage and request pricing |
 | CloudFront | One distribution | Verify current data-transfer and request allowances; use usage monitoring |
-| Cognito | One user pool and a small test-user set | Verify current feature-tier pricing; do not enable paid security features without approval |
+| Cognito | One user pool and a small test-user set | Verify current feature-tier pricing; paid security features are prohibited for v1 |
 | EventBridge Scheduler | Two schedules | Verify current schedule pricing and allowance |
 | CloudWatch | Logs, metrics and alarms | 14-day log retention; keep custom metrics and alarms within the design limits; verify ingestion and alarm pricing |
 | SNS | Email alerts | Verify notification pricing and quotas |
@@ -47,4 +47,4 @@ These resources and services are unconditionally prohibited by the v1 cost desig
 - CloudFront data transfer or request volume beyond the current allowance.
 - Public IPv4 addresses, NAT Gateways and other continuously billed networking resources.
 - Orphaned resources left by console experiments or failed deployments.
-- Cognito feature-tier upgrades or other paid features enabled without review.
+- Cognito feature-tier upgrades or paid security features, which are prohibited for v1.
