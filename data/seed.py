@@ -290,21 +290,20 @@ def _write_batch_with_backoff(
 ) -> None:
     """Submit one DynamoDB batch and retry unprocessed items exponentially."""
     serializer = TypeSerializer()
-    pending = requests
-    for attempt in range(max_attempts):
-        serialized = [
-            {
-                "PutRequest": {
-                    "Item": {
-                        key: serializer.serialize(value)
-                        for key, value in request["PutRequest"]["Item"].items()
-                    }
+    pending = [
+        {
+            "PutRequest": {
+                "Item": {
+                    key: serializer.serialize(value)
+                    for key, value in request["PutRequest"]["Item"].items()
                 }
             }
-            for request in pending
-        ]
+        }
+        for request in requests
+    ]
+    for attempt in range(max_attempts):
         response = table.meta.client.batch_write_item(
-            RequestItems={table.name: serialized}
+            RequestItems={table.name: pending}
         )
         pending = response.get("UnprocessedItems", {}).get(table.name, [])
         if not pending:
