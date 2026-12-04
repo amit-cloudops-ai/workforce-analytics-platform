@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
@@ -170,8 +171,6 @@ def test_attrition_mock_matches_scoring_formula_and_ranking() -> None:
             "high" if expected_score >= 65 else "medium" if expected_score >= 40 else "low"
         )
         assert employee["band"] == expected_band
-
-from datetime import datetime, timedelta
 
 
 def test_shared_employee_details_match_across_mocks() -> None:
