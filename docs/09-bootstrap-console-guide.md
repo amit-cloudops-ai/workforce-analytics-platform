@@ -7,7 +7,7 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 ## Part 1: AWS account safety (10 min)
 - [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
 - [ ] **Root user:** IAM → *Security credentials* → enable MFA on root. Stop using root after this.
-- [ ] **Admin identity:** IAM → Users → Create user `amit-admin` → Attach `AdministratorAccess` → enable MFA. Use this user for all Console work.
+- [ ] **Admin identity:** Prefer IAM Identity Center with MFA and a time-bound administrator permission set for the bootstrap session. If Identity Center is unavailable, use an existing MFA-protected administrative role. Do not create a long-lived IAM user with permanent `AdministratorAccess`; use temporary elevated access only when required and remove/reduce it after bootstrap.
 - [ ] **Budgets:** Billing → Budgets → Create budget → *Customize (advanced)* → *Cost budget* → name `wfa-monthly-1usd`, monthly, **$1** → alerts at 50% actual, 100% actual, 100% forecast → your email.
 - [ ] **Budgets (2nd):** Create budget → *Use a template* → *Zero spend budget* → your email.
 - [ ] **Billing preferences:** enable *Free Tier usage alerts* and *CloudWatch billing alerts* to your email.
