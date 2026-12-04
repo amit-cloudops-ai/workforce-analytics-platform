@@ -5,7 +5,9 @@
     "M2 Data & Compute (Wk2)",
     "M3 API, Auth & Frontend (Wk3)",
     "M4 Operate, Harden & Release (Wk4)",
-    "AWS Account & Cost Readiness (Phase 8)"
+    "AWS Account & Cost Readiness (Phase 8)",
+    "GitHub Release Readiness (Phase 7)",
+    "AWS Infrastructure & Deployment (Phases 9–11)"
   ],
   "labels": {
     "task": "0e8a16",
@@ -32,7 +34,7 @@
       "goal": "Make main safe through protected branch rules, code-owner review, required checks, collaborator permissions, GitHub environments and repository security settings. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after the Phase 7 release-readiness gate and after OIDC roles exist.",
       "paths": [
         "(GitHub settings only, no code)",
-        "docs/09-bootstrap-console-guide.md (tick boxes)"
+        "docs/09-bootstrap-console-guide.md (evidence checklist)"
       ],
       "acceptance": [
         "Active ruleset protect-main requires PRs, Code Owner review and required checks; blocks force pushes and deletions",
@@ -70,42 +72,44 @@
     {
       "id": "WFA-003",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "Terraform skeleton for dev and prod",
-      "goal": "Create root configs, shared tags, and empty module skeletons so CI validates.",
+      "milestone": "GitHub Release Readiness (Phase 7)",
+      "title": "Terraform skeleton: local validation only, no AWS resources",
+      "goal": "Prepare dev/prod Terraform root configurations, module interfaces, shared tags and documented S3 backend configuration for static validation in CI. This work creates no AWS resources and does not initialise or access the remote backend.",
       "paths": [
         "infra/envs/dev/**",
         "infra/envs/prod/**",
         "infra/modules/**"
       ],
       "acceptance": [
-        "`terraform fmt -check` and `validate` pass for dev and prod in CI",
-        "Backend uses S3 + `use_lockfile`, keys `dev/terraform.tfstate` and `prod/terraform.tfstate`",
-        "Default tags Project/Env/ManagedBy applied",
-        "Root outputs declared per the outputs contract (may be placeholders until modules land)",
-        "No resources yet beyond what is required"
+        "terraform fmt -check and terraform validate pass for dev and prod in CI using terraform init -backend=false",
+        "S3 backend blocks document use_lockfile and dev/prod state keys; no remote backend initialization is attempted",
+        "Default tags Project/Env/ManagedBy are declared",
+        "Root outputs match the docs/02-architecture.md outputs contract",
+        "No AWS credentials, state bucket, provider API calls, plan/apply or resource creation are required"
       ],
       "depends_on": [
-        "WFA-002"
+        "WFA-001",
+        "WFA-041"
       ]
     },
     {
       "id": "WFA-004",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Deploy workflow works end to end for dev (empty stack)",
-      "goal": "Prove OIDC + plan + apply from GitHub Actions to dev.",
+      "goal": "After Phase 7 approval and WFA-002 account/OIDC readiness, prove a controlled dev workflow using GitHub OIDC. This is the first point at which the workflow may access AWS.",
       "paths": [
         ".github/workflows/deploy.yml",
         ".github/workflows/plan.yml"
       ],
       "acceptance": [
-        "Merge to main triggers deploy to dev using OIDC (no keys)",
-        "Plan and apply logs visible; prod path blocked unless tag `v*`",
-        "PR plan summary visible on a test PR touching infra",
-        "Screenshots/log links in PR"
+        "Deploy workflow assumes the dev OIDC role with no static AWS keys",
+        "Plan and apply logs are visible; production path is blocked unless the ref is a v* tag and prod environment approval is satisfied",
+        "PR plan summary is visible for a test PR touching infra",
+        "Evidence includes workflow run links and reviewed Terraform plan"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003"
       ]
     },
@@ -180,6 +184,7 @@
         "`terraform plan` on dev shows only creates"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003",
         "WFA-005"
       ]
@@ -189,7 +194,7 @@
       "workstream": "B",
       "milestone": "M2 Data & Compute (Wk2)",
       "title": "Deterministic seed script",
-      "goal": "`data/seed.py --env dev|prod` loads realistic dummy data into DynamoDB. Reference date 2026-11-27, seed 42.",
+      "goal": "Generate a deterministic, realistic synthetic workforce dataset locally and validate it with moto. Real AWS table writes are deferred until the infrastructure and account gates are complete.",
       "paths": [
         "data/seed.py",
         "data/README.md",
@@ -202,11 +207,10 @@
         "Recruitment: ~25 candidates/month for 12 months",
         "Uses batch writes with exponential backoff; idempotent (second run changes nothing)",
         "`--dry-run` prints counts and a dataset checksum; same checksum every run",
-        "Runs against moto in tests and against real dev tables"
+        "Runs against moto in tests; real dev-table smoke testing is deferred to the AWS infrastructure phase"
       ],
       "depends_on": [
-        "WFA-005",
-        "WFA-008"
+        "WFA-005"
       ]
     },
     {
@@ -388,6 +392,7 @@
         "Stays on Lite/Essentials tier"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003"
       ]
     },
@@ -681,6 +686,7 @@
         "Deploy workflow publishes `config.json` and syncs `frontend/`"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003"
       ]
     },
