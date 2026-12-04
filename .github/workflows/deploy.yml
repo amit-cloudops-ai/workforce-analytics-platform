@@ -47,13 +47,16 @@ jobs:
           ROLE_PROD: ${{ vars.AWS_ROLE_ARN_PROD }}
         run: |
           if [[ "$TARGET" == "prod" ]]; then ROLE="$ROLE_PROD"; else ROLE="$ROLE_DEV"; fi
-          if [[ -z "$ROLE" ]] || ! ls infra/envs/$TARGET/*.tf >/dev/null 2>&1; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Role variable or Terraform for $TARGET missing: nothing to deploy yet." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "role=$ROLE" >> "$GITHUB_OUTPUT"
+          if [[ -z "$ROLE" ]]; then
+            echo "Missing required Actions variable for $TARGET: set AWS_ROLE_ARN_DEV or AWS_ROLE_ARN_PROD." >&2
+            exit 1
           fi
+          if ! compgen -G "infra/envs/$TARGET/*.tf" >/dev/null; then
+            echo "No Terraform root configuration found for $TARGET." >&2
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "role=$ROLE" >> "$GITHUB_OUTPUT"
 
       - uses: aws-actions/configure-aws-credentials@v4
         if: steps.cfg.outputs.ready == 'true'
