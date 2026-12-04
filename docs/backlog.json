@@ -860,17 +860,20 @@
         "docs/openapi.yaml",
         "docs/adr/0010-contract-clarifications.md",
         "docs/BACKLOG.md",
-        "docs/backlog.json"
+        "docs/backlog.json",
+        "tests/contract/test_contract_constraints.py"
       ],
       "acceptance": [
         "Attrition top-10 means up to 10 active employees, never more than 10.",
         "Hierarchy depth is measured in manager edges: root depth 0; maximum depth 6.",
         "OpenAPI rejects invalid calendar months in shared schema and query parameters.",
-        "Attrition factor array requires exactly three entries.",
+        "Attrition factor array requires exactly one performance, one leave and one tenure factor.",
         "Cost is a target, not a guarantee; verify account eligibility, usage and current pricing before AWS provisioning.",
+        "V1 uses synthetic workforce data only; real employee data requires a documented privacy/security approval gate.",
+        "Contract regression tests reject invalid months and duplicate/missing attrition factors.",
         "ADR records decisions and source-of-truth documents are consistent.",
-        "Backlog Markdown and JSON both include WFA-041.",
-        "No implementation or AWS resource changes are included."
+        "Backlog Markdown and JSON both include WFA-041 and its allowed test path.",
+        "No AWS resource changes are included."
       ],
       "depends_on": [
         "WFA-005",
