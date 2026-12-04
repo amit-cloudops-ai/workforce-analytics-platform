@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import json
 from pathlib import Path
 from typing import Any
@@ -73,8 +74,6 @@ def test_orphan_is_attached_to_root_and_counted() -> None:
     assert orphan is not None
     assert payload["employee_count"] == 9
     assert any("E0099" in warning and "attached to the root" in warning for warning in payload["warnings"])
-
-from decimal import Decimal, ROUND_HALF_UP
 
 
 def rounded_one_decimal(value: Decimal) -> Decimal:
