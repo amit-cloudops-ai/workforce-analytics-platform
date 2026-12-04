@@ -219,3 +219,31 @@ def test_health_mock_uses_fifteen_minute_snapshot_cadence() -> None:
             for left, right in zip(timestamps, timestamps[1:], strict=False)
         )
         assert metric["total"] == sum(point["value"] for point in points)
+
+def test_headcount_hires_and_departures_reconcile() -> None:
+    payload = load_json(MOCK_DIR / "metrics-headcount.json")
+    months = payload["months"]
+    departments = payload["departments"]
+    totals = payload["totals"]
+    assert len(months) == 12
+
+    for department in departments:
+        previous = (
+            department["headcount"][0]
+            - department["hires"][0]
+            + department["departures"][0]
+        )
+        for index in range(len(months)):
+            expected = previous + department["hires"][index] - department["departures"][index]
+            assert department["headcount"][index] == expected
+            previous = department["headcount"][index]
+
+    for metric in ("headcount", "hires", "departures"):
+        for index in range(len(months)):
+            assert totals[metric][index] == sum(
+                department[metric][index] for department in departments
+            )
+
+    assert totals["headcount"][-1] == 80
+    assert sum(totals["hires"]) == 13
+    assert sum(totals["departures"]) == 14
