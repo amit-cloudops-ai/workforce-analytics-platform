@@ -169,7 +169,7 @@
     {
       "id": "WFA-008",
       "workstream": "A",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Terraform module `data`: five DynamoDB tables",
       "goal": "Create `employees`, `leave_records`, `recruitment_events`, `analytics` (with TTL on `ttl`), `attrition_risk` exactly as doc 03.",
       "paths": [
@@ -355,7 +355,7 @@
     {
       "id": "WFA-017",
       "workstream": "A",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Terraform module `compute`: aggregator Lambda + daily schedule",
       "goal": "Deploy the aggregator with least-privilege IAM and EventBridge Scheduler (daily 01:00 IST).",
       "paths": [
@@ -377,7 +377,7 @@
     {
       "id": "WFA-018",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Terraform module `auth`: Cognito",
       "goal": "User pool, groups `HR_Admin` and `Leadership`, public app client (auth code + PKCE, no secret), hosted UI domain.",
       "paths": [
@@ -484,7 +484,7 @@
     {
       "id": "WFA-023",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Terraform module `api`: HTTP API, JWT authorizer, routes",
       "goal": "Wire the three API Lambdas and the health route to API Gateway with Cognito JWT authorizer.",
       "paths": [
@@ -530,7 +530,7 @@
     {
       "id": "WFA-025",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "health_snapshot Lambda + 15-minute schedule",
       "goal": "Every 15 min read last 60 min of API Gateway and Lambda metrics and store `sys_*` rows in `analytics` (served to the UI by `api_metrics`, see WFA-020).",
       "paths": [
@@ -671,7 +671,7 @@
     {
       "id": "WFA-032",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Terraform module `frontend`: private S3 + CloudFront (OAC)",
       "goal": "Host the SPA securely over HTTPS.",
       "paths": [
@@ -716,7 +716,7 @@
     {
       "id": "WFA-034",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Terraform module `monitoring`: alarms, SNS, budgets visibility",
       "goal": "Alarms for aggregator no-success 26 h, Lambda errors, API 5xx, with SNS email.",
       "paths": [
@@ -758,7 +758,7 @@
     {
       "id": "WFA-036",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Game day on dev",
       "goal": "Break things on purpose and prove detection and recovery.",
       "paths": [
@@ -777,7 +777,7 @@
     {
       "id": "WFA-037",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Smoke test script",
       "goal": "`scripts/smoke.sh <env>` verifies a deployed environment end to end.",
       "paths": [
@@ -797,7 +797,7 @@
     {
       "id": "WFA-038",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Production release v1.0.0",
       "goal": "Tag, approve and deploy to prod; tick the Definition of Done.",
       "paths": [
