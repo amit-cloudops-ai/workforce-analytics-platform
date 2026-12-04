@@ -104,7 +104,8 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] Root/admin MFA and least-privilege admin access configured
 - [ ] Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps
 - [ ] Terraform state bucket created with versioning, encryption and public access blocked
-- [ ] GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment `sub` conditions and least privilege
+- [ ] GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment `sub` conditions and state-bucket-only least-privilege policies
+- [ ] No `AdministratorAccess` or AWS-managed `ReadOnlyAccess` is attached; WFA-035 adds reviewed service-specific permissions before infrastructure apply
 - [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set only after the corresponding roles exist
 - [ ] No application infrastructure is deployed until the separate Phase 9 plan/review gate
 
