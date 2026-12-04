@@ -92,7 +92,9 @@ A restrained left navigation rail; a compact page header with title, reporting-p
 ### Chart and data visualisation treatment
 
 - Thin axes, direct labels, restrained grid lines and clear units.
-- Use a controlled non-green series palette: blue, amber, muted violet, slate and muted red. Do not encode success with green.
+- Use the following concrete, non-green categorical series tokens: Blue `#0057B8`, Orange `#B45100`, Plum `#6F4C9B`, Berry `#B23A76` and Slate `#4B5563`. Each token has at least 4.5:1 contrast against the Canvas and Surface backgrounds; do not use green as a series or success signal.
+- Assign series consistently by metric and preserve identity with line styles, distinct point markers, direct labels and legends; never rely on hue alone. For hires/departures, use solid/circle versus dashed/triangle; for departmental series, use stable labels and marker shapes.
+- Validate the rendered palette in protanopia, deuteranopia and tritanopia simulations and in grayscale before WFA-026 is accepted. Keep accessible text summaries and data-table alternatives for every chart.
 - Distinguish hires and departures with line style, markers and direct labels, not colour alone.
 - Risk bands use explicit labels and counts: Low, Medium and High. Use slate/blue for low, amber for medium and muted red for high; never rely on colour alone.
 - Tables favour readable row spacing, explicit sort direction, visible keyboard focus and clear empty/loading/error states.
