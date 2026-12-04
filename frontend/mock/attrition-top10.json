@@ -144,7 +144,7 @@
     },
     {
       "rank": 5,
-      "employee_id": "E0073",
+      "employee_id": "E0007",
       "name": "Gray Wilson",
       "department": "hr",
       "title": "HR Analyst",
@@ -169,7 +169,7 @@
         {
           "factor": "tenure",
           "input": {
-            "tenure_months": 0
+            "tenure_months": 1
           },
           "weighted_points": 17.5
         }
