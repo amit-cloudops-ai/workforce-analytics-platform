@@ -50,7 +50,7 @@
       "workstream": "A",
       "milestone": "AWS Account & Cost Readiness (Phase 8)",
       "title": "AWS account and cost readiness (Phase 8 — deferred)",
-      "goal": "After the GitHub-first Phase 7 release-readiness gate passes, prepare the AWS account for a controlled, cost-verified deployment. This is not a Phase 0 or Phase 1 task.",
+      "goal": "After Phase 7 approval, prepare the AWS account for controlled, cost-verified deployment. OIDC deploy roles must start with only scoped Terraform state-bucket permissions; no AdministratorAccess or broad ReadOnlyAccess. WFA-035 supplies reviewed resource-specific permissions before application infrastructure is planned or applied.",
       "paths": [
         "(AWS Console only)",
         "docs/09-bootstrap-console-guide.md (tick boxes)"
@@ -60,9 +60,10 @@
         "Root/admin MFA and least-privilege admin access configured",
         "Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps",
         "Terraform state bucket created with versioning, encryption and public access blocked",
-        "GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment sub conditions and least privilege",
+        "GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment sub conditions and state-bucket-only least-privilege policies",
         "Actions variables AWS_ROLE_ARN_DEV/PROD/PLAN set only after the corresponding roles exist",
-        "No application infrastructure is deployed until the separate Phase 9 plan/review gate"
+        "No application infrastructure is deployed until the separate Phase 9 plan/review gate",
+        "No AdministratorAccess or AWS-managed ReadOnlyAccess is attached to GitHub OIDC roles; WFA-035 adds reviewed service-specific permissions before infrastructure apply"
       ],
       "depends_on": [
         "WFA-001",
