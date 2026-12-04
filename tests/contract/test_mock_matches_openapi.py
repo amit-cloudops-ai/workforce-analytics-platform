@@ -61,3 +61,15 @@ def test_mock_responses_validate_against_openapi() -> None:
             f"{filename} does not match {endpoint}: "
             + "; ".join(error.message for error in errors)
         )
+
+def test_orphan_is_attached_to_root_and_counted() -> None:
+    payload = load_json(MOCK_DIR / "org-tree.json")
+    root = payload["root"]
+    orphan = next(
+        (employee for employee in root["children"] if employee["employee_id"] == "E0099"),
+        None,
+    )
+
+    assert orphan is not None
+    assert payload["employee_count"] == 9
+    assert any("E0099" in warning and "attached to the root" in warning for warning in payload["warnings"])
