@@ -15,12 +15,14 @@ The Phase 1 contract review found four areas where the written requirements were
 3. **Month keys are calendar-valid.** API month strings must match YYYY-MM with month 01 through 12. A two-digit month alone is not sufficient validation.
 4. **Attrition factors are exactly three.** Every risk row contains one performance, one leave and one tenure factor.
 5. **$0 is a target, not a guarantee.** Free Tier eligibility, account plan, remaining credits, region, usage and current service pricing must be verified before provisioning. Budgets are alerts, not hard spending caps.
+6. **V1 uses synthetic workforce data only.** Real employee data is blocked until a documented privacy/security review approves the purpose, data minimisation, access controls, auditability, retention/deletion and applicable legal requirements. Attrition scores remain human-review signals, not automated employment decisions.
 
 ## Consequences
 
 - Requirements, data-model and OpenAPI documents use consistent definitions.
 - WFA-005 tests must enforce the agreed depth boundary once this contract change is approved.
-- API contract tests must reject invalid calendar months and missing/extra attrition factors.
+- API contract tests must reject invalid calendar months and missing/duplicate attrition factors.
+- V1 fixtures and mocks remain synthetic; real HR data requires a separate privacy/security approval gate.
 - AWS provisioning remains blocked until the separate account and cost-readiness gate has current evidence.
 
 ## Alternatives considered
