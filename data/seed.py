@@ -375,14 +375,17 @@ def _write_batch_with_backoff(
 
 
 def write_dataset(
-    tables: dict[str, Any], dataset: dict[str, list[dict[str, Any]]]
+    tables: dict[str, Any],
+    dataset: dict[str, list[dict[str, Any]]],
+    as_of: date = REFERENCE_DATE,
 ) -> None:
     """Write through caller-supplied DynamoDB table objects, including moto.
 
-    No boto3 session/client is created here. Callers control the table endpoints.
+    Pass the same reference date used by generate_dataset(as_of=...). No boto3
+    session/client is created here. Callers control the table endpoints.
     PutItem semantics make repeated runs idempotent for the declared table keys.
     """
-    validate_dataset(dataset)
+    validate_dataset(dataset, as_of=as_of)
     missing = set(TABLE_KEYS) - set(tables)
     if missing:
         raise ValueError(f"missing table handles: {', '.join(sorted(missing))}")
