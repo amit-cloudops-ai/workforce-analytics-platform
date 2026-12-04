@@ -23,8 +23,9 @@ The original backlog IDs remain the execution source of truth. This roadmap chan
 - Do not merge teammate work without reviewing its code, tests, CI evidence and allowed-path scope.
 - Do not mark work complete from a README statement alone.
 - Contract changes require an ADR, producer/consumer review, tests and project-lead approval.
-- WFA-026 frontend implementation cannot begin until WFA-007 visual direction is approved.
-- WFA-005 remains subject to the requested hierarchy-depth test correction and contract clarification.
+- WFA-026 frontend implementation must follow the approved WFA-007 Direction A specification; it may start after the design PR is reviewed and merged.
+- V1 is light-mode only; no green branding or dark-theme implementation is permitted.
+- WFA-005 remains subject to the requested hierarchy-depth test correction and approval of ADR-0010.
 - Workstream owners must claim their areas through PRs; CODEOWNERS must reflect confirmed ownership, not proposed assignments.
 
 ## Part B — AWS account and production delivery
