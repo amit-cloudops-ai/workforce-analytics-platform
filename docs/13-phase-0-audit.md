@@ -40,7 +40,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 
 | PR | Work item | State | Audit result |
 |---|---|---|---|
-| #1 | WFA-005 — data schemas and fixtures | Open | Review submitted with changes requested: enforce the documented maximum hierarchy depth and test the depth-6/depth-7 boundary |
+| #1 | WFA-005 — data schemas and fixtures | Merged | Project-lead approval recorded after adding root-depth-zero enforcement and depth-6/depth-7 boundary tests; all four CI checks passed; merged as `b73cfb9b23d580166e86079b4040e22fd0fcbc3f` |
 | #41 | WFA-001 — governance audit | Open | Guide now keeps Part 4 GitHub-only, places role ARNs in WFA-002 Part 3 after roles exist, requires WFA-035 Phase 6 policies and an independent prod approver; latest CI green, Codex re-review running, settings still require owner action |
 | #42 | WFA-006 — API mocks | Open | Six mocks now reconcile whole-day leave with each prior month's headcount, attrition scoring/ranking, shared employee identity, 15-minute health cadence, orphan handling and 14 seeded departures; latest CI green, Codex review completed with no findings |
 | #43 | WFA-007 — UI direction | Open | Direction A — Executive Signal selected; decorative divider separated from 3:1 control-boundary token; Codex review completed with no findings on the latest head; teammate review still pending |
@@ -49,7 +49,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | #49 | WFA-043 — backlog metadata sync | Open | Syncs labels/milestones to existing issues and PRs; all four required CI checks pass on the latest head |
 | #51 | WFA-044 — backlog phase alignment | Open | Proposes the 41st canonical item WFA-041; moves WFA-003/WFA-035 to Phase 6 and WFA-002 to Phase 8; records Executive Signal and local/moto-only WFA-009; makes zero-spend budget conditional; latest CI green; cross-PR threads resolved; latest Codex re-review pending; coordinated with #41/#47 |
 
-The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #1 (latest run), #41, #42, #43, #45, #47, #49 and #51. An earlier commit on PR #45 failed verify before the OpenAPI file was repaired; the latest head passed. PR #49 needed two lint/import corrections; its latest head now passes all four checks. The WFA-005 review state remains REQUEST_CHANGES; no teammate correction commit has arrived after the review. The latest workflow run for its current head completed successfully, but green CI does not resolve the review request. PR #43's Direction A was selected by the project lead; the latest Codex review completed with no findings, but teammate review/merge remains pending. PR #45's earlier OpenAPI, allowed-path and hard-ban findings are addressed; latest CI is green, but Codex requires explicit owner approval of ADR-0010 before the contract is adopted.
+PR #1 was merged after the project lead reviewed the hierarchy correction: root depth is 0, six manager edges pass, and seven fail. Its latest run passed all four checks (pr-title, verify, terraform and secrets). PR #42 and #43 have green CI and Codex reviews with no major findings; Sushmita's independent review is requested and pending. PR #45's earlier OpenAPI, allowed-path, hard-ban and Cognito findings are addressed; its latest CI and Codex review are green, but ADR-0010 remains Proposed pending explicit project-lead, data-workstream and API-workstream approvals. PR #52 and #53 now contain the local deterministic seed generator and moto-backed validation tests; both latest CI runs pass, and Codex has been asked to re-review the corrected heads.
 
 ## Backlog reconciliation — original 40 work items
 
@@ -63,14 +63,14 @@ Status definitions:
 |---|---|---|
 | WFA-001 | Partial / blocked | PR #41 records governance gaps. Gopi Write permission, ruleset, environments and security settings remain outstanding. The ruleset design now avoids requiring Code Owner approval until ownership is claimed. |
 | WFA-002 | Deferred | Phase 8 AWS account bootstrap; requires Phase 7 approval and WFA-035's reviewed least-privilege role policies; no account evidence reviewed or resources created. |
-| WFA-003 | Partial | Phase 6 offline Terraform skeleton; dev/prod provider and version files exist, but complete root/backend/module calls remain outstanding. |
-| WFA-004 | Deferred | Deploy workflow exists but explicitly skips when role variables or Terraform root files are missing; no successful deployment evidence. |
-| WFA-005 | In review | PR #1 adds five schemas, fixtures and tests; requested changes for depth-6/depth-7 enforcement. |
+| WFA-003 | In review (draft PR #54) | Phase 6 offline Terraform root skeleton and eight output placeholders exist for dev/prod; CI formatting/validation is being rerun. No AWS access or resource creation. |
+| WFA-004 | In review (draft PR #55) | Deployment workflow now fails closed when the required OIDC role variable or Terraform root is missing; no AWS deployment evidence, correctly deferred until Phase 10. |
+| WFA-005 | Complete | PR #1 merged with five schemas, fixtures, hierarchy depth enforcement and depth-6/depth-7 tests. |
 | WFA-006 | In review | PR #42 adds six mock JSON responses and OpenAPI contract validation test. |
 | WFA-007 | In review | PR #43 adds three visual directions; lead approval pending. |
 | WFA-008 | Not started | DynamoDB module contains README placeholder only. |
-| WFA-009 | Not started | data/seed.py absent. |
-| WFA-010 | Not started | tests/unit/test_seed.py absent. |
+| WFA-009 | In review | PR #52 adds deterministic local/moto seed generation, validation and idempotent batch writes; latest CI passed. |
+| WFA-010 | In review | PR #53 adds count, distribution, hierarchy, leave, checksum and moto idempotency tests; latest CI passed. |
 | WFA-011 | Not started | Headcount aggregation implementation absent. |
 | WFA-012 | Not started | Leave utilisation implementation absent. |
 | WFA-013 | Not started | Recruitment funnel implementation absent. |
