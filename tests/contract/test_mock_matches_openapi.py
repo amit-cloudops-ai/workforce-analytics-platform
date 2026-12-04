@@ -87,6 +87,14 @@ def test_leave_utilisation_mocks_are_derivable_from_whole_days() -> None:
     latest_headcount = {
         row["slug"]: row["headcount"][-1] for row in headcount["departments"]
     }
+    prior_month_indices = [
+        headcount["months"].index(month)
+        for month in ("2026-08", "2026-09", "2026-10")
+    ]
+    prior_headcount = {
+        row["slug"]: [row["headcount"][index] for index in prior_month_indices]
+        for row in headcount["departments"]
+    }
     november_days = {
         "engineering": 38,
         "product": 10,
@@ -114,8 +122,14 @@ def test_leave_utilisation_mocks_are_derivable_from_whole_days() -> None:
             Decimal(november_days[row["slug"]] * 100) / denominator
         )
         monthly_pcts = [
-            rounded_one_decimal(Decimal(days * 100) / denominator)
-            for days in three_month_days[row["slug"]]
+            rounded_one_decimal(
+                Decimal(days * 100) / Decimal(monthly_headcount * 2)
+            )
+            for days, monthly_headcount in zip(
+                three_month_days[row["slug"]],
+                prior_headcount[row["slug"]],
+                strict=True,
+            )
         ]
         average_pct = rounded_one_decimal(sum(monthly_pcts) / Decimal(3))
         assert current_pct == Decimal(str(row["utilisation_pct"]))
