@@ -594,7 +594,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-033: Accessibility and responsive pass
 
-**Workstream:** ALL (Shared) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-027, WFA-028, WFA-029, WFA-030, WFA-031
+**Workstream:** ALL (Shared) · **Milestone:** Full Testing, Security & Reliability (Phase 6) · **Depends on:** WFA-027, WFA-028, WFA-029, WFA-030, WFA-031
 
 **Goal:** Make the dashboard usable on phone and keyboard.
 
@@ -693,7 +693,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-039: Final architecture diagram, README polish, screenshots
 
-**Workstream:** ALL (Shared) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-033
+**Workstream:** ALL (Shared) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-033
 
 **Goal:** Export the diagram, add screenshots and live link, state limitations.
 
@@ -709,7 +709,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-040: Demo script and project write-up
 
-**Workstream:** ALL (Shared) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-039
+**Workstream:** ALL (Shared) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-039
 
 **Goal:** A 5-minute demo script and a short write-up for portfolio/LinkedIn.
 
