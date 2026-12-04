@@ -56,12 +56,19 @@
         "title": "Sales Manager",
         "department": "sales",
         "children": []
+      },
+      {
+        "employee_id": "E0099",
+        "name": "Taylor Reed",
+        "title": "Operations Analyst",
+        "department": "operations",
+        "children": []
       }
     ]
   },
-  "employee_count": 8,
+  "employee_count": 9,
   "warnings": [
-    "Orphan employee E0099 was excluded from the active organisation tree because its manager reference is missing."
+    "Orphan employee E0099 was attached to the root because its manager reference is missing."
   ],
   "generated_at": "2026-12-03T04:30:00Z"
 }
