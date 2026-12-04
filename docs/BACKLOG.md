@@ -10,8 +10,8 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 |---|---|---|---|
 | WFA-001 | A | Repository governance: ruleset, collaborators, environments and security settings | - |
 | WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001 + Phase 7 release-readiness approval |
-| WFA-003 | A | Terraform skeleton for dev and prod | WFA-002 |
-| WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-003 |
+| WFA-003 | A | Terraform skeleton: local validation only, no AWS resources | WFA-001, WFA-041 |
+| WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-002, WFA-003 |
 | WFA-005 | B | Validate and finalise data model with fixtures and schemas | - |
 | WFA-006 | C | Mock API responses from the OpenAPI contract | - |
 | WFA-007 | C | UI design direction proposal (needs lead approval before building) | - |
@@ -21,7 +21,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | ID | WS | Title | Depends on |
 |---|---|---|---|
 | WFA-008 | A | Terraform module `data`: five DynamoDB tables | WFA-003, WFA-005 |
-| WFA-009 | B | Deterministic seed script | WFA-005, WFA-008 |
+| WFA-009 | B | Deterministic seed script | WFA-005 |
 | WFA-010 | B | Seed validation tests | WFA-009 |
 | WFA-011 | B | Aggregator: headcount, hires, departures | WFA-005 |
 | WFA-012 | B | Aggregator: leave utilisation and 3-month average | WFA-005 |
@@ -106,11 +106,11 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set only after the corresponding roles exist
 - [ ] No application infrastructure is deployed until the separate Phase 9 plan/review gate
 
-## WFA-003: Terraform skeleton for dev and prod
+## WFA-003: Terraform skeleton — local validation only, no AWS resources
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** WFA-002
+**Workstream:** A (Platform & SRE) · **Milestone:** GitHub Release Readiness (Phase 7) · **Depends on:** WFA-001 and WFA-041
 
-**Goal:** Create root configs, shared tags, and empty module skeletons so CI validates.
+**Goal:** Prepare dev/prod Terraform root configurations, module interfaces, shared tags and documented S3 backend configuration for static validation in CI. This work creates no AWS resources and does not initialise or access the remote backend.
 
 **Allowed paths (touch nothing else):**
 - `infra/envs/dev/**`
@@ -118,17 +118,17 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `infra/modules/**`
 
 **Acceptance criteria:**
-- [ ] `terraform fmt -check` and `validate` pass for dev and prod in CI
-- [ ] Backend uses S3 + `use_lockfile`, keys `dev/terraform.tfstate` and `prod/terraform.tfstate`
-- [ ] Default tags Project/Env/ManagedBy applied
-- [ ] Root outputs declared per the outputs contract (may be placeholders until modules land)
-- [ ] No resources yet beyond what is required
+- [ ] `terraform fmt -check` and `terraform validate` pass for dev and prod using `terraform init -backend=false`
+- [ ] S3 backend blocks document `use_lockfile` and dev/prod state keys; remote backend initialization is not attempted
+- [ ] Default tags Project/Env/ManagedBy are declared
+- [ ] Root outputs match the `docs/02-architecture.md` outputs contract
+- [ ] No AWS credentials, state bucket, provider API calls, plan/apply or resource creation are required
 
 ## WFA-004: Deploy workflow works end to end for dev (empty stack)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-002 and WFA-003
 
-**Goal:** Prove OIDC + plan + apply from GitHub Actions to dev.
+**Goal:** After Phase 7 approval and WFA-002 account/OIDC readiness, prove a controlled dev workflow using GitHub OIDC. This is the first point at which the workflow may access AWS.
 
 **Allowed paths (touch nothing else):**
 - `.github/workflows/deploy.yml`
@@ -206,9 +206,9 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-009: Deterministic seed script
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005, WFA-008
+**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005
 
-**Goal:** `data/seed.py --env dev|prod` loads realistic dummy data into DynamoDB. Reference date 2026-11-27, seed 42.
+**Goal:** Generate a deterministic, realistic synthetic workforce dataset locally and validate it with moto. Real AWS table writes are deferred until the infrastructure and account gates are complete.
 
 **Allowed paths (touch nothing else):**
 - `data/seed.py`
@@ -222,7 +222,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] Recruitment: ~25 candidates/month for 12 months
 - [ ] Uses batch writes with exponential backoff; idempotent (second run changes nothing)
 - [ ] `--dry-run` prints counts and a dataset checksum; same checksum every run
-- [ ] Runs against moto in tests and against real dev tables
+- [ ] Runs against moto in tests; real dev-table smoke testing is deferred to the AWS infrastructure phase
 
 ## WFA-010: Seed validation tests
 
@@ -350,7 +350,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-018: Terraform module `auth`: Cognito
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-002 and WFA-003
 
 **Goal:** User pool, groups `HR_Admin` and `Leadership`, public app client (auth code + PKCE, no secret), hosted UI domain.
 
@@ -573,7 +573,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-032: Terraform module `frontend`: private S3 + CloudFront (OAC)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-002 and WFA-003
 
 **Goal:** Host the SPA securely over HTTPS.
 
