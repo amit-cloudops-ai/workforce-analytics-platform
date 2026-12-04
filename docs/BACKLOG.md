@@ -750,3 +750,4 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] ADR and source-of-truth contracts are consistent.
 - [ ] Backlog Markdown and JSON both include WFA-041.
 - [ ] No AWS resource changes are included.
+- [ ] All hard-banned services in `docs/08` remain unconditionally prohibited; no ADR or cost approval can authorize an exception.
