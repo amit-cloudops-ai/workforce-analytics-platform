@@ -11,19 +11,20 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | ID | WS | Title | Depends on |
 |---|---|---|---|
 | WFA-001 | A | Repository governance: ruleset, collaborators, environments and security settings | - |
-| WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001 + Phase 7 release-readiness approval |
+| WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001, WFA-035 (Phase 7 approval is a separate gate) |
 | WFA-003 | A | Terraform skeleton: local validation only, no AWS resources | WFA-001, WFA-041 |
 | WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-002, WFA-003, WFA-035 |
 | WFA-005 | B | Validate and finalise data model with fixtures and schemas | - |
 | WFA-006 | C | Mock API responses from the OpenAPI contract | - |
-| WFA-007 | C | UI design direction proposal (needs lead approval before building) | - |
+| WFA-007 | C | UI design direction selected: Executive Signal (light-only) | - |
+| WFA-041 | ALL | Resolve contract ambiguities before v1 specification freeze | WFA-005, WFA-006, WFA-007 |
 
 ## M2 Data & Compute (Wk2)
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
 | WFA-008 | A | Terraform module `data`: five DynamoDB tables | WFA-002, WFA-003, WFA-005 |
-| WFA-009 | B | Deterministic seed script | WFA-005 |
+| WFA-009 | B | Deterministic seed script (local/moto only) | WFA-005 |
 | WFA-010 | B | Seed validation tests | WFA-009 |
 | WFA-011 | B | Aggregator: headcount, hires, departures | WFA-005 |
 | WFA-012 | B | Aggregator: leave utilisation and 3-month average | WFA-005 |
@@ -176,7 +177,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] Contract test validates every mock against `docs/openapi.yaml` schemas
 - [ ] Org-tree mock has 3+ levels and at least one warning example
 
-## WFA-007: UI design direction proposal (needs lead approval before building)
+## WFA-007: UI design direction selected: Executive Signal (light-only)
 
 **Workstream:** C (API & Frontend) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
 
@@ -187,9 +188,10 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `docs/img/ui-*.png (optional sketches)`
 
 **Acceptance criteria:**
-- [ ] Three directions with colours, fonts, layout sketch, chart styling
-- [ ] Accessibility notes (contrast, colour-blind-safe chart palette)
-- [ ] Lead picks one and records it in the doc; WFA-026+ do not start before this is approved
+- [ ] Project lead selected Direction A — Executive Signal; palette, typography, layout and chart styling are recorded in `docs/ui-design-direction.md`
+- [ ] Light theme only; no green brand accent; Manrope + IBM Plex Mono; WCAG AA contrast requirements documented
+- [ ] Design tokens and chart status semantics are specified, including accessible non-colour labels
+- [ ] No production UI implementation is included in WFA-007; WFA-026+ proceeds only after the design PR is reviewed and merged
 
 ## WFA-008: Terraform module `data`: five DynamoDB tables
 
@@ -208,7 +210,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] Outputs: table names/ARNs for compute and api modules
 - [ ] `terraform plan` on dev shows only creates
 
-## WFA-009: Deterministic seed script
+## WFA-009: Deterministic seed script (local/moto only)
 
 **Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005
 
