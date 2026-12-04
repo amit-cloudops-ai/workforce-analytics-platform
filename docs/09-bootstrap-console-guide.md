@@ -1,6 +1,8 @@
 # 09. One-time bootstrap (AWS Console + GitHub UI)
 
-Workstream A owner does this once. Values are pre-filled. Region everywhere: **ap-south-1 (Mumbai)**. Tick each box.
+Workstream A owner uses this guide as a gated checklist. Region target: **ap-south-1 (Mumbai)**, subject to the Phase 8 eligibility review.
+
+> **Execution gate:** Parts 1–3 are WFA-002 / Phase 8 and must not be executed before the Phase 7 release-readiness approval. Part 4 is WFA-001 / Phase 0 GitHub governance only. Part 5 applies only after a later approved dev deployment. Do not create AWS resources, IAM roles, state buckets, credentials or Actions role variables during Phase 0 or Phase 1. The repository is already public; do not change its visibility as part of this checklist.
 
 ## Part 1: AWS account safety (10 min)
 - [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
@@ -31,8 +33,6 @@ Workstream A owner does this once. Values are pre-filled. Region everywhere: **a
 - [ ] Copy each role's ARN (role page → ARN).
 
 ## Part 4: GitHub repository settings
-**Make the repo public** (all data is dummy, no secrets). On a free personal account, branch protection and environment approvals are not available for private repos.
-
 - [ ] Settings → Collaborators → add `sush-kush` and `dggk78` with **Write** (not Admin).
 - [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging* (1 approval, **Require review from Code Owners**, dismiss stale approvals), *Require status checks to pass* (add `pr-title`, `verify`, `terraform`, `secrets` after the first CI run), *Block force pushes*, *Require linear history*. No bypass list.
 - [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
