@@ -30,7 +30,7 @@
           "factor": "leave",
           "input": {
             "leave_days_12m": 24,
-            "quota_12m": 24
+            "quota_12m": 8
           },
           "weighted_points": 35
         },
@@ -144,34 +144,34 @@
     },
     {
       "rank": 5,
-      "employee_id": "E0061",
-      "name": "Casey Nair",
-      "department": "finance",
-      "title": "Finance Analyst",
-      "risk_score": 53.8,
+      "employee_id": "E0073",
+      "name": "Gray Wilson",
+      "department": "hr",
+      "title": "HR Analyst",
+      "risk_score": 62.5,
       "band": "medium",
       "factors": [
         {
           "factor": "performance",
           "input": {
-            "performance_score": 3
+            "performance_score": 4
           },
-          "weighted_points": 20
+          "weighted_points": 10
         },
         {
           "factor": "leave",
           "input": {
-            "leave_days_12m": 18,
-            "quota_12m": 24
+            "leave_days_12m": 8,
+            "quota_12m": 2
           },
-          "weighted_points": 26.3
+          "weighted_points": 35
         },
         {
           "factor": "tenure",
           "input": {
-            "tenure_months": 48
+            "tenure_months": 0
           },
-          "weighted_points": 7.5
+          "weighted_points": 17.5
         }
       ]
     },
@@ -210,6 +210,39 @@
     },
     {
       "rank": 7,
+      "employee_id": "E0061",
+      "name": "Casey Nair",
+      "department": "finance",
+      "title": "Finance Analyst",
+      "risk_score": 53.8,
+      "band": "medium",
+      "factors": [
+        {
+          "factor": "performance",
+          "input": {
+            "performance_score": 3
+          },
+          "weighted_points": 20
+        },
+        {
+          "factor": "leave",
+          "input": {
+            "leave_days_12m": 18,
+            "quota_12m": 24
+          },
+          "weighted_points": 26.3
+        },
+        {
+          "factor": "tenure",
+          "input": {
+            "tenure_months": 48
+          },
+          "weighted_points": 7.5
+        }
+      ]
+    },
+    {
+      "rank": 8,
       "employee_id": "E0052",
       "name": "Jamie Chen",
       "department": "operations",
@@ -238,39 +271,6 @@
             "tenure_months": 48
           },
           "weighted_points": 7.5
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "employee_id": "E0073",
-      "name": "Gray Wilson",
-      "department": "hr",
-      "title": "HR Analyst",
-      "risk_score": 45,
-      "band": "medium",
-      "factors": [
-        {
-          "factor": "performance",
-          "input": {
-            "performance_score": 4
-          },
-          "weighted_points": 10
-        },
-        {
-          "factor": "leave",
-          "input": {
-            "leave_days_12m": 8,
-            "quota_12m": 16
-          },
-          "weighted_points": 17.5
-        },
-        {
-          "factor": "tenure",
-          "input": {
-            "tenure_months": 0
-          },
-          "weighted_points": 17.5
         }
       ]
     },
