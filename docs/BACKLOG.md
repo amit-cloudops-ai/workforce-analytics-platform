@@ -724,13 +724,16 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - `docs/adr/0010-contract-clarifications.md`
 - `docs/BACKLOG.md`
 - `docs/backlog.json`
+- `tests/contract/test_contract_constraints.py`
 
 **Acceptance criteria:**
 - [ ] Attrition top-10 means up to 10 active employees.
 - [ ] Hierarchy depth is measured in manager edges: root depth 0; maximum depth 6.
 - [ ] OpenAPI rejects invalid calendar months.
-- [ ] Attrition factors require exactly three entries.
-- [ ] Cost is a target, not a guarantee; account eligibility and current pricing are checked before AWS provisioning.
+- [ ] Attrition factor array requires exactly one performance, one leave and one tenure factor.
+- [ ] Cost is a target, not a guarantee; account eligibility, usage and current pricing are checked before AWS provisioning.
+- [ ] V1 uses synthetic workforce data only; real employee data requires a documented privacy/security approval gate.
+- [ ] Contract regression tests reject invalid months and duplicate/missing attrition factors.
 - [ ] ADR and source-of-truth contracts are consistent.
 - [ ] Backlog Markdown and JSON both include WFA-041.
-- [ ] No implementation or AWS resource changes are included.
+- [ ] No AWS resource changes are included.
