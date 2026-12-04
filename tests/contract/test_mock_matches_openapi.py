@@ -170,3 +170,53 @@ def test_attrition_mock_matches_scoring_formula_and_ranking() -> None:
             "high" if expected_score >= 65 else "medium" if expected_score >= 40 else "low"
         )
         assert employee["band"] == expected_band
+
+from datetime import datetime, timedelta
+
+
+def test_shared_employee_details_match_across_mocks() -> None:
+    tree = load_json(MOCK_DIR / "org-tree.json")
+    attrition = load_json(MOCK_DIR / "attrition-top10.json")
+    tree_by_id = {
+        employee["employee_id"]: employee for employee in walk_employees(tree["root"])
+    }
+
+    for employee in attrition["employees"]:
+        tree_employee = tree_by_id.get(employee["employee_id"])
+        if tree_employee is not None:
+            assert tree_employee["name"] == employee["name"]
+            assert tree_employee["title"] == employee["title"]
+            assert tree_employee["department"] == employee["department"]
+
+    assert tree_by_id["E0021"]["title"] == "Platform Engineer"
+    assert tree_by_id["E0007"]["name"] == "Gray Wilson"
+    assert "E0073" not in tree_by_id
+
+
+def walk_employees(node: dict[str, Any]) -> list[dict[str, Any]]:
+    employees = [node]
+    for child in node.get("children", []):
+        employees.extend(walk_employees(child))
+    return employees
+
+
+def test_health_mock_uses_fifteen_minute_snapshot_cadence() -> None:
+    health = load_json(MOCK_DIR / "system-health.json")
+    generated_at = datetime.fromisoformat(health["generated_at"].replace("Z", "+00:00"))
+    expected_start = generated_at - timedelta(minutes=health["window_minutes"])
+
+    for metric_name in ("api_requests", "api_5xx", "lambda_errors"):
+        metric = health[metric_name]
+        points = metric["points"]
+        timestamps = [
+            datetime.fromisoformat(point["ts"].replace("Z", "+00:00"))
+            for point in points
+        ]
+        assert timestamps[0] == expected_start
+        assert timestamps[-1] == generated_at
+        assert len(points) == 5
+        assert all(
+            right - left == timedelta(minutes=15)
+            for left, right in zip(timestamps, timestamps[1:])
+        )
+        assert metric["total"] == sum(point["value"] for point in points)
