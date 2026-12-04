@@ -30,3 +30,4 @@
 | NFR-7 | Reliability of pipeline | Aggregator idempotent; failure raises alarm within 26 h |
 | NFR-8 | Maintainability | CI gates, ADRs, runbook, contracts in repo |
 | NFR-9 | Accessibility | Keyboard-usable tabs/table, colour not the only signal, responsive to 360 px |
+| NFR-10 | Privacy and data protection | V1 uses synthetic data only; no real employee records until a documented privacy/security review approves data minimisation, purpose, access controls, auditability, retention/deletion and applicable legal requirements. Attrition scores are review signals only and must not drive automated employment decisions. |
