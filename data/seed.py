@@ -17,6 +17,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import Any
 
+from boto3.dynamodb.table import BatchWriter
 from botocore.exceptions import ClientError
 
 REFERENCE_DATE = date(2026, 11, 27)
@@ -298,34 +299,79 @@ def dataset_checksum(dataset: dict[str, list[dict[str, Any]]]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+class _BackoffBatchWriter(BatchWriter):
+    """Boto3 BatchWriter with bounded exponential backoff for unprocessed items."""
+
+    def __init__(
+        self,
+        table_name: str,
+        client: Any,
+        overwrite_by_pkeys: list[str],
+        max_attempts: int = 8,
+    ) -> None:
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least one")
+        super().__init__(
+            table_name,
+            client,
+            overwrite_by_pkeys=overwrite_by_pkeys,
+        )
+        self._max_attempts = max_attempts
+
+    def _flush(self) -> None:
+        if not self._items_buffer:
+            return
+
+        items_to_send = self._items_buffer[: self._flush_amount]
+        self._items_buffer = self._items_buffer[self._flush_amount :]
+        retryable_codes = {
+            "ProvisionedThroughputExceededException",
+            "ThrottlingException",
+            "RequestLimitExceeded",
+            "InternalServerError",
+        }
+
+        for attempt in range(self._max_attempts):
+            try:
+                response = self._client.batch_write_item(
+                    RequestItems={self._table_name: items_to_send}
+                )
+            except ClientError as exc:
+                code = exc.response.get("Error", {}).get("Code")
+                if code not in retryable_codes or attempt + 1 >= self._max_attempts:
+                    raise
+                pending = items_to_send
+            else:
+                pending = response.get("UnprocessedItems", {}).get(
+                    self._table_name, []
+                )
+                if not pending:
+                    return
+
+            if attempt + 1 >= self._max_attempts:
+                raise RuntimeError(
+                    f"DynamoDB left {len(pending)} items unprocessed after "
+                    f"{self._max_attempts} attempts for {self._table_name}"
+                )
+            time.sleep(min(0.1 * (2**attempt), 2.0))
+            items_to_send = pending
+
+
 def _write_batch_with_backoff(
     table: Any,
     items: list[dict[str, Any]],
     key_fields: tuple[str, ...],
     max_attempts: int = 8,
 ) -> None:
-    """Write one bounded batch, retrying throttling with exponential backoff.
-
-    Table.batch_writer retries DynamoDB UnprocessedItems. The outer retry handles
-    throttling exceptions; PutItem overwrite semantics make a replay safe.
-    """
-    retryable_codes = {
-        "ProvisionedThroughputExceededException",
-        "ThrottlingException",
-        "RequestLimitExceeded",
-        "InternalServerError",
-    }
-    for attempt in range(max_attempts):
-        try:
-            with table.batch_writer(overwrite_by_pkeys=list(key_fields)) as batch:
-                for item in items:
-                    batch.put_item(Item=item)
-            return
-        except ClientError as exc:
-            code = exc.response.get("Error", {}).get("Code")
-            if code not in retryable_codes or attempt + 1 >= max_attempts:
-                raise
-            time.sleep(min(0.1 * (2**attempt), 2.0))
+    """Write a batch through Boto3's BatchWriter with bounded retry/backoff."""
+    with _BackoffBatchWriter(
+        table.name,
+        table.meta.client,
+        list(key_fields),
+        max_attempts=max_attempts,
+    ) as batch:
+        for item in items:
+            batch.put_item(Item=item)
 
 
 def write_dataset(
