@@ -697,7 +697,7 @@
     {
       "id": "WFA-033",
       "workstream": "ALL",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Full Testing, Security & Reliability (Phase 6)",
       "title": "Accessibility and responsive pass",
       "goal": "Make the dashboard usable on phone and keyboard.",
       "paths": [
@@ -831,7 +831,7 @@
     {
       "id": "WFA-039",
       "workstream": "ALL",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Final architecture diagram, README polish, screenshots",
       "goal": "Export the diagram, add screenshots and live link, state limitations.",
       "paths": [
@@ -851,7 +851,7 @@
     {
       "id": "WFA-040",
       "workstream": "ALL",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "AWS Infrastructure & Deployment (Phases 9–11)",
       "title": "Demo script and project write-up",
       "goal": "A 5-minute demo script and a short write-up for portfolio/LinkedIn.",
       "paths": [
