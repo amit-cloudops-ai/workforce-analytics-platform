@@ -42,7 +42,8 @@ The project lead selected Direction A. This decision supersedes the earlier reco
 | Primary accent | `#416B95` | Primary actions, links, selected navigation and key series |
 | Secondary accent | `#92501F` | Secondary emphasis and comparison series |
 | Alert | `#A33A3A` | High-severity states, always paired with text/icon |
-| Divider | `#DCE1E7` | Borders, separators and chart grid lines |
+| Quiet divider | `#DCE1E7` | Decorative separators and chart grid lines only; never the sole cue for an interactive boundary |
+| Control boundary | `#7F8D9D` | Interactive control boundaries and component edges that must be visually identifiable |
 | Subtle surface | `#EEF1F5` | Hover, selected and quiet information backgrounds |
 
 **Explicit exclusions:** green branding, green primary CTA, green navigation, dark backgrounds, dark cards, dark theme, and decorative gradients.
@@ -65,6 +66,10 @@ WCAG contrast ratios were calculated using the WCAG relative-luminance formula f
 | `#A33A3A` | `#FFFFFF` | 6.51:1 | Pass |
 
 These ratios cover the listed foreground/background pairs only. Component states, focus rings, disabled controls, chart marks, data visualisations and all final rendered combinations must still be tested in the implementation. Non-text UI boundaries and focus indicators must meet WCAG 2.2 AA non-text contrast requirements.
+
+
+
+**Non-text contrast rule:** `Control boundary` (`#7F8D9D`) provides at least 3:1 contrast against both the canvas (`#F6F7F9`) and surface (`#FFFFFF`). `Quiet divider` is decorative-only and must not be the sole visual indicator of a control, input, selected state or focus boundary.
 
 ### Typography
 
