@@ -53,18 +53,18 @@
       "title": "AWS account and cost readiness (Phase 8 — deferred)",
       "goal": "After Phase 7 approval and completion of WFA-035, prepare the AWS account for controlled, cost-verified deployment. Create OIDC roles with the reviewed custom least-privilege policies from WFA-035; no broad AWS-managed administrator or read-only policies.",
       "paths": [
-        "(AWS Console only)",
-        "docs/09-bootstrap-console-guide.md (tick boxes)"
+        "(AWS Console only, after Phase 7 approval)",
+        "docs/09-bootstrap-console-guide.md (record evidence)"
       ],
       "acceptance": [
         "Account plan, credits, expiry, region eligibility and current service pricing recorded",
         "Root/admin MFA and least-privilege admin access configured",
-        "A zero-spend budget is configured where the account supports it; if unavailable, record the account limitation and rely on the $1 actual/forecast alert plus pre-deployment cost review",
+        "Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps",
         "Terraform state bucket created with versioning, encryption and public access blocked",
         "GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment sub conditions and custom least-privilege policies from WFA-035, sufficient for Phase 9 deployment",
+        "No AdministratorAccess or AWS-managed ReadOnlyAccess is attached to GitHub OIDC roles",
         "Actions variables AWS_ROLE_ARN_DEV/PROD/PLAN set only after the corresponding roles exist",
-        "No application infrastructure is deployed until the separate Phase 9 plan/review gate",
-        "No AdministratorAccess or AWS-managed ReadOnlyAccess is attached to GitHub OIDC roles"
+        "No application infrastructure is deployed until the separate Phase 9 plan/review gate"
       ],
       "depends_on": [
         "WFA-001",
