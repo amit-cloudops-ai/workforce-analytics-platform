@@ -113,13 +113,53 @@ Leadership reviews, quick scanning, formal reporting and HR administrators who n
 
 ## Rejected alternatives — retained for decision history
 
+The following concepts were evaluated alongside Direction A. Their tokens are comparison material only: they are not part of the v1 design system and must not be imported into implementation.
+
 ### Direction B — Human-first Workforce Intelligence
 
-Not selected for v1. Its warm editorial character is retained in the decision history but will not drive the v1 palette or typography.
+**Mood:** Warm, editorial and people-centred; intended to make workforce trends feel approachable rather than operational.
+
+**Comparison palette**
+| Token | Value | Intended use |
+|---|---|---|
+| Warm canvas | `#F7F4EE` | Warm paper-like page background |
+| Paper surface | `#FFFFFF` | Insight panels and tables |
+| Primary ink | `#2D3440` | Headings and primary text |
+| Secondary text | `#5B5148` | Body copy and metadata |
+| Clay accent | `#A04F2B` | Highlight actions and narrative callouts |
+| Deep blue | `#355F7A` | Comparison series and navigation |
+| Quiet line | `#DED8CF` | Decorative separators only |
+
+**Typography:** Source Serif 4 for editorial headings; Manrope for body copy and controls; IBM Plex Mono for KPI values and timestamps.
+
+**Layout:** A broad narrative header with a short workforce insight, followed by a warm editorial dashboard. The main trend spans the full width; supporting leave and recruitment modules sit in a two-column layout; the risk table and org chart follow below. This direction favours narrative hierarchy over compact operational scanning.
+
+**Chart styling:** Muted clay, deep blue, amber and plum series; restrained axes; direct value labels; no green. Risk bands retain explicit Low/Medium/High labels and text summaries.
+
+**Accessibility notes:** The proposed secondary text `#5B5148` on `#F7F4EE` measures 7.04:1 for normal text; clay `#A04F2B` on the same canvas measures 5.24:1. Interactive boundaries and focus states would still need separate 3:1 non-text checks. Direction B is not selected for v1.
 
 ### Direction C — Operations Console
 
-Not selected for v1. Its dark visual system is explicitly excluded. The product will not ship a dark theme or dark-mode toggle in v1.
+**Mood:** Dense, technical and status-oriented; intended for frequent operational monitoring.
+
+**Comparison palette**
+| Token | Value | Intended use |
+|---|---|---|
+| Night canvas | `#151C25` | Dark application background |
+| Panel surface | `#202A36` | Dense dashboard panels |
+| Primary ink | `#F3F5F7` | Headings and primary text |
+| Secondary text | `#BAC4D0` | Labels and metadata |
+| Cyan accent | `#5FB3D9` | Primary series and active navigation |
+| Amber accent | `#D9A441` | Warnings and comparison series |
+| Alert | `#D66B6B` | High-severity states |
+
+**Typography:** IBM Plex Sans for all interface text and IBM Plex Mono for metrics, identifiers and timestamps.
+
+**Layout:** A persistent narrow navigation rail, dense top-level status strip, compact KPI band and a tightly packed multi-panel grid. System health and event status receive stronger prominence than the people analytics narrative.
+
+**Chart styling:** High-contrast cyan, amber, slate and muted red series; compact axes; dense legends; persistent status indicators. All risk bands would still require text labels and non-colour cues.
+
+**Accessibility notes:** Primary text `#F3F5F7` on `#151C25` measures 15.69:1; secondary text `#BAC4D0` on the same background measures 9.71:1. Component boundaries, hover states and focus indicators would require separate 3:1 non-text validation. Direction C is rejected because v1 is explicitly light-mode only; no dark theme or dark-mode toggle may ship.
 
 ## Implementation gate
 
