@@ -18,10 +18,10 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 ## Part 3: GitHub → AWS trust (OIDC)
 - [ ] IAM → Identity providers → *Add provider* → OpenID Connect → Provider URL `https://token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → Add.
 - [ ] IAM → Roles → *Create role* → *Web identity* → Identity provider `token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → GitHub organization `amit-cloudops-ai` → Repository `workforce-analytics-platform` → Next.
-  - Role 1: name **`wfa-github-deploy-dev`**; initially attach only a custom policy scoped to the Terraform state bucket and the `dev/terraform.tfstate` state/lock objects. No resource-provisioning actions.
-  - Role 2: name **`wfa-github-deploy-prod`**; initially attach only a custom policy scoped to the Terraform state bucket and the `prod/terraform.tfstate` state/lock objects. No resource-provisioning actions.
-  - Role 3 (optional, enables PR plans): name **`wfa-github-plan`**; initially state-bucket read access only. Add resource-specific read permissions only when the Phase 9 plan workflow is implemented and reviewed.
-  - **Do not attach `AdministratorAccess` or the AWS-managed `ReadOnlyAccess` policy.** WFA-004 proves only an empty stack and needs state access, not resource creation. WFA-035 adds reviewed, resource-specific permissions before any application infrastructure is planned or applied.
+  - Role 1: name **`wfa-github-deploy-dev`**; attach the reviewed custom dev deployment policy defined by WFA-035 under `infra/policies/`. It must include only the project-specific service actions needed for the Phase 9 dev stack plus the `dev/terraform.tfstate` state/lock objects.
+  - Role 2: name **`wfa-github-deploy-prod`**; attach the reviewed custom prod deployment policy defined by WFA-035 under `infra/policies/`. It must scope resources to the prod environment and `prod/terraform.tfstate` state/lock objects.
+  - Role 3 (optional, enables PR plans): name **`wfa-github-plan`**; attach the custom plan policy defined by WFA-035. It may read the state and the resource metadata required for Terraform plans but must not create, update or delete application resources.
+  - **WFA-035 is a Phase 6 prerequisite and must be complete before WFA-002. Do not attach `AdministratorAccess` or the AWS-managed `ReadOnlyAccess` policy.** The custom policies must scope `iam:PassRole` to named WFA Lambda roles; any unavoidable resource wildcard must be action-specific, condition-scoped and documented.
 - [ ] For each role: IAM → Roles → open role → *Trust relationships* → *Edit trust policy* → in the `Condition`, set the `token.actions.githubusercontent.com:sub` value (and keep `:aud` = `sts.amazonaws.com`):
 
 | Role | `sub` value |
