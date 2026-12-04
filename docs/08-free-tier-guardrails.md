@@ -27,7 +27,7 @@ The table is an architecture allowlist, **not a claim that every listed service 
 
 ## Prohibited by the v1 cost design
 
-Do not add NAT Gateway, ALB/NLB, EC2/EBS, RDS/Aurora, WAF, Secrets Manager, customer-managed KMS keys, VPC endpoints, Lambda inside a VPC, DynamoDB on-demand mode, DynamoDB PITR/backups, DAX, X-Ray, Route 53 hosted zones, ACM Private CA, Cognito paid security features, additional CloudTrail trails, GuardDuty, Config, Inspector, Macie, Amplify Hosting, or any service outside the allowlist without a reviewed ADR and explicit cost approval.
+These resources and services are unconditionally prohibited by the v1 cost design: NAT Gateway, ALB/NLB, EC2/EBS, RDS/Aurora, WAF, Secrets Manager, customer-managed KMS keys, VPC endpoints, Lambda inside a VPC, DynamoDB on-demand mode, DynamoDB PITR/backups, DAX, X-Ray, Route 53 hosted zones, ACM Private CA, Cognito paid security features, additional CloudTrail trails, GuardDuty, Config, Inspector, Macie, Amplify Hosting, and any service outside the allowlist. No ADR or cost approval can authorize an exception to this list. A future scope change must first revise the repository's hard rules and approved architecture before implementation; until then, these services remain prohibited.
 
 ## Cost controls
 
