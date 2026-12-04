@@ -13,7 +13,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | WFA-001 | A | Repository governance: ruleset, collaborators, environments and security settings | - |
 | WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001 + Phase 7 release-readiness approval |
 | WFA-003 | A | Terraform skeleton: local validation only, no AWS resources | WFA-001, WFA-041 |
-| WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-002, WFA-003 |
+| WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-002, WFA-003, WFA-035 |
 | WFA-005 | B | Validate and finalise data model with fixtures and schemas | - |
 | WFA-006 | C | Mock API responses from the OpenAPI contract | - |
 | WFA-007 | C | UI design direction proposal (needs lead approval before building) | - |
@@ -59,7 +59,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 |---|---|---|---|
 | WFA-033 | ALL | Accessibility and responsive pass | WFA-027, WFA-028, WFA-029, WFA-030, WFA-031 |
 | WFA-034 | A | Terraform module `monitoring`: alarms, SNS, budgets visibility | WFA-017, WFA-023 |
-| WFA-035 | A | Security hardening: tighten IAM, scan IaC | WFA-023, WFA-032 |
+| WFA-035 | A | Security baseline: least-privilege policy design and IaC scans | WFA-003, WFA-041 |
 | WFA-036 | A | Game day on dev | WFA-034 |
 | WFA-037 | A | Smoke test script | WFA-023, WFA-032 |
 | WFA-038 | A | Production release v1.0.0 | WFA-035, WFA-036, WFA-037, WFA-033, WFA-039 |
@@ -104,14 +104,14 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - [ ] Root/admin MFA and least-privilege admin access configured
 - [ ] Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps
 - [ ] Terraform state bucket created with versioning, encryption and public access blocked
-- [ ] GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment `sub` conditions and state-bucket-only least-privilege policies
-- [ ] No `AdministratorAccess` or AWS-managed `ReadOnlyAccess` is attached; WFA-035 adds reviewed service-specific permissions before infrastructure apply
+- [ ] GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment `sub` conditions and custom least-privilege policies from WFA-035, sufficient for Phase 9 deployment
+- [ ] No `AdministratorAccess` or AWS-managed `ReadOnlyAccess` is attached to GitHub OIDC roles
 - [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set only after the corresponding roles exist
 - [ ] No application infrastructure is deployed until the separate Phase 9 plan/review gate
 
 ## WFA-003: Terraform skeleton — local validation only, no AWS resources
 
-**Workstream:** A (Platform & SRE) · **Milestone:** GitHub Release Readiness (Phase 7) · **Depends on:** WFA-001 and WFA-041
+**Workstream:** A (Platform & SRE) · **Milestone:** Full Testing, Security & Reliability (Phase 6) · **Depends on:** WFA-001 and WFA-041
 
 **Goal:** Prepare dev/prod Terraform root configurations, module interfaces, shared tags and documented S3 backend configuration for static validation in CI. This work creates no AWS resources and does not initialise or access the remote backend.
 
@@ -129,7 +129,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-004: Deploy workflow works end to end for dev (empty stack)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-002 and WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Infrastructure & Deployment (Phases 9–11) · **Depends on:** WFA-002, WFA-003 and WFA-035
 
 **Goal:** After Phase 7 approval and WFA-002 account/OIDC readiness, prove a controlled dev workflow using GitHub OIDC. This is the first point at which the workflow may access AWS.
 
@@ -623,20 +623,25 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 ## WFA-035: Security hardening: tighten IAM, scan IaC
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-023, WFA-032
+**Workstream:** A (Platform & SRE) · **Milestone:** Full Testing, Security & Reliability (Phase 6) · **Depends on:** WFA-003 and WFA-041
 
-**Goal:** Replace AdministratorAccess deploy roles with scoped policies; add IaC scanning.
+**Goal:** Before AWS account bootstrap, define and statically validate least-privilege policies for GitHub OIDC plan/dev/prod roles and planned Lambda roles, and enable continuous IaC scanning. No AWS resources are created in this work item.
 
 **Allowed paths (touch nothing else):**
 - `.github/workflows/ci.yml`
+- `infra/policies/**`
 - `docs/09-bootstrap-console-guide.md`
 - `docs/adr/**`
+- `tests/security/**`
 
 **Acceptance criteria:**
-- [ ] Deploy roles scoped to `wfa-*` resources and required services only (documented policy)
-- [ ] Checkov (or tfsec) runs in CI; findings triaged with written justifications
-- [ ] No wildcard IAM actions/resources without justification
-- [ ] ADR recording the final role design
+- [ ] Custom GitHub OIDC plan/dev/prod policies are defined under `infra/policies` and reviewed before WFA-002
+- [ ] Policies are limited to the AWS services and WFA project resources in `docs/02-architecture.md`; no `AdministratorAccess` or AWS-managed `ReadOnlyAccess`
+- [ ] `iam:PassRole` is restricted to named WFA Lambda execution roles; resource wildcard permissions require action-specific justification and conditions
+- [ ] S3 state and lockfile access is scoped to the correct environment key; the plan role cannot write application resources
+- [ ] Gitleaks plus Checkov or tfsec run in CI; critical/high findings are fixed or have a documented approved exception
+- [ ] Static policy validation and `terraform validate` pass without AWS credentials or resource creation
+- [ ] ADR records the final least-privilege role and policy design
 
 ## WFA-036: Game day on dev
 
