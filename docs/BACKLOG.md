@@ -74,7 +74,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 **Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
 
-**Goal:** Make `main` safe through protected branch rules, code-owner review, required checks, collaborator permissions, GitHub environments and repository security settings.
+**Goal:** Make `main` safe through an active branch ruleset, at least one independent approving review, required checks, collaborator permissions, GitHub environments and repository security settings. CODEOWNERS remains advisory until workstream owners explicitly claim their areas; do not require Code Owner review while the project lead is the only configured owner.
 
 AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. They belong to WFA-002 after the Phase 7 release-readiness gate and after the corresponding OIDC roles exist.
 
@@ -83,9 +83,10 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `docs/09-bootstrap-console-guide.md (evidence checklist)`
 
 **Acceptance criteria:**
-- [ ] Active ruleset `protect-main` requires PRs, Code Owner review and required checks; blocks force pushes/deletions
+- [ ] Active ruleset `protect-main` requires PRs, at least one approving review from someone other than the author, required CI checks and conversation resolution; blocks force pushes/deletions
+- [ ] CODEOWNERS is reviewed after workstream claims; enable Code Owner review only when independent workstream owners are assigned
 - [ ] `sush-kush` and `dggk78` have Write access
-- [ ] Environments `dev` and `prod` exist; `prod` requires reviewer approval and permits only `v*` tags
+- [ ] Environments `dev` and `prod` exist; `prod` requires an independent reviewer, prevents self-review where supported, and permits only `v*` tags
 - [ ] Secret scanning and push protection are enabled
 - [ ] Evidence screenshots are attached to the governance PR
 
