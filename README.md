@@ -63,8 +63,8 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 | `docs/adr/` | Architecture Decision Records |
 | `infra/` | Terraform scaffolding and module placeholders; deployment implementation is pending |
 | `services/` | Lambda service directories and README placeholders; handlers are pending |
-| `data/` | Data README; schemas and fixtures are under review in WFA-005 |
-| `frontend/` | Frontend scaffold; mock API responses are under review in WFA-006 |
+| `data/` | Schemas and fixtures merged in WFA-005; deterministic seed and moto validation are in PRs #52/#53 |
+| `frontend/` | Frontend scaffold; six OpenAPI-aligned mock responses are in WFA-006 PR #42, awaiting independent review and merge |
 | `tests/` | Test scaffolding; coverage is being added with each work item |
 | `scripts/` | `verify.sh`, `package.sh`, `create_github_issues.py` |
 | `AGENTS.md` | **Rules every AI/human contributor must follow** |
