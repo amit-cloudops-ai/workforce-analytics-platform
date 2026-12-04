@@ -100,13 +100,30 @@ def validate_employee_hierarchy(employees: list[dict[str, Any]]) -> None:
     for employee_id in by_id:
         visit(employee_id)
 
+    depth_cache: dict[str, int] = {}
+
+    def depth_of(employee_id: str) -> int:
+        if employee_id in depth_cache:
+            return depth_cache[employee_id]
+        manager_id = by_id[employee_id].get("manager_id")
+        depth = 0 if manager_id is None else depth_of(manager_id) + 1
+        if depth > 6:
+            raise ValueError(
+                f"maximum hierarchy depth is 6; {employee_id} has depth {depth}"
+            )
+        depth_cache[employee_id] = depth
+        return depth
+
+    for employee_id in by_id:
+        depth_of(employee_id)
+
 
 def hierarchy_depths(employees: list[dict[str, Any]]) -> dict[str, int]:
     """Return each employee's manager-edge distance from the unique root.
 
-    This reports structural distances only. The contract's max-depth boundary is
-    deliberately not enforced because it does not define whether root depth is 0 or 1.
+    The root is depth 0; no employee may be more than six manager edges from it.
     """
+
     validate_employee_hierarchy(employees)
     children: defaultdict[str, list[str]] = defaultdict(list)
     root = next(employee["employee_id"] for employee in employees if "manager_id" not in employee)
@@ -190,6 +207,46 @@ def test_valid_employee_baseline_passes_hierarchy_validation() -> None:
     depths = hierarchy_depths(baseline)
     assert depths["E0001"] == 0
     assert depths["E0004"] == 2
+
+
+def test_hierarchy_accepts_exactly_six_manager_edges() -> None:
+    employees = [
+        {
+            "employee_id": f"E{index + 1:04d}",
+            "name": f"Employee {index + 1}",
+            "title": "Employee",
+            "department": "engineering",
+            "hire_date": "2020-01-01",
+            "status": "ACTIVE",
+            "performance_score": 3,
+            **({"manager_id": f"E{index:04d}"} if index else {}),
+        }
+        for index in range(7)
+    ]
+
+    validate_employee_hierarchy(employees)
+    depths = hierarchy_depths(employees)
+    assert depths["E0001"] == 0
+    assert depths["E0007"] == 6
+
+
+def test_hierarchy_rejects_seven_manager_edges() -> None:
+    employees = [
+        {
+            "employee_id": f"E{index + 1:04d}",
+            "name": f"Employee {index + 1}",
+            "title": "Employee",
+            "department": "engineering",
+            "hire_date": "2020-01-01",
+            "status": "ACTIVE",
+            "performance_score": 3,
+            **({"manager_id": f"E{index:04d}"} if index else {}),
+        }
+        for index in range(8)
+    ]
+
+    with pytest.raises(ValueError, match="maximum hierarchy depth is 6"):
+        validate_employee_hierarchy(employees)
 
 
 def test_orphan_is_rejected_independently() -> None:
