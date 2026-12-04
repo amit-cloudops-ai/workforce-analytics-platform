@@ -328,7 +328,7 @@ def write_dataset(
     if missing:
         raise ValueError(f"missing table handles: {', '.join(sorted(missing))}")
 
-    for table_name, key_fields in TABLE_KEYS.items():
+    for table_name in TABLE_KEYS:
         table = tables[table_name]
         requests = [
             {
