@@ -1,4 +1,4 @@
-# Phase 0 repository audit — 2026-12-03
+# Phase 0 and Phase 1 repository audit — 2026-12-04
 
 ## Executive result
 
@@ -19,7 +19,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 | CODEOWNERS | All paths currently assigned to amit-cloudops-ai |
 | Workstream ownership | A, B and C owner cells remain unclaimed in docs/07 |
 | GitHub Issues | WFA-001 through WFA-040 are represented by issue tracking entries; WFA-005 is represented by PR #1 |
-| Additional governance issues | WFA-041 is issue #44; WFA-042 is issue #46; WFA-043 is issue #48 |
+| Additional governance issues | WFA-041 is issue #44; WFA-042 is issue #46; WFA-043 is issue #48; WFA-044 is issue #50 |
 | Milestones and labels | Not configured/verified by the connected GitHub interface; issue entries were created without milestone or label assignment |
 | GitHub Environments and security settings | Could not be verified through the connected interface |
 | AWS | No production deployment evidence found; AWS work remains deferred until Phase 7 passes |
@@ -30,7 +30,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 2. No active protect-main ruleset was returned; main is reported unprotected.
 3. GitHub environments, production approval rules, secret scanning and push protection remain unverified.
 4. The workstream ownership table is blank, and CODEOWNERS still routes every path to the project lead.
-5. Issues exist, but milestones and labels still need to be created and applied. PR #49 adds an idempotent sync script; its four CI checks now pass, but it has not yet been merged or run against the repository.
+5. Issues exist, but milestones and labels still need to be created and applied. PR #49 adds an idempotent sync script; its four CI checks pass, but it has not yet been merged or run against the repository.
 6. Required CI check names must be confirmed from successful workflow runs before they are added to branch rules.
 
 PR #41 records the verified repository-side findings and the manual settings still required. The connected GitHub interface used for this audit does not expose the required repository-administration mutations.
@@ -42,12 +42,13 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | #1 | WFA-005 — data schemas and fixtures | Open | Review submitted with changes requested: enforce the documented maximum hierarchy depth and test the depth-6/depth-7 boundary |
 | #41 | WFA-001 — governance audit | Open | Records current settings and blockers; does not claim settings are complete |
 | #42 | WFA-006 — API mocks | Open | Six endpoint mocks and OpenAPI response contract test added; CI evidence still required |
-| #43 | WFA-007 — UI direction | Open | Three visual directions proposed; project-lead selection pending |
+| #43 | WFA-007 — UI direction | Open | Direction A — Executive Signal approved by project lead on 2026-12-04; light-only, no-green design specification committed; merge/review still pending |
 | #45 | WFA-041 — contract clarifications | Open | Proposed API/data/cost contract corrections; latest CI run passed; explicit lead approval required |
 | #47 | WFA-042 — audit and roadmap realignment | Open | Audit/roadmap PR; all four required CI checks pass on the latest head |
 | #49 | WFA-043 — backlog metadata sync | Open | Syncs labels/milestones to existing issues and PRs; all four required CI checks pass on the latest head |
+| #51 | WFA-044 — backlog phase alignment | Open | Separates GitHub governance from deferred AWS role variables; all four CI checks pass on latest head |
 
-The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #41, #42, #43, #45, #47 and #49. An earlier commit on PR #45 failed verify before the OpenAPI file was repaired; the latest head passed. PR #49 needed two lint/import corrections; its latest head now passes all four checks. The WFA-005 review state remains REQUEST_CHANGES. PR #1's existing CI run passed, but its review remains REQUEST_CHANGES.
+The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #1 (latest run), #41, #42, #43, #45, #47, #49 and #51. An earlier commit on PR #45 failed verify before the OpenAPI file was repaired; the latest head passed. PR #49 needed two lint/import corrections; its latest head now passes all four checks. The WFA-005 review state remains REQUEST_CHANGES; no teammate correction commit has arrived after the review. PR #43's selected direction is approved, but the PR remains open pending review/merge. PR #45's earlier Codex findings are addressed in its latest OpenAPI content (valid quoted/anchored calendar-month patterns); request a fresh review before approval.
 
 ## Backlog reconciliation — original 40 work items
 
@@ -106,15 +107,16 @@ Status definitions:
 **Partially complete.** Repository, branch, PR, collaborator and workstream evidence has been recorded; the original 40 work items are tracked. The phase cannot close until the GitHub settings blockers, workstream claims, labels and milestones are resolved with evidence.
 
 ### Phase 1 — Product specification and architecture freeze
-**In progress.** Core requirements, architecture, data model, scoring and OpenAPI contracts already exist. WFA-005, WFA-006, WFA-007 and WFA-041 are in review. Phase 1 cannot close until the PRs are reviewed/merged, CI passes, the visual direction is selected and contract decisions are approved.
+**In progress.** WFA-007 Direction A — Executive Signal has been selected and recorded in PR #43 (light mode only, no green accent). WFA-006 mocks have green CI. WFA-005 remains blocked on the teammate's hierarchy-depth implementation and tests. WFA-041 / ADR-0010 remains proposed and requires project-lead plus data/API workstream review. PR #45's latest CI is green; earlier Codex findings are addressed in the latest OpenAPI content but need a fresh review. Phase 1 cannot close until all contract decisions are approved, teammate implementation is corrected and merged, and all Phase 1 PRs are reviewed and merged.
 
 ## Next required actions
 
-1. Complete WFA-001 GitHub administration settings and attach evidence.
-2. Review and resolve WFA-005 depth validation findings with the data workstream owner.
-3. Obtain project-lead selection for Direction A, B or C in WFA-007.
-4. Review and approve or reject ADR-0010 in WFA-041.
-5. Verify CI on PRs #1, #41, #42, #43 and #45; merge only after required reviews and checks.
-6. Confirm Sushmitha and Gopi workstream claims; update CODEOWNERS only after ownership is explicit.
-7. After PR #49 merges (and PR #45 if WFA-041 is to be included), run the backlog sync script in dry-run mode, review the plan, then run --apply to create/apply the four GitHub milestones and backlog labels to existing issues and PRs.
-8. Do not begin AWS provisioning until the Phase 7 release-readiness gate is approved.
+1. Complete WFA-001 GitHub administration settings and attach evidence; WFA-001 no longer depends on AWS role variables.
+2. Obtain Gopi Write permission and confirm Sushmitha/Gopi workstream claims; update CODEOWNERS only after ownership is explicit.
+3. Review and resolve WFA-005 depth validation findings with Sushmitha; do not modify her branch on her behalf.
+4. Review PR #43 against the approved Direction A specification, then merge after required review and checks.
+5. Obtain explicit project-lead, data-workstream and API-workstream approval or rejection of ADR-0010 in WFA-041.
+6. Request fresh Codex review of PR #45 after its regex fixes; verify the latest CI before merging.
+7. Review and merge PRs #41, #42, #43, #45, #47, #49 and #51 only after their individual acceptance criteria, required reviews and CI checks pass.
+8. After PR #49 and PR #51 merge, run the backlog sync script in dry-run mode, inspect the plan, then run --apply to create/apply the milestones and labels to existing issues and PRs.
+9. Do not begin AWS provisioning until the Phase 7 release-readiness gate is approved.
