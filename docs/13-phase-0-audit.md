@@ -16,7 +16,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 | Rulesets | Current repository rulesets endpoint returns an empty list; no active `protect-main` ruleset is visible |
 | Collaborator sush-kush | Write permission |
 | Collaborator dggk78 | Read permission; WFA-001 requires Write |
-| CODEOWNERS | All paths currently assigned to amit-cloudops-ai |
+| CODEOWNERS | All paths currently assigned to amit-cloudops-ai; this cannot satisfy a Code Owner review on project-lead-authored PRs |
 | Workstream ownership | A, B and C owner cells remain unclaimed in docs/07 |
 | GitHub Issues | WFA-001 through WFA-040 are represented by issue tracking entries; WFA-005 is represented by PR #1 |
 | Additional governance issues | WFA-041 is issue #44; WFA-042 is issue #46; WFA-043 is issue #48; WFA-044 is issue #50 |
@@ -30,7 +30,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 1. Gopi's repository permission is Read, not Write.
 2. All currently listed branches report `protected: false`, and no active `protect-main` ruleset is returned. Branch protection must be configured before Phase 0 can close.
 3. GitHub environments, production approval rules, secret scanning and push protection remain unverified.
-4. The workstream ownership table is blank, and CODEOWNERS still routes every path to the project lead.
+4. The workstream ownership table is blank, and CODEOWNERS still routes every path to the project lead. The ruleset should require one independent approval now; enable Code Owner review only after independent workstream owners are confirmed.
 5. Issues exist, but milestones and labels still need to be created and applied. PR #49 adds an idempotent sync script; its four CI checks pass, but it has not yet been merged or run against the repository.
 6. Required CI check names are `pr-title`, `verify`, `terraform` and `secrets`; each has completed successfully on recent PR runs. Confirm their exact names again when configuring the ruleset.
 
@@ -61,7 +61,7 @@ Status definitions:
 
 | ID | Status | Evidence / gap |
 |---|---|---|
-| WFA-001 | Partial / blocked | PR #41 records governance gaps. Gopi Write permission, ruleset, environments and security settings remain outstanding. |
+| WFA-001 | Partial / blocked | PR #41 records governance gaps. Gopi Write permission, ruleset, environments and security settings remain outstanding. The ruleset design now avoids requiring Code Owner approval until ownership is claimed. |
 | WFA-002 | Deferred | Phase 8 AWS account bootstrap; requires Phase 7 approval and WFA-035's reviewed least-privilege role policies; no account evidence reviewed or resources created. |
 | WFA-003 | Partial | Phase 6 offline Terraform skeleton; dev/prod provider and version files exist, but complete root/backend/module calls remain outstanding. |
 | WFA-004 | Deferred | Deploy workflow exists but explicitly skips when role variables or Terraform root files are missing; no successful deployment evidence. |
