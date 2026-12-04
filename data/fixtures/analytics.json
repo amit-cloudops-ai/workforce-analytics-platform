@@ -1,0 +1,6 @@
+[
+  {"metric_name":"headcount_engineering","date":"2026-10","value":2,"updated_at":"2026-11-01T00:00:00Z"},
+  {"metric_name":"funnel_received","date":"2026-10","value":2,"updated_at":"2026-11-01T00:00:00Z"},
+  {"metric_name":"sys_api_requests","date":"2026-11-01T00:00Z","value":12,"updated_at":"2026-11-01T00:01:00Z","ttl":1794096000},
+  {"metric_name":"sys_aggregator_last_success","date":"2026-11-01T00:00Z","value":1793491200,"updated_at":"2026-11-01T00:01:00Z","ttl":1794096000}
+]

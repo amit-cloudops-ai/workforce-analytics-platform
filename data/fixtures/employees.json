@@ -1,0 +1,14 @@
+[
+  {"employee_id":"E0001","name":"Alex Morgan","title":"Chief Executive Officer","department":"operations","hire_date":"2018-01-15","status":"ACTIVE","performance_score":5},
+  {"employee_id":"E0002","name":"Bailey Chen","title":"Engineering Director","department":"engineering","manager_id":"E0001","hire_date":"2019-03-04","status":"ACTIVE","performance_score":4},
+  {"employee_id":"E0003","name":"Casey Patel","title":"Product Director","department":"product","manager_id":"E0001","hire_date":"2020-06-10","status":"ACTIVE","performance_score":4},
+  {"employee_id":"E0004","name":"Drew Kim","title":"Senior Engineer","department":"engineering","manager_id":"E0002","hire_date":"2021-09-20","status":"ACTIVE","performance_score":3},
+  {"employee_id":"E0005","name":"Emery Singh","title":"Product Designer","department":"design","manager_id":"E0003","hire_date":"2022-02-14","status":"ACTIVE","performance_score":5},
+  {"employee_id":"E0006","name":"Finley Rao","title":"Sales Manager","department":"sales","manager_id":"E0001","hire_date":"2021-01-11","termination_date":"2025-10-31","status":"TERMINATED","performance_score":3},
+  {"employee_id":"E0007","name":"Gray Wilson","title":"HR Analyst","department":"hr","manager_id":"E0003","hire_date":"2026-10-15","status":"ACTIVE","performance_score":4},
+  {"employee_id":"E0008","name":"Harper Das","title":"Finance Analyst","department":"finance","manager_id":"E0002","hire_date":"2023-04-03","status":"ACTIVE","performance_score":4},
+  {"employee_id":"E0009","name":"Indigo Brown","title":"Marketing Specialist","department":"marketing","manager_id":"E0003","hire_date":"2024-07-22","status":"ACTIVE","performance_score":3},
+  {"employee_id":"E0010","name":"Jules Park","title":"Operations Analyst","department":"operations","manager_id":"E9999","hire_date":"2023-08-01","status":"ACTIVE","performance_score":2},
+  {"employee_id":"E0011","name":"Kai Lewis","title":"Data Analyst","department":"engineering","manager_id":"E0012","hire_date":"2022-05-09","status":"ACTIVE","performance_score":3},
+  {"employee_id":"E0012","name":"Logan Ahmed","title":"Data Engineer","department":"engineering","manager_id":"E0011","hire_date":"2022-11-17","status":"ACTIVE","performance_score":4}
+]

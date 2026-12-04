@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "recruitment_events.schema.json",
+  "title": "Recruitment event",
+  "type": "object",
+  "properties": {
+    "month": {"type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"},
+    "candidate_id": {"type": "string"},
+    "department": {"type": "string", "enum": ["engineering", "product", "design", "sales", "marketing", "hr", "finance", "operations"]},
+    "stage_reached": {"type": "string", "enum": ["received", "shortlisted", "interviewed", "offered", "joined"]}
+  },
+  "required": ["month", "candidate_id", "department", "stage_reached"]
+}

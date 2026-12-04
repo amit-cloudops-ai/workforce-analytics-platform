@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analytics.schema.json",
+  "title": "Analytics item",
+  "type": "object",
+  "properties": {
+    "metric_name": {"type": "string"},
+    "date": {"type": "string"},
+    "value": {"type": "number"},
+    "updated_at": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"},
+    "ttl": {"type": "integer"}
+  },
+  "required": ["metric_name", "date", "value", "updated_at"]
+}
