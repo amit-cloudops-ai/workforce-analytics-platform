@@ -96,17 +96,30 @@ def generate_dataset(as_of: date = REFERENCE_DATE) -> dict[str, list[dict[str, A
     rng.shuffle(name_pool)
 
     employees: list[dict[str, Any]] = []
-    department_managers: dict[str, str] = {}
-    next_employee_number = 1
+    department_managers = {"operations": "E0001"}
+    next_employee_number = 2
+    hire_start = date(2017, 1, 1)
+    root_hire_date = hire_start + timedelta(
+        days=rng.randint(0, (as_of - hire_start).days)
+    )
+    employees.append(
+        {
+            "employee_id": "E0001",
+            "name": " ".join(name_pool[0]),
+            "title": "Chief Executive Officer",
+            "department": "operations",
+            "hire_date": root_hire_date.isoformat(),
+            "status": "ACTIVE",
+            "performance_score": rng.randint(1, 5),
+        }
+    )
 
     for department, active_count in DEPARTMENTS.items():
-        for position in range(active_count):
+        first_position = 1 if department == "operations" else 0
+        for position in range(first_position, active_count):
             employee_id = f"E{next_employee_number:04d}"
             name = " ".join(name_pool[next_employee_number - 1])
-            if department == "operations" and position == 0:
-                title = "Chief Executive Officer"
-                manager_id = None
-            elif position == 0:
+            if position == 0 and department != "operations":
                 title = LEAD_TITLES[department]
                 manager_id = "E0001"
                 department_managers[department] = employee_id
@@ -114,27 +127,27 @@ def generate_dataset(as_of: date = REFERENCE_DATE) -> dict[str, list[dict[str, A
                 title = rng.choice(TITLES[department])
                 manager_id = department_managers.get(department, "E0001")
 
-            hire_start = date(2017, 1, 1)
             hire_date = hire_start + timedelta(
                 days=rng.randint(0, (as_of - hire_start).days)
             )
             if position > 0 and rng.random() < 0.18:
                 hire_date = as_of - timedelta(days=rng.randint(1, 330))
 
-            employee = {
-                "employee_id": employee_id,
-                "name": name,
-                "title": title,
-                "department": department,
-                "manager_id": manager_id,
-                "hire_date": hire_date.isoformat(),
-                "status": "ACTIVE",
-                "performance_score": rng.randint(1, 5),
-            }
-            if manager_id is None:
-                employee.pop("manager_id")
-            employees.append(employee)
+            employees.append(
+                {
+                    "employee_id": employee_id,
+                    "name": name,
+                    "title": title,
+                    "department": department,
+                    "manager_id": manager_id,
+                    "hire_date": hire_date.isoformat(),
+                    "status": "ACTIVE",
+                    "performance_score": rng.randint(1, 5),
+                }
+            )
             next_employee_number += 1
+
+    employees.sort(key=lambda item: item["employee_id"])
 
     terminated_start = date(2016, 1, 1)
     department_names = list(DEPARTMENTS)
