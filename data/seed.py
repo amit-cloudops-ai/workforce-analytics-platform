@@ -11,14 +11,11 @@ import argparse
 import calendar
 import hashlib
 import json
-import logging
 import random
 from collections import Counter
 from datetime import date, timedelta
-from pathlib import Path
 from typing import Any
 
-LOGGER = logging.getLogger(__name__)
 REFERENCE_DATE = date(2026, 11, 27)
 RANDOM_SEED = 42
 DEPARTMENTS = {
