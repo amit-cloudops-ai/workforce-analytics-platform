@@ -11,7 +11,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 | Area | Verified state |
 |---|---|
 | Repository | Public; default branch main |
-| Main branch protection | Previous audit reported main as unprotected; the current connected API read returns 403, so protection cannot be revalidated through this integration |
+| Branch protection | All nine currently listed branches (`main` plus eight work branches) report `protected: false`; branch protection endpoint itself returns 403 to the connected integration |
 | Original branches at audit start | main and wfa-005-data-model; both reported protected=false |
 | Rulesets | Current repository rulesets endpoint returns an empty list; no active `protect-main` ruleset is visible |
 | Collaborator sush-kush | Write permission |
@@ -28,7 +28,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 ### Governance blockers
 
 1. Gopi's repository permission is Read, not Write.
-2. No active `protect-main` ruleset is returned. The current integration cannot read branch protection (403), so the present branch-protection state needs owner-side verification.
+2. All currently listed branches report `protected: false`, and no active `protect-main` ruleset is returned. Branch protection must be configured before Phase 0 can close.
 3. GitHub environments, production approval rules, secret scanning and push protection remain unverified.
 4. The workstream ownership table is blank, and CODEOWNERS still routes every path to the project lead.
 5. Issues exist, but milestones and labels still need to be created and applied. PR #49 adds an idempotent sync script; its four CI checks pass, but it has not yet been merged or run against the repository.
