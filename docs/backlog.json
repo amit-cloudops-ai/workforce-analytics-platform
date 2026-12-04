@@ -4,7 +4,8 @@
     "M1 Foundation & Design (Wk1)",
     "M2 Data & Compute (Wk2)",
     "M3 API, Auth & Frontend (Wk3)",
-    "M4 Operate, Harden & Release (Wk4)"
+    "M4 Operate, Harden & Release (Wk4)",
+    "AWS Account & Cost Readiness (Phase 8)"
   ],
   "labels": {
     "task": "0e8a16",
@@ -27,40 +28,43 @@
       "id": "WFA-001",
       "workstream": "A",
       "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "Repo governance: ruleset, collaborators, environments, variables",
-      "goal": "Make `main` safe: protected branch, code-owner review, required checks, dev/prod environments, Actions variables.",
+      "title": "Repository governance: ruleset, collaborators, environments and security settings",
+      "goal": "Make main safe through protected branch rules, code-owner review, required checks, collaborator permissions, GitHub environments and repository security settings. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after the Phase 7 release-readiness gate and after OIDC roles exist.",
       "paths": [
         "(GitHub settings only, no code)",
         "docs/09-bootstrap-console-guide.md (tick boxes)"
       ],
       "acceptance": [
-        "Ruleset `protect-main` active (PR + code-owner review + required checks + no force push)",
-        "`sush-kush` and `dggk78` have Write access",
-        "Environments `dev` and `prod` exist; `prod` requires reviewer and only `v*` tags",
-        "Secret scanning + push protection on",
-        "Evidence: screenshots in PR description"
+        "Active ruleset protect-main requires PRs, Code Owner review and required checks; blocks force pushes and deletions",
+        "sush-kush and dggk78 have Write access",
+        "Environments dev and prod exist; prod requires reviewer approval and permits only v* tags",
+        "Secret scanning and push protection are enabled",
+        "Evidence screenshots are attached to the governance PR"
       ],
       "depends_on": []
     },
     {
       "id": "WFA-002",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "AWS account bootstrap: budgets, MFA, state bucket, OIDC provider and roles",
-      "goal": "Do Parts 1-3 of the bootstrap guide.",
+      "milestone": "AWS Account & Cost Readiness (Phase 8)",
+      "title": "AWS account and cost readiness (Phase 8 — deferred)",
+      "goal": "After the GitHub-first Phase 7 release-readiness gate passes, prepare the AWS account for a controlled, cost-verified deployment. This is not a Phase 0 or Phase 1 task.",
       "paths": [
         "(AWS Console only)",
         "docs/09-bootstrap-console-guide.md (tick boxes)"
       ],
       "acceptance": [
-        "Free-tier plan type and expiry noted in project channel",
-        "$1 budget and zero-spend budget active",
-        "State bucket `wfa-tfstate-amit-cloudops-ap-south-1` with versioning and public access blocked",
-        "OIDC provider and roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` (and `wfa-github-plan`) exist with exact `sub` conditions",
-        "Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set"
+        "Account plan, credits, expiry, region eligibility and current service pricing recorded",
+        "Root/admin MFA and least-privilege admin access configured",
+        "Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps",
+        "Terraform state bucket created with versioning, encryption and public access blocked",
+        "GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment sub conditions and least privilege",
+        "Actions variables AWS_ROLE_ARN_DEV/PROD/PLAN set only after the corresponding roles exist",
+        "No application infrastructure is deployed until the separate Phase 9 plan/review gate"
       ],
       "depends_on": [
-        "WFA-001"
+        "WFA-001",
+        "PHASE-7-RELEASE-READINESS"
       ]
     },
     {
