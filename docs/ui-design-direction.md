@@ -1,133 +1,128 @@
 # WFA-007 — Workforce dashboard visual direction
 
-**Status:** Awaiting project-lead selection  
+**Status:** APPROVED — Direction A: Executive Signal  
+**Approved by:** Amit, project lead  
+**Approval date:** 2026-12-04  
+**V1 theme:** Light mode only  
 **Audience:** HR Admin and Leadership  
-**Product goal:** Turn workforce data into a clear, trusted operational picture. The dashboard should feel calm, credible and easy to scan—not like a generic admin template or an infrastructure monitoring console.
+**Product goal:** Turn workforce data into a clear, trusted operational picture. The dashboard should feel precise, credible and easy to scan—not like a generic admin template or an infrastructure monitoring console.
 
-This proposal defines three distinct visual systems. It is a direction proposal, not approval to build the production UI. WFA-026 and later frontend implementation must wait until the project lead selects one direction.
+The project lead selected Direction A. This decision supersedes the earlier recommendation for Direction B. Direction B and C remain recorded as rejected alternatives only; they are not implementation options for v1. A dark theme is explicitly out of scope.
 
 ## Shared experience principles
 
 - Prioritise workforce context and decision clarity over decorative charts.
-- Put the reporting period, data freshness and any limitations close to the relevant insight.
-- Use a consistent 8px spacing scale, clear hierarchy and generous breathing room.
+- Put the reporting period, data freshness and limitations close to each relevant insight.
+- Use a consistent 8px spacing scale, clear hierarchy and generous whitespace.
 - Use one primary action per view; avoid competing calls to action.
-- Design for 360px mobile width as well as desktop.
+- Design mobile-first for 360px widths as well as desktop.
 - Meet WCAG 2.2 AA contrast and keyboard requirements.
 - Never use colour as the only signal: pair risk bands and chart series with labels, legends, patterns or direct values.
 - Keep attrition language neutral and explanatory. A heuristic score is a review signal, not a prediction or employment decision.
 - Use real product data shapes and realistic empty/loading/error states. No lorem ipsum or fabricated production claims.
+- Do not use green as a brand, primary, secondary or chart-series accent. Use neutral semantic treatment and explicit text for system states.
+- No dark theme, dark dashboard surface, dark-mode toggle or dark-theme tokens in v1.
 
 ---
 
-## Direction A — Executive Signal
+## Selected direction — A: Executive Signal
 
-**Mood:** Precise, composed and boardroom-ready.
+<badge>APPROVED FOR V1</badge>
 
-### Palette
-- Canvas: #F4F5F1 (soft mineral)
-- Surface: #FFFFFF
-- Primary ink: #18231F
-- Secondary text: #64716A
-- Primary accent: #176B52 (deep green)
-- Secondary accent: #B47A35 (muted amber)
-- Alert: #A84E4E (muted red)
+**Mood:** Precise, composed, light, neutral and boardroom-ready.
+
+### Light palette
+
+| Token | Value | Use |
+|---|---|---|
+| Canvas | `#F6F7F9` | App background; cool near-white |
+| Surface | `#FFFFFF` | Panels, tables, dialogs and cards |
+| Primary ink | `#202833` | Headings and primary text |
+| Secondary text | `#596574` | Body copy, labels and metadata |
+| Primary accent | `#416B95` | Primary actions, links, selected navigation and key series |
+| Secondary accent | `#92501F` | Secondary emphasis and comparison series |
+| Alert | `#A33A3A` | High-severity states, always paired with text/icon |
+| Divider | `#DCE1E7` | Borders, separators and chart grid lines |
+| Subtle surface | `#EEF1F5` | Hover, selected and quiet information backgrounds |
+
+**Explicit exclusions:** green branding, green primary CTA, green navigation, dark backgrounds, dark cards, dark theme, and decorative gradients.
+
+### Contrast verification
+
+WCAG contrast ratios were calculated using the WCAG relative-luminance formula for normal text.
+
+| Foreground | Background | Contrast | WCAG AA normal text |
+|---|---|---:|---|
+| `#202833` | `#F6F7F9` | 13.87:1 | Pass |
+| `#596574` | `#F6F7F9` | 5.54:1 | Pass |
+| `#416B95` | `#F6F7F9` | 5.21:1 | Pass |
+| `#92501F` | `#F6F7F9` | 5.78:1 | Pass |
+| `#A33A3A` | `#F6F7F9` | 6.08:1 | Pass |
+| `#202833` | `#FFFFFF` | 14.86:1 | Pass |
+| `#596574` | `#FFFFFF` | 5.93:1 | Pass |
+| `#416B95` | `#FFFFFF` | 5.58:1 | Pass |
+| `#92501F` | `#FFFFFF` | 6.20:1 | Pass |
+| `#A33A3A` | `#FFFFFF` | 6.51:1 | Pass |
+
+These ratios cover the listed foreground/background pairs only. Component states, focus rings, disabled controls, chart marks, data visualisations and all final rendered combinations must still be tested in the implementation. Non-text UI boundaries and focus indicators must meet WCAG 2.2 AA non-text contrast requirements.
 
 ### Typography
-- **Manrope** for headings, body and controls.
-- **IBM Plex Mono** for compact metric values, timestamps and technical metadata.
 
-### Layout sketch
-A restrained left navigation rail; a compact page header with title, period selector and freshness indicator; a single row of workforce KPIs; then a 12-column analytical canvas. Headcount and leave occupy the primary row, recruitment and risk distribution the next row, and the sortable attrition table and org-chart entry points sit below. System health is visible but visually secondary.
+- **Manrope** for headings, body copy, labels, navigation and controls.
+- **IBM Plex Mono** for compact KPI values, timestamps, IDs and technical metadata.
+- Use tabular numerals for metric values. Avoid using the mono face for paragraphs.
+- Use a restrained type scale with strong editorial page titles and compact supporting labels. Do not use oversized display type at the expense of dashboard scanability.
 
-### Chart treatment
-Thin axes, direct labels, muted grid lines and a consistent department palette. Use a distinct shape or line pattern for hires and departures. Risk categories always include text labels and counts.
+### Layout and information hierarchy
+
+A restrained left navigation rail; a compact page header with title, reporting-period selector and freshness indicator; a KPI summary row; then a 12-column analytical canvas.
+
+1. Headcount and leave occupy the primary analytical row.
+2. Recruitment funnel and risk distribution occupy the next row.
+3. The sortable attrition review table and organisation-chart entry points sit below.
+4. System health is visible but visually secondary.
+5. Use asymmetric bento-style composition only where it improves information hierarchy; avoid repeating identical cards for every metric.
+6. Preserve readable whitespace and table density on laptop and mobile layouts. On mobile, convert the navigation to a compact accessible pattern and stack analytical regions in priority order.
+
+### Chart and data visualisation treatment
+
+- Thin axes, direct labels, restrained grid lines and clear units.
+- Use a controlled non-green series palette: blue, amber, muted violet, slate and muted red. Do not encode success with green.
+- Distinguish hires and departures with line style, markers and direct labels, not colour alone.
+- Risk bands use explicit labels and counts: Low, Medium and High. Use slate/blue for low, amber for medium and muted red for high; never rely on colour alone.
+- Tables favour readable row spacing, explicit sort direction, visible keyboard focus and clear empty/loading/error states.
+- Every chart includes a useful accessible name, textual summary or data-table alternative.
+
+### Interaction and motion
+
+- Keep transitions subtle and purposeful; respect `prefers-reduced-motion`.
+- No parallax or decorative animation in analytical views.
+- Keyboard focus must be visible against both canvas and surface backgrounds.
+- Use consistent 8px spacing increments and WCAG-compliant hit targets.
 
 ### Best suited to
-Leadership reviews, quick scanning and formal reporting.
+
+Leadership reviews, quick scanning, formal reporting and HR administrators who need a calm, credible view of workforce operations.
 
 ---
 
-## Direction B — Human-first Workforce Intelligence
+## Rejected alternatives — retained for decision history
 
-**Mood:** Warm, considered and people-centred without becoming informal.
+### Direction B — Human-first Workforce Intelligence
 
-### Palette
-- Canvas: #F5F1E9 (warm paper)
-- Surface: #FFFEFB
-- Primary ink: #202A25
-- Secondary text: #6D756E
-- Primary accent: #285B46 (forest)
-- Secondary accent: #B96E52 (clay)
-- Supporting accent: #A58A4A (olive gold)
-- Cool data accent: #587A86 (slate teal)
+Not selected for v1. Its warm editorial character is retained in the decision history but will not drive the v1 palette or typography.
 
-### Typography
-- **Newsreader** for editorial page titles and section headings.
-- **Manrope** for body text, labels, controls and numeric values.
+### Direction C — Operations Console
 
-### Layout sketch
-A quiet top navigation with a clear page title and period context. The overview opens with a concise workforce summary, followed by a large headcount trend and a department comparison. Supporting insights are grouped into compact, asymmetric panels rather than identical cards. Attrition is presented as a review queue with clear explanations; the organisation chart gets a spacious, dedicated view. A small freshness line appears beside the title, while system health lives in a secondary status area.
+Not selected for v1. Its dark visual system is explicitly excluded. The product will not ship a dark theme or dark-mode toggle in v1.
 
-### Chart treatment
-Warm neutral chart surfaces, restrained axes and a limited set of semantic accents. Department comparisons use consistent hues; positive/negative movement is reinforced with text and symbols. Risk uses labelled bands, not red/green alone. Tables favour readable row spacing and clear sorting states.
+## Implementation gate
 
-### Best suited to
-HR teams and leadership who need to interpret sensitive people data with context and care.
+WFA-026 and subsequent frontend implementation must follow the selected Direction A tokens and principles above. The UI PR must include:
+- A token implementation with no green brand accent and no dark-theme tokens.
+- WCAG contrast checks for actual rendered controls, focus states, charts, tables and status badges.
+- Responsive screenshots at 360px, tablet and desktop breakpoints.
+- Keyboard navigation and reduced-motion checks.
+- Design review against this document before merge.
 
----
-
-## Direction C — Operations Console
-
-**Mood:** Focused, high-density and analytical.
-
-### Palette
-- Canvas: #151C1A (graphite)
-- Surface: #202A26
-- Primary text: #F1F4EF
-- Secondary text: #A4B0A8
-- Primary accent: #56B99A (mint)
-- Secondary accent: #D5A65B (amber)
-- Alert: #D77C70 (coral)
-
-### Typography
-- **Space Grotesk** for headings and navigation.
-- **IBM Plex Mono** for metric values, timestamps and table metadata.
-
-### Layout sketch
-A compact persistent sidebar, dense top KPI strip and a multi-panel dashboard with high information density. Filters remain visible near each chart. The health panel is more prominent and the attrition table is designed for rapid scanning. A light-mode alternative would be required if selected for users who prefer lower visual density.
-
-### Chart treatment
-High-contrast lines and bars on dark surfaces, subtle grid lines, direct values and strong focus states. Risk bands use labels and icons in addition to colour.
-
-### Best suited to
-Frequent operational monitoring by HR analysts who work in the dashboard for extended periods.
-
----
-
-## Comparison
-
-| Criterion | A — Executive Signal | B — Human-first | C — Operations Console |
-|---|---|---|---|
-| Primary strength | Fast executive scanning | Trust and people context | High information density |
-| Visual character | Crisp and neutral | Warm and editorial | Dark and technical |
-| HR suitability | High | Very high | Medium |
-| Leadership suitability | Very high | High | Medium |
-| Data density | Medium-high | Medium | High |
-| Recommended use | Formal review dashboard | Default workforce product | Optional future power-user mode |
-
-## Recommendation
-
-**Recommend Direction B — Human-first Workforce Intelligence.** Workforce analytics deals with sensitive employee information. A calm, legible and people-centred interface communicates that the platform is an analytical aid rather than a surveillance console. Its warm neutral foundation also gives charts and risk states enough contrast without making every metric look urgent.
-
-Direction A is the strongest alternative if the product is primarily intended for board-level reporting. Direction C should only be selected if the team explicitly prioritises high-density daily monitoring over a calmer HR experience.
-
-## Approval record
-
-- [ ] Direction A — Executive Signal
-- [ ] Direction B — Human-first Workforce Intelligence
-- [ ] Direction C — Operations Console
-- **Approved by:** pending
-- **Approval date:** pending
-
-After selection, lock the chosen palette, typography and layout principles here before WFA-026 begins. Contrast ratios and chart colour combinations must be measured during implementation; the hex values above are proposed tokens, not yet certified WCAG pairs.
+**Decision is approved.** This is a visual-direction approval only; it does not waive the separate API, data-contract, privacy, security or release-readiness gates.
