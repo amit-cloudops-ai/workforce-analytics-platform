@@ -31,15 +31,16 @@
       "workstream": "A",
       "milestone": "M1 Foundation & Design (Wk1)",
       "title": "Repository governance: ruleset, collaborators, environments and security settings",
-      "goal": "Make main safe through protected branch rules, code-owner review, required checks, collaborator permissions, GitHub environments and repository security settings. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after the Phase 7 release-readiness gate and after OIDC roles exist.",
+      "goal": "Make main safe through an active branch ruleset, at least one independent approving review, required checks, collaborator permissions, GitHub environments and repository security settings. CODEOWNERS remains advisory until workstream owners explicitly claim their areas; do not require Code Owner review while the project lead is the only configured owner. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after Phase 7 and WFA-035 approval.",
       "paths": [
         "(GitHub settings only, no code)",
         "docs/09-bootstrap-console-guide.md (evidence checklist)"
       ],
       "acceptance": [
-        "Active ruleset protect-main requires PRs, Code Owner review and required checks; blocks force pushes and deletions",
+        "Active protect-main ruleset requires pull requests, at least one approving review from someone other than the author, required CI checks, conversation resolution, and blocks force pushes/deletions",
+        "CODEOWNERS is reviewed after workstream claims; Code Owner review is enabled only when independent workstream owners are assigned",
         "sush-kush and dggk78 have Write access",
-        "Environments dev and prod exist; prod requires reviewer approval and permits only v* tags",
+        "Environments dev and prod exist; prod requires an independent reviewer, prevents self-review where supported, and permits only v* tags",
         "Secret scanning and push protection are enabled",
         "Evidence screenshots are attached to the governance PR"
       ],
