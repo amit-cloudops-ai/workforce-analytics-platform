@@ -4,6 +4,8 @@ Source of truth for planned work. `scripts/create_github_issues.py` turns this i
 
 Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Frontend · **ALL** shared.
 
+> M1–M4 below are the original planning work packages, not the numbered SDLC phases. The authoritative execution order is `docs/06-sdlc-roadmap.md`; AWS-specific issues are assigned to Phase 8 or Phases 9–11 milestones and must not be pulled forward by the work-package grouping.
+
 ## M1 Foundation & Design (Wk1)
 
 | ID | WS | Title | Depends on |
@@ -20,7 +22,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-008 | A | Terraform module `data`: five DynamoDB tables | WFA-003, WFA-005 |
+| WFA-008 | A | Terraform module `data`: five DynamoDB tables | WFA-002, WFA-003, WFA-005 |
 | WFA-009 | B | Deterministic seed script | WFA-005 |
 | WFA-010 | B | Seed validation tests | WFA-009 |
 | WFA-011 | B | Aggregator: headcount, hires, departures | WFA-005 |
@@ -35,7 +37,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-018 | A | Terraform module `auth`: Cognito | WFA-003 |
+| WFA-018 | A | Terraform module `auth`: Cognito | WFA-002, WFA-003 |
 | WFA-019 | C | Shared Lambda library: auth, responses, errors, CORS | WFA-006 |
 | WFA-020 | C | API Lambda: `api_metrics` (headcount, leave, funnel, system health) | WFA-015, WFA-019 |
 | WFA-021 | C | API Lambda: `api_attrition` (top 10) | WFA-015, WFA-019 |
@@ -49,7 +51,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | WFA-029 | C | Attrition table with sortable columns and factor breakdown | WFA-026 |
 | WFA-030 | C | Org chart tab (D3) | WFA-026 |
 | WFA-031 | C | System health widget | WFA-026, WFA-020 |
-| WFA-032 | A | Terraform module `frontend`: private S3 + CloudFront (OAC) | WFA-003 |
+| WFA-032 | A | Terraform module `frontend`: private S3 + CloudFront (OAC) | WFA-002, WFA-003 |
 
 ## M4 Operate, Harden & Release (Wk4)
 
