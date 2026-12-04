@@ -59,7 +59,7 @@
       "acceptance": [
         "Account plan, credits, expiry, region eligibility and current service pricing recorded",
         "Root/admin MFA and least-privilege admin access configured",
-        "Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps",
+        "A zero-spend budget is configured where the account supports it; if unavailable, record the account limitation and rely on the $1 actual/forecast alert plus pre-deployment cost review",
         "Terraform state bucket created with versioning, encryption and public access blocked",
         "GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment sub conditions and custom least-privilege policies from WFA-035, sufficient for Phase 9 deployment",
         "Actions variables AWS_ROLE_ARN_DEV/PROD/PLAN set only after the corresponding roles exist",
@@ -864,6 +864,40 @@
       ],
       "depends_on": [
         "WFA-039"
+      ]
+    },
+    {
+      "id": "WFA-041",
+      "workstream": "ALL",
+      "milestone": "M1 Foundation & Design (Wk1)",
+      "title": "Resolve contract ambiguities before v1 specification freeze",
+      "goal": "Resolve the contract ambiguities found during the Phase 1 review and record the v1 product/API/data decisions in an ADR. Documentation and contract changes only; no AWS resources.",
+      "paths": [
+        "docs/01-requirements.md",
+        "docs/03-data-model.md",
+        "docs/08-free-tier-guardrails.md",
+        "docs/openapi.yaml",
+        "docs/adr/0010-contract-clarifications.md",
+        "docs/BACKLOG.md",
+        "docs/backlog.json",
+        "tests/contract/test_contract_constraints.py"
+      ],
+      "acceptance": [
+        "Attrition top-10 means up to 10 active employees, never more than 10.",
+        "Hierarchy depth is measured in manager edges: root depth 0; maximum depth 6.",
+        "OpenAPI rejects invalid calendar months in shared schema and query parameters.",
+        "Attrition factor array requires exactly one performance, one leave and one tenure factor.",
+        "Cost is a target, not a guarantee; verify account eligibility, usage and current pricing before AWS provisioning.",
+        "V1 uses synthetic workforce data only; real employee data requires a documented privacy/security approval gate.",
+        "Contract regression tests reject invalid months and duplicate/missing attrition factors.",
+        "ADR records decisions and source-of-truth documents are consistent.",
+        "Backlog Markdown and JSON both include WFA-041 and its allowed test path.",
+        "No AWS resource changes are included."
+      ],
+      "depends_on": [
+        "WFA-005",
+        "WFA-006",
+        "WFA-007"
       ]
     }
   ]
