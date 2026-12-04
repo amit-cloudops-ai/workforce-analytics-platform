@@ -18,9 +18,10 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 ## Part 3: GitHub → AWS trust (OIDC)
 - [ ] IAM → Identity providers → *Add provider* → OpenID Connect → Provider URL `https://token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → Add.
 - [ ] IAM → Roles → *Create role* → *Web identity* → Identity provider `token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → GitHub organization `amit-cloudops-ai` → Repository `workforce-analytics-platform` → Next.
-  - Role 1: name **`wfa-github-deploy-dev`**, permission `AdministratorAccess` (temporary, tightened in WFA-035).
-  - Role 2: name **`wfa-github-deploy-prod`**, permission `AdministratorAccess` (temporary, tightened in WFA-035).
-  - Role 3 (optional, enables PR plans): name **`wfa-github-plan`**, permission `ReadOnlyAccess`.
+  - Role 1: name **`wfa-github-deploy-dev`**; initially attach only a custom policy scoped to the Terraform state bucket and the `dev/terraform.tfstate` state/lock objects. No resource-provisioning actions.
+  - Role 2: name **`wfa-github-deploy-prod`**; initially attach only a custom policy scoped to the Terraform state bucket and the `prod/terraform.tfstate` state/lock objects. No resource-provisioning actions.
+  - Role 3 (optional, enables PR plans): name **`wfa-github-plan`**; initially state-bucket read access only. Add resource-specific read permissions only when the Phase 9 plan workflow is implemented and reviewed.
+  - **Do not attach `AdministratorAccess` or the AWS-managed `ReadOnlyAccess` policy.** WFA-004 proves only an empty stack and needs state access, not resource creation. WFA-035 adds reviewed, resource-specific permissions before any application infrastructure is planned or applied.
 - [ ] For each role: IAM → Roles → open role → *Trust relationships* → *Edit trust policy* → in the `Condition`, set the `token.actions.githubusercontent.com:sub` value (and keep `:aud` = `sts.amazonaws.com`):
 
 | Role | `sub` value |
