@@ -41,13 +41,13 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | PR | Work item | State | Audit result |
 |---|---|---|---|
 | #1 | WFA-005 — data schemas and fixtures | Open | Review submitted with changes requested: enforce the documented maximum hierarchy depth and test the depth-6/depth-7 boundary |
-| #41 | WFA-001 — governance audit | Open | Records current settings and blockers; does not claim settings are complete |
-| #42 | WFA-006 — API mocks | Open | Six mocks and OpenAPI contract test; orphan fixture corrected to attach E0099 to root and count it; latest CI green on the corrected head |
+| #41 | WFA-001 — governance audit | Open | Records current settings and blockers; guide now gates WFA-002 behind Phase 7 and WFA-035 Phase 6 least-privilege policies; settings still require owner action |
+| #42 | WFA-006 — API mocks | Open | Six mocks now align with whole-day leave calculations and the documented attrition formula/ranking; orphan fixture is attached to root; latest CI green, Codex re-review pending |
 | #43 | WFA-007 — UI direction | Open | Direction A — Executive Signal selected; decorative divider separated from 3:1 control-boundary token; Codex review completed with no findings on the latest head; teammate review still pending |
 | #45 | WFA-041 — contract clarifications | Open | OpenAPI 3.1 enforces exactly one of each factor; month/factor regression tests added; latest CI green; Codex and teammate review pending |
-| #47 | WFA-042 — audit and roadmap realignment | Open | Audit/roadmap PR; roadmap clarifies offline Terraform validation and dev-table integration after Phase 9; latest CI green on the latest head |
+| #47 | WFA-042 — audit and roadmap realignment | Open | Roadmap places offline Terraform and least-privilege policy design in Phase 6, keeps Phase 7 AWS-free, and defers account bootstrap to Phase 8; latest CI green |
 | #49 | WFA-043 — backlog metadata sync | Open | Syncs labels/milestones to existing issues and PRs; all four required CI checks pass on the latest head |
-| #51 | WFA-044 — backlog phase alignment | Open | Separates GitHub governance from AWS readiness; WFA-003 is now offline validation, WFA-004 requires WFA-002, and WFA-009 no longer requires AWS tables in Phase 2; latest CI green on the latest head; Codex re-review is running |
+| #51 | WFA-044 — backlog phase alignment | Open | WFA-003 and WFA-035 are Phase 6 prerequisites; WFA-002 is Phase 8 after Phase 7; WFA-004 follows account readiness; WFA-009 is local/moto-only; latest CI green, Codex re-review running |
 
 The initial audit found no reviews on PR #1. A formal REQUEST_CHANGES review has since been submitted. GitHub Actions check runs show all four required checks (pr-title, verify, terraform and secrets) completed successfully on PRs #1 (latest run), #41, #42, #43, #45, #47, #49 and #51. An earlier commit on PR #45 failed verify before the OpenAPI file was repaired; the latest head passed. PR #49 needed two lint/import corrections; its latest head now passes all four checks. The WFA-005 review state remains REQUEST_CHANGES; no teammate correction commit has arrived after the review. The latest workflow run for its current head completed successfully, but green CI does not resolve the review request. PR #43's selected direction is approved; the latest Codex review completed with no findings, but the teammate review/merge remains pending. PR #45's earlier OpenAPI findings are addressed; latest CI is green after adding month/factor regression tests, and the latest Codex review is running.
 
@@ -62,8 +62,8 @@ Status definitions:
 | ID | Status | Evidence / gap |
 |---|---|---|
 | WFA-001 | Partial / blocked | PR #41 records governance gaps. Gopi Write permission, ruleset, environments and security settings remain outstanding. |
-| WFA-002 | Deferred | AWS account bootstrap; no account evidence reviewed or resources created. |
-| WFA-003 | Partial | dev/prod provider and version files exist; no complete root Terraform configuration/backend/module calls. |
+| WFA-002 | Deferred | Phase 8 AWS account bootstrap; requires Phase 7 approval and WFA-035's reviewed least-privilege role policies; no account evidence reviewed or resources created. |
+| WFA-003 | Partial | Phase 6 offline Terraform skeleton; dev/prod provider and version files exist, but complete root/backend/module calls remain outstanding. |
 | WFA-004 | Deferred | Deploy workflow exists but explicitly skips when role variables or Terraform root files are missing; no successful deployment evidence. |
 | WFA-005 | In review | PR #1 adds five schemas, fixtures and tests; requested changes for depth-6/depth-7 enforcement. |
 | WFA-006 | In review | PR #42 adds six mock JSON responses and OpenAPI contract validation test. |
@@ -95,7 +95,7 @@ Status definitions:
 | WFA-032 | Not started | Frontend Terraform module contains README placeholder only. |
 | WFA-033 | Not started | Responsive and accessibility audit evidence absent. |
 | WFA-034 | Not started | Monitoring Terraform module contains README placeholder only. |
-| WFA-035 | Partial | Gitleaks workflow is present; Checkov/tfsec and least-privilege AWS role implementation/review remain outstanding. |
+| WFA-035 | Partial | Phase 6 least-privilege policy design and continuous IaC scans are now prerequisites for WFA-002; policy files and scans remain outstanding. |
 | WFA-036 | Deferred | Game day requires a deployed dev environment; no report exists. |
 | WFA-037 | Not started | scripts/smoke.sh absent. |
 | WFA-038 | Deferred | No v1.0.0 release or production verification evidence. |
@@ -108,7 +108,7 @@ Status definitions:
 **Partially complete.** Repository, branch, PR, collaborator and workstream evidence has been recorded; the original 40 work items are tracked. The phase cannot close until the GitHub settings blockers, workstream claims, labels and milestones are resolved with evidence.
 
 ### Phase 1 — Product specification and architecture freeze
-**In progress.** WFA-007 Direction A — Executive Signal has been selected (light-only, no green accent) and its boundary-contrast issue has been addressed in the proposal. WFA-006 now attaches the orphan fixture to the root and tests its count; latest CI is green. WFA-005 remains blocked on Sushmitha's hierarchy-depth correction and tests; no teammate code has been changed. WFA-041 / ADR-0010 now has OpenAPI 3.1 factor-cardinality constraints plus regression tests for calendar months and factor uniqueness; the first CI run exposed one Ruff line-length issue, which was fixed; latest CI is green and Codex re-review is running. Phase 1 cannot close until the data contract is approved, teammate implementation is corrected and merged, and all Phase 1 PRs are reviewed and merged.
+**In progress.** WFA-007 Direction A — Executive Signal has been selected (light-only, no green accent) and its boundary-contrast issue has been addressed in the proposal. WFA-006 now attaches the orphan fixture to the root, derives leave metrics from whole days, and verifies attrition scoring/ranking; latest CI is green. WFA-005 remains blocked on Sushmitha's hierarchy-depth correction and tests; no teammate code has been changed. WFA-041 / ADR-0010 now has OpenAPI 3.1 factor-cardinality constraints plus regression tests for calendar months and factor uniqueness; it also records synthetic-only v1 and a privacy/security gate before real HR data. Latest CI is green and Codex re-review is running. Phase 1 cannot close until the data contract is approved, teammate implementation is corrected and merged, and all Phase 1 PRs are reviewed and merged. WFA-035 policy design and offline Terraform validation are scheduled for Phase 6 before AWS account bootstrap.
 
 ## Next required actions
 
@@ -116,7 +116,7 @@ Status definitions:
 2. Obtain Gopi Write permission and confirm Sushmitha/Gopi workstream claims; update CODEOWNERS only after ownership is explicit.
 3. Review and resolve WFA-005 depth validation findings with Sushmitha; do not modify her branch on her behalf.
 4. Obtain Sushmitha's review on PR #43, then merge after required review and checks.
-5. Obtain explicit project-lead, data-workstream and API-workstream approval or rejection of ADR-0010 in WFA-041.
+5. Obtain explicit project-lead, data-workstream and API-workstream approval or rejection of ADR-0010 in WFA-041; confirm WFA-035 policy ownership and review.
 6. Complete the fresh Codex and teammate review of PR #45; its latest CI is green, but ADR-0010 still requires explicit project-lead, data-workstream and API-workstream approval.
 7. Review and merge PRs #41, #42, #43, #45, #47, #49 and #51 only after their individual acceptance criteria, required reviews and CI checks pass.
 8. After PR #49 and PR #51 merge, run the backlog sync script in dry-run mode, inspect the plan, then run --apply to create/apply the milestones and labels to existing issues and PRs.
