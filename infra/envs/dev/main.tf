@@ -1,4 +1,4 @@
 locals {
-  environment    = "dev"
+  environment     = "dev"
   resource_prefix = "wfa-${local.environment}-"
 }
