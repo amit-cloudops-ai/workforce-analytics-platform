@@ -156,16 +156,17 @@
       "id": "WFA-007",
       "workstream": "C",
       "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "UI design direction proposal (needs lead approval before building)",
-      "goal": "Propose 2-3 visual directions (palette, typography, layout, light/dark) for the dashboard. No production UI yet.",
+      "title": "UI design direction selected: Executive Signal (light-only)",
+      "goal": "Record the project-lead-selected visual direction for the workforce dashboard. The production UI implementation is deferred to Phase 5.",
       "paths": [
         "docs/ui-design-direction.md",
         "docs/img/ui-*.png (optional sketches)"
       ],
       "acceptance": [
-        "Three directions with colours, fonts, layout sketch, chart styling",
-        "Accessibility notes (contrast, colour-blind-safe chart palette)",
-        "Lead picks one and records it in the doc; WFA-026+ do not start before this is approved"
+        "Project lead selected Direction A — Executive Signal; palette, typography, layout and chart styling are recorded in docs/ui-design-direction.md",
+        "Light theme only; no green brand accent; Manrope + IBM Plex Mono; WCAG AA contrast requirements documented",
+        "Design tokens and chart status semantics are specified, including accessible non-colour labels",
+        "No production UI implementation is included in WFA-007; WFA-026+ proceeds only after the design PR is reviewed and merged"
       ],
       "depends_on": []
     },
@@ -196,7 +197,7 @@
       "id": "WFA-009",
       "workstream": "B",
       "milestone": "M2 Data & Compute (Wk2)",
-      "title": "Deterministic seed script",
+      "title": "Deterministic seed script (local/moto only)",
       "goal": "Generate a deterministic, realistic synthetic workforce dataset locally and validate it with moto. Real AWS table writes are deferred until the infrastructure and account gates are complete.",
       "paths": [
         "data/seed.py",
