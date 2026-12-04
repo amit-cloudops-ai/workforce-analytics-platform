@@ -44,7 +44,7 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
   - `AWS_ROLE_ARN_PLAN` = ARN of `wfa-github-plan` (if created)
   - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 - [ ] Settings → Code security → enable *Secret scanning* and *Push protection*.
-- [ ] Repo → Issues → create labels, milestones and issues: `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform --apply` (needs `gh auth login` first; run without `--apply` to preview).
+- [ ] Repo → Issues → after WFA-043 and WFA-044 merge, run `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run (needs `gh auth login`); inspect the plan, then add `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs.
 
 ## Part 5: After first successful deploy to dev (Workstream A)
 - [ ] **Cognito users:** Cognito → User pools → `wfa-dev-users` → *Users* → Create user (email + temporary password) for: an HR admin, a leader, and a no-group user (for the 403 test). Then *Groups* → `HR_Admin` / `Leadership` → *Add user to group*.
@@ -82,10 +82,10 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 ### Required manual actions to close WFA-001
 1. Grant dggk78 **Write** access (retain sush-kush Write access).
 2. Create and activate the protect-main ruleset exactly as specified in Part 4.
-3. Create dev and prod environments; require amit-cloudops-ai approval for prod and restrict deployment tags to v*.
+3. Create dev and prod environments; require an independent approver who is not the workflow initiator for prod, prevent self-review where supported, and restrict deployment tags to v*.
 4. Enable secret scanning and push protection.
 5. WFA-001 does not require AWS role variables. Create the `AWS_ROLE_ARN_*` Actions variables only under WFA-002, after Phase 7 approval and after the corresponding OIDC roles exist. Do not add credentials or placeholder ARNs.
-6. After WFA-043 merges, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the four milestones/labels and sync the existing WFA issues and PRs. Do not run the current main-branch version before WFA-043 merges; it does not reconcile existing PRs or apply labels/milestones to existing issues.
+6. After WFA-043 and WFA-044 merge, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs. Do not run the main-branch version before both PRs merge.
 7. Capture screenshots of the ruleset, collaborators, environments and security settings in the WFA-001 evidence.
 
 **Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, collaborator permissions, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
