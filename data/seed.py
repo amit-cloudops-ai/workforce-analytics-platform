@@ -12,9 +12,12 @@ import calendar
 import hashlib
 import json
 import random
+import time
 from collections import Counter
 from datetime import date, timedelta
 from typing import Any
+
+from boto3.dynamodb.types import TypeSerializer
 
 REFERENCE_DATE = date(2026, 11, 27)
 RANDOM_SEED = 42
@@ -282,13 +285,44 @@ def dataset_checksum(dataset: dict[str, list[dict[str, Any]]]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _write_batch_with_backoff(
+    table: Any, requests: list[dict[str, Any]], max_attempts: int = 8
+) -> None:
+    """Submit one DynamoDB batch and retry unprocessed items exponentially."""
+    serializer = TypeSerializer()
+    pending = requests
+    for attempt in range(max_attempts):
+        serialized = [
+            {
+                "PutRequest": {
+                    "Item": {
+                        key: serializer.serialize(value)
+                        for key, value in request["PutRequest"]["Item"].items()
+                    }
+                }
+            }
+            for request in pending
+        ]
+        response = table.meta.client.batch_write_item(
+            RequestItems={table.name: serialized}
+        )
+        pending = response.get("UnprocessedItems", {}).get(table.name, [])
+        if not pending:
+            return
+        if attempt + 1 < max_attempts:
+            time.sleep(min(0.1 * (2**attempt), 2.0))
+    raise RuntimeError(
+        f"DynamoDB left {len(pending)} items unprocessed after {max_attempts} attempts"
+    )
+
+
 def write_dataset(
     tables: dict[str, Any], dataset: dict[str, list[dict[str, Any]]]
 ) -> None:
-    """Write to caller-supplied DynamoDB table objects (moto in automated tests).
+    """Write through caller-supplied table objects, including moto test tables.
 
     No boto3 session/client is created here. Callers control the table endpoints.
-    Repeated PutItem operations overwrite the same primary keys.
+    PutItem semantics make repeated runs idempotent for the declared table keys.
     """
     validate_dataset(dataset)
     missing = set(TABLE_KEYS) - set(tables)
@@ -297,9 +331,16 @@ def write_dataset(
 
     for table_name, key_fields in TABLE_KEYS.items():
         table = tables[table_name]
-        with table.batch_writer(overwrite_by_pkeys=list(key_fields)) as batch:
-            for item in dataset[table_name]:
-                batch.put_item(Item=item)
+        requests = [
+            {
+                "PutRequest": {
+                    "Item": {key: value for key, value in item.items()}
+                }
+            }
+            for item in dataset[table_name]
+        ]
+        for start in range(0, len(requests), 25):
+            _write_batch_with_backoff(table, requests[start : start + 25])
 
 
 def _parse_date(value: str) -> date:
