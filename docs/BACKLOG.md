@@ -8,8 +8,8 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-001 | A | Repo governance: ruleset, collaborators, environments, variables | - |
-| WFA-002 | A | AWS account bootstrap: budgets, MFA, state bucket, OIDC provider and roles | WFA-001 |
+| WFA-001 | A | Repository governance: ruleset, collaborators, environments and security settings | - |
+| WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001 + Phase 7 release-readiness approval |
 | WFA-003 | A | Terraform skeleton for dev and prod | WFA-002 |
 | WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-003 |
 | WFA-005 | B | Validate and finalise data model with fixtures and schemas | - |
@@ -68,39 +68,43 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 # Issue details
 
-## WFA-001: Repo governance: ruleset, collaborators, environments, variables
+## WFA-001: Repository governance: ruleset, collaborators, environments and security settings
 
 **Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
 
-**Goal:** Make `main` safe: protected branch, code-owner review, required checks, dev/prod environments, Actions variables.
+**Goal:** Make `main` safe through protected branch rules, code-owner review, required checks, collaborator permissions, GitHub environments and repository security settings.
+
+AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. They belong to WFA-002 after the Phase 7 release-readiness gate and after the corresponding OIDC roles exist.
 
 **Allowed paths (touch nothing else):**
 - `(GitHub settings only, no code)`
-- `docs/09-bootstrap-console-guide.md (tick boxes)`
+- `docs/09-bootstrap-console-guide.md (evidence checklist)`
 
 **Acceptance criteria:**
-- [ ] Ruleset `protect-main` active (PR + code-owner review + required checks + no force push)
+- [ ] Active ruleset `protect-main` requires PRs, Code Owner review and required checks; blocks force pushes/deletions
 - [ ] `sush-kush` and `dggk78` have Write access
-- [ ] Environments `dev` and `prod` exist; `prod` requires reviewer and only `v*` tags
-- [ ] Secret scanning + push protection on
-- [ ] Evidence: screenshots in PR description
+- [ ] Environments `dev` and `prod` exist; `prod` requires reviewer approval and permits only `v*` tags
+- [ ] Secret scanning and push protection are enabled
+- [ ] Evidence screenshots are attached to the governance PR
 
-## WFA-002: AWS account bootstrap: budgets, MFA, state bucket, OIDC provider and roles
+## WFA-002: AWS account and cost readiness (Phase 8 — deferred)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** WFA-001
+**Workstream:** A (Platform & SRE) · **Milestone:** AWS Account & Cost Readiness (Phase 8) · **Depends on:** WFA-001 and Phase 7 release-readiness approval
 
-**Goal:** Do Parts 1-3 of the bootstrap guide.
+**Goal:** After the GitHub-first release-readiness gate passes, prepare the AWS account for a controlled, cost-verified deployment. This is not a Phase 0 or Phase 1 task.
 
 **Allowed paths (touch nothing else):**
-- `(AWS Console only)`
-- `docs/09-bootstrap-console-guide.md (tick boxes)`
+- `(AWS Console only, after Phase 7 approval)`
+- `docs/09-bootstrap-console-guide.md (record evidence)`
 
 **Acceptance criteria:**
-- [ ] Free-tier plan type and expiry noted in project channel
-- [ ] $1 budget and zero-spend budget active
-- [ ] State bucket `wfa-tfstate-amit-cloudops-ap-south-1` with versioning and public access blocked
-- [ ] OIDC provider and roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` (and `wfa-github-plan`) exist with exact `sub` conditions
-- [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set
+- [ ] Account plan, credits, expiry, region eligibility and current service pricing recorded
+- [ ] Root/admin MFA and least-privilege admin access configured
+- [ ] Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps
+- [ ] Terraform state bucket created with versioning, encryption and public access blocked
+- [ ] GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment `sub` conditions and least privilege
+- [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set only after the corresponding roles exist
+- [ ] No application infrastructure is deployed until the separate Phase 9 plan/review gate
 
 ## WFA-003: Terraform skeleton for dev and prod
 
