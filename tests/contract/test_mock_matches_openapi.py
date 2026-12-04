@@ -216,6 +216,6 @@ def test_health_mock_uses_fifteen_minute_snapshot_cadence() -> None:
         assert len(points) == 5
         assert all(
             right - left == timedelta(minutes=15)
-            for left, right in zip(timestamps, timestamps[1:])
+            for left, right in zip(timestamps, timestamps[1:], strict=False)
         )
         assert metric["total"] == sum(point["value"] for point in points)
