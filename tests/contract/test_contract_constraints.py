@@ -59,4 +59,5 @@ def test_risk_factors_require_one_of_each_type() -> None:
     assert validator.is_valid([tenure, performance, leave])
     assert not validator.is_valid([performance, performance, leave])
     assert not validator.is_valid([performance, leave, leave])
-    assert not validator.is_valid([performance, leave, {"factor": "unknown", "input": {}, "weighted_points": 0}])
+    unknown = {"factor": "unknown", "input": {}, "weighted_points": 0}
+    assert not validator.is_valid([performance, leave, unknown])
