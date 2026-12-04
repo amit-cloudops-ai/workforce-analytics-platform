@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Workforce Analytics API
   version: 1.0.0
@@ -260,7 +260,7 @@ components:
         band: { type: string, enum: [low, medium, high] }
         factors:
           type: array
-          description: Exactly three items, one per component
+          description: Exactly one performance, one leave and one tenure factor; order is not significant
           minItems: 3
           maxItems: 3
           items:
@@ -273,6 +273,28 @@ components:
                 description: Raw input, e.g. {performance_score:2} / {leave_days_12m:20} / {tenure_months:8}
                 additionalProperties: { type: number }
               weighted_points: { type: number }
+          allOf:
+            - contains:
+                type: object
+                required: [factor]
+                properties:
+                  factor: { const: performance }
+              minContains: 1
+              maxContains: 1
+            - contains:
+                type: object
+                required: [factor]
+                properties:
+                  factor: { const: leave }
+              minContains: 1
+              maxContains: 1
+            - contains:
+                type: object
+                required: [factor]
+                properties:
+                  factor: { const: tenure }
+              minContains: 1
+              maxContains: 1
     OrgNode:
       type: object
       required: [employee_id, name, title, department, children]
