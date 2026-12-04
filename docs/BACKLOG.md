@@ -737,3 +737,4 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - [ ] ADR and source-of-truth contracts are consistent.
 - [ ] Backlog Markdown and JSON both include WFA-041.
 - [ ] No AWS resource changes are included.
+- [ ] All hard-banned services in `docs/08` remain unconditionally prohibited; no ADR or cost approval can authorize an exception.
