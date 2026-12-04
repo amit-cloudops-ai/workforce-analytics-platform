@@ -44,7 +44,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | #41 | WFA-001 — governance audit | Open | Records current settings and blockers; does not claim settings are complete |
 | #42 | WFA-006 — API mocks | Open | Six mocks and OpenAPI contract test; orphan fixture corrected to attach E0099 to root and count it; latest CI green on the corrected head |
 | #43 | WFA-007 — UI direction | Open | Direction A — Executive Signal selected; decorative divider separated from 3:1 control-boundary token; Codex review completed with no findings on the latest head; teammate review still pending |
-| #45 | WFA-041 — contract clarifications | Open | OpenAPI 3.1 now enforces one factor of each type; month/factor regression tests added; first run failed Ruff line length, fixed on latest head; fresh CI/review pending |
+| #45 | WFA-041 — contract clarifications | Open | OpenAPI 3.1 enforces exactly one of each factor; month/factor regression tests added; latest CI green; Codex and teammate review pending |
 | #47 | WFA-042 — audit and roadmap realignment | Open | Audit/roadmap PR; roadmap clarifies offline Terraform validation and dev-table integration after Phase 9; latest CI green on the latest head |
 | #49 | WFA-043 — backlog metadata sync | Open | Syncs labels/milestones to existing issues and PRs; all four required CI checks pass on the latest head |
 | #51 | WFA-044 — backlog phase alignment | Open | Separates GitHub governance from AWS readiness; WFA-003 is now offline validation, WFA-004 requires WFA-002, and WFA-009 no longer requires AWS tables in Phase 2; latest CI green on the latest head; Codex re-review is running |
@@ -108,16 +108,16 @@ Status definitions:
 **Partially complete.** Repository, branch, PR, collaborator and workstream evidence has been recorded; the original 40 work items are tracked. The phase cannot close until the GitHub settings blockers, workstream claims, labels and milestones are resolved with evidence.
 
 ### Phase 1 — Product specification and architecture freeze
-**In progress.** WFA-007 Direction A — Executive Signal has been selected (light-only, no green accent) and its boundary-contrast issue has been addressed in the proposal. WFA-006 now attaches the orphan fixture to the root and tests its count; CI is rerunning. WFA-005 remains blocked on Sushmitha's hierarchy-depth correction and tests; no teammate code has been changed. WFA-041 / ADR-0010 now has OpenAPI 3.1 factor-cardinality constraints plus regression tests for calendar months and factor uniqueness; the first CI run exposed one Ruff line-length issue, which was fixed; latest CI is green and Codex re-review is running. Phase 1 cannot close until the data contract is approved, teammate implementation is corrected and merged, and all Phase 1 PRs are reviewed and merged.
+**In progress.** WFA-007 Direction A — Executive Signal has been selected (light-only, no green accent) and its boundary-contrast issue has been addressed in the proposal. WFA-006 now attaches the orphan fixture to the root and tests its count; latest CI is green. WFA-005 remains blocked on Sushmitha's hierarchy-depth correction and tests; no teammate code has been changed. WFA-041 / ADR-0010 now has OpenAPI 3.1 factor-cardinality constraints plus regression tests for calendar months and factor uniqueness; the first CI run exposed one Ruff line-length issue, which was fixed; latest CI is green and Codex re-review is running. Phase 1 cannot close until the data contract is approved, teammate implementation is corrected and merged, and all Phase 1 PRs are reviewed and merged.
 
 ## Next required actions
 
 1. Complete WFA-001 GitHub administration settings and attach evidence; WFA-001 no longer depends on AWS role variables.
 2. Obtain Gopi Write permission and confirm Sushmitha/Gopi workstream claims; update CODEOWNERS only after ownership is explicit.
 3. Review and resolve WFA-005 depth validation findings with Sushmitha; do not modify her branch on her behalf.
-4. Review PR #43 against the approved Direction A specification, then merge after required review and checks.
+4. Obtain Sushmitha's review on PR #43, then merge after required review and checks.
 5. Obtain explicit project-lead, data-workstream and API-workstream approval or rejection of ADR-0010 in WFA-041.
-6. Request fresh Codex review of PR #45 after its regex fixes; verify the latest CI before merging.
+6. Complete the fresh Codex and teammate review of PR #45; its latest CI is green, but ADR-0010 still requires explicit project-lead, data-workstream and API-workstream approval.
 7. Review and merge PRs #41, #42, #43, #45, #47, #49 and #51 only after their individual acceptance criteria, required reviews and CI checks pass.
 8. After PR #49 and PR #51 merge, run the backlog sync script in dry-run mode, inspect the plan, then run --apply to create/apply the milestones and labels to existing issues and PRs.
 9. Do not begin AWS provisioning until the Phase 7 release-readiness gate is approved.
