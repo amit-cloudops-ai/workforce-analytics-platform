@@ -6,6 +6,25 @@ The original backlog IDs remain the execution source of truth. This roadmap chan
 
 Supporting governance PRs #47 (audit), #49 (metadata sync) and #51 (phase/backlog alignment) are planning and repository-maintenance artefacts, not additional product work items in the canonical 41-item backlog.
 
+## Phase execution ledger — 2026-12-05
+
+This ledger is the durable cross-chat status record. Update it whenever a phase gate changes. A phase is **Complete** only when its exit criteria are evidenced on the merged `main` branch; an open PR is **In review**, not complete.
+
+| Phase | Status | Implemented / evidence | Remaining to close |
+|---|---|---|---|
+| **0. Repository audit and governance** | **Blocked — administrative controls** | Governance guide and evidence audit merged (#41); canonical 41-item backlog and Phase 0–11 mapping merged (#51); backlog sync script merged (#49); single-maintainer model documented | Apply and verify branch ruleset/protection, required checks/review policy, dev/prod environments and production approval/tag rules, secret scanning and push protection; apply labels/milestones using the merged sync script; attach settings evidence |
+| **1. Product specification and architecture freeze** | **Complete — 2026-12-05** | WFA-005 schemas/fixtures (#1), WFA-006 six API mocks (#42), WFA-007 approved Executive Signal design (#43), WFA-041 contract clarifications and accepted ADR-0010 (#45) merged; API contract tests green | No Phase 1 work remaining; future contract changes require a new ADR, producer/consumer updates and tests |
+| **2. Data layer and data quality** | **In review** | WFA-009 deterministic local synthetic seed generator (#52) and WFA-010 moto/integrity tests (#53) implemented on open PRs; CI passed on reviewed heads | Review and merge #52; retarget #53 to main, rerun CI and merge; prove local seed repeatability and idempotency |
+| **3. Analytics and intelligence engine** | **Not started** | Backlog and contracts define metrics, scoring and aggregation semantics | Implement WFA-011–WFA-016, including golden tests and idempotent 12-month aggregation |
+| **4. Backend APIs and application authorisation** | **Not started** | OpenAPI contract and six mock responses are frozen | Implement WFA-019–WFA-022 and WFA-024; prove JWT/group authorisation, error handling and endpoint contract tests locally |
+| **5. Frontend and dashboard** | **Not started** | WFA-007 visual direction is approved; API mocks are available | Implement WFA-026–WFA-031, including PKCE login, all dashboard views, responsive/loading/empty/error states |
+| **6. Full testing, security and reliability** | **Not started** | Security findings and offline Terraform requirements are documented; WFA-003 has a draft skeleton PR #54 | Implement WFA-003, WFA-033 and WFA-035; complete all test layers, fail-closed completeness checks, immutable Action pins, fork-safe OIDC plan boundary, policy/IaC/dependency scans and offline Terraform validation |
+| **7. GitHub release readiness** | **Not started** | Formal AWS-free gate and exit criteria are documented | Complete Phases 0–6, merge all reviewed code, approve release-readiness report; no AWS resources |
+| **8. AWS account and cost readiness** | **Blocked by Phase 7** | Scope and safety constraints documented only | After Phase 7 approval, verify account eligibility, pricing, budget alerts, MFA, state bucket and custom least-privilege OIDC roles |
+| **9. AWS infrastructure as code** | **Blocked by Phases 7–8** | Target architecture and Terraform output contract documented | Implement and review all Terraform modules; no resources before Phase 8 evidence |
+| **10. CI/CD and controlled deployment** | **Blocked by Phases 7–9** | Draft fail-closed deploy workflow exists in PR #55 | Complete OIDC bootstrap and infra; prove dev deployment, protected/tagged prod deployment and rollback |
+| **11. Production verification and release** | **Blocked by Phase 10** | Definition of Done and target runbook requirements documented | Smoke tests, game day, auth/API/pipeline/monitoring verification, recovery evidence, cost review and v1.0.0 release |
+
 ## Part A — GitHub-first product delivery
 
 | Phase | Goal | Primary work items | Exit criteria |
