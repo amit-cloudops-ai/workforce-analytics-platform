@@ -34,5 +34,7 @@ These are planning boundaries, not staffing assignments. The project lead owns i
 ## Current execution
 - Phase 0: repository audit and GitHub governance; administrative settings and evidence remain outstanding.
 - Phase 1: complete. Schemas/fixtures (#1), six API mocks (#42), approved Executive Signal direction (#43), and accepted contract clarifications/ADR-0010 (#45) are merged.
-- Phase 2: complete. WFA-009 seed generator (#52) and WFA-010 schema/integrity/moto tests (#60) are merged; 44 tests pass. Seed is local-only and uses no AWS resources. The pinned default dataset SHA-256 is `5c8a43ff130332e78bdd3956528b1aab169e0f84162a8cbcc9c89b324084c9b3`.
-- Phases 3–5: not started. Aggregator calculations, backend Lambda/API handlers and the production frontend remain to be implemented. See the detailed exit criteria and phase ledger in `docs/06-sdlc-roadmap.md`.
+- Phase 2: complete. WFA-009 seed generator (#52) and WFA-010 schema/integrity/moto tests (#60) are merged. The deterministic local-only dataset contains 94 employees, 166 leave records and 300 recruitment events; its SHA-256 is `5c8a43ff130332e78bdd3956528b1aab169e0f84162a8cbcc9c89b324084c9b3`.
+- Phase 3: complete. WFA-011–WFA-016 are merged in PRs #68–#73: headcount, leave utilisation, recruitment funnel, documented attrition-risk scoring, 12-month aggregator, bounded DynamoDB retries, EMF and golden regression fingerprints. The moto-backed golden suite pins 580 analytics rows and 80 risk rows. Latest CI passed with 86 tests; no AWS credentials/resources were used.
+- Phase 4: not started. OpenAPI and six mock payloads exist, but shared auth/runtime and API Lambda handlers are not implemented.
+- Phase 5: not started. Executive Signal design and mocks exist, but the SPA, PKCE login and dashboard components are not implemented. See `docs/06-sdlc-roadmap.md` for the phase ledger.
