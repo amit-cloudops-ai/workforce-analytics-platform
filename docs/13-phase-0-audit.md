@@ -26,12 +26,13 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 
 ### Governance blockers
 
-1. Gopi's repository permission is Read, not Write.
-2. All currently listed branches report `protected: false`, and no active `protect-main` ruleset is returned. Branch protection must be configured before Phase 0 can close.
-3. GitHub environments, production approval rules, secret scanning and push protection remain unverified.
-4. The workstream ownership table is blank, and CODEOWNERS still routes every path to the project lead. The ruleset should require one independent approval now; enable Code Owner review only after independent workstream owners are confirmed.
-5. Issues exist, but milestones and labels still need to be created and applied. PR #49 adds an idempotent sync script; its four CI checks pass, but it has not yet been merged or run against the repository.
-6. Required CI check names are `pr-title`, `verify`, `terraform` and `secrets`; each has completed successfully on recent PR runs. Confirm their exact names again when configuring the ruleset.
+1. All currently listed branches report `protected: false`, and no active `protect-main` ruleset is returned. Branch protection must be configured before Phase 0 can close.
+2. GitHub environments, production approval rules, secret scanning and push protection remain unverified.
+3. CODEOWNERS routes all paths to the project lead. Keep Code Owner review disabled while the project is single-maintainer; require ordinary independent PR review for sensitive changes.
+4. Issues exist, but phase milestones and labels still need to be created and applied. PR #49 adds an idempotent sync script; its CI passed, but it has not yet been merged or run against the repository.
+5. Required CI check names are `pr-title`, `verify`, `terraform` and `secrets`; each has completed successfully on recent PR runs. Confirm their exact names again when configuring the ruleset.
+
+Collaborator permissions and workstream assignments are not delivery gates. Continue implementation in single-maintainer mode; external reviews are welcome.
 
 PR #41 records the verified repository-side findings and the manual settings still required. The connected GitHub interface used for this audit does not expose the required repository-administration mutations.
 
@@ -116,8 +117,7 @@ Status definitions:
 ## Next required actions
 
 1. Complete WFA-001 GitHub administration settings and attach evidence; WFA-001 no longer depends on AWS role variables.
-2. Obtain Gopi Write permission and confirm Sushmitha/Gopi workstream claims; update CODEOWNERS only after ownership is explicit.
-3. WFA-005 is complete and merged; no further hierarchy-depth correction is outstanding.
+2. Continue in single-maintainer mode. Collaborator permissions and workstream claims are not required; keep CODEOWNERS consistent with the project lead's ownership.
 4. Obtain Sushmitha's review on PR #43, then merge after required review and checks.
 5. Obtain explicit project-lead, data-workstream and API-workstream approval or rejection of ADR-0010 in WFA-041; confirm WFA-035 policy ownership and review.
 6. Obtain the remaining data-workstream and API-workstream approvals for ADR-0010; do not merge or adopt it until both are recorded.
