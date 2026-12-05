@@ -1,34 +1,50 @@
 # 08. Free-tier guardrails
 
-> AWS changes free-tier terms. **Before building**, open Billing and Cost Management → Free Tier and note (a) whether the account is on the newer time-limited free plan or the older 12-month model, and (b) the expiry date. Re-check monthly.
+> AWS pricing, Free Tier eligibility and account-plan terms change. **Before provisioning anything**, inspect the account's current plan, remaining credits, expiry date, region-specific service eligibility and usage quotas. Record the evidence and re-check before each deployment and monthly. Do not assume historical 12-month Free Tier terms or an always-free allowance applies.
 
-## Allowed services (and how we stay free)
-| Service | Our usage | Limit we respect |
+## Cost objective
+
+The project targets the lowest practical cost and aims for **$0 usage while verified account eligibility and service allowances permit**. This is not a guaranteed $0 bill. Service pricing, free allowances, account-plan restrictions, regional availability and usage can change.
+
+A $1 AWS Budget is an alert threshold, **not a hard spending cap**. Budget notifications can arrive after usage has occurred. Do not treat them as a mechanism that prevents charges. Stop deployment and review the account if eligibility or expected spend is unclear.
+
+## Intended services and controls
+
+| Service | Intended usage | Required cost control |
 |---|---|---|
-| Lambda | 5 functions, arm64, ≤512 MB | well under 1M requests / 400k GB-s monthly |
-| DynamoDB | 5 tables, **provisioned** | ≤ 25 RCU + 25 WCU total (doc 03); storage ≪ 25 GB |
-| API Gateway (HTTP API) | 6 routes, throttled | low request volume; watch the free-tier counter |
-| S3 | 2 buckets (site, tf state), tiny | small storage and requests |
-| CloudFront | 1 distribution | always-free monthly transfer/requests |
-| Cognito | 1 user pool, a handful of users | stay on Lite/Essentials, **never Plus** |
-| EventBridge Scheduler | 2 schedules | free quota |
-| CloudWatch | Logs (14-day retention), metrics, ≤10 alarms, EMF custom metrics ≤10 | stay under free quotas |
-| SNS | email alerts | free email quota |
-| IAM, Budgets (≤2 free budgets), STS | | free |
+| Lambda | Five small Python functions, arm64 | Verify current request and duration allowances; keep memory, timeout and invocation volume minimal |
+| DynamoDB | Five tables, provisioned capacity | Keep combined table capacity within the documented 25 RCU / 25 WCU design ceiling; verify current pricing |
+| API Gateway HTTP API | Six read-only routes | Verify current regional pricing and applicable allowance; enforce throttling |
+| S3 | Static site and Terraform state buckets | Keep storage and requests minimal; block public access; verify storage and request pricing |
+| CloudFront | One distribution | Verify current data-transfer and request allowances; use usage monitoring |
+| Cognito | One user pool and a small test-user set | Verify current feature-tier pricing; paid security features are prohibited for v1 |
+| EventBridge Scheduler | Two schedules | Verify current schedule pricing and allowance |
+| CloudWatch | Logs, metrics and alarms | 14-day log retention; keep custom metrics and alarms within the design limits; verify ingestion and alarm pricing |
+| SNS | Email alerts | Verify notification pricing and quotas |
+| IAM, STS and Budgets | Identity and cost visibility | Verify current service limits and any applicable budget charges |
 
-## Banned (cost money or add risk)
-NAT Gateway, ALB/NLB, EC2/EBS, RDS/Aurora, WAF, Secrets Manager, custom KMS keys, VPC endpoints, Lambda inside a VPC, DynamoDB on-demand mode, DynamoDB PITR/backups, DAX, X-Ray, Route 53 hosted zones, ACM Private CA, Cognito Plus features (advanced security), CloudTrail extra trails, GuardDuty/Config/Inspector/Macie, Amplify Hosting, and any service not in the table above.
+The table is an architecture allowlist, **not a claim that every listed service is free in every account or region**. Phase 8 must validate each service against the actual account before deployment.
+
+## Prohibited by the v1 cost design
+
+These resources and services are unconditionally prohibited by the v1 cost design: NAT Gateway, ALB/NLB, EC2/EBS, RDS/Aurora, WAF, Secrets Manager, customer-managed KMS keys, VPC endpoints, Lambda inside a VPC, DynamoDB on-demand mode, DynamoDB PITR/backups, DAX, X-Ray, Route 53 hosted zones, ACM Private CA, Cognito paid security features, additional CloudTrail trails, GuardDuty, Config, Inspector, Macie, Amplify Hosting, and any service outside the allowlist. No ADR or cost approval can authorize an exception to this list. A future scope change must first revise the repository's hard rules and approved architecture before implementation; until then, these services remain prohibited.
 
 ## Cost controls
-1. AWS Budget: cost budget **$1** with email alerts at 50% actual, 100% actual and 100% forecast; plus a Zero-Spend budget.
-2. Log retention 14 days on every log group (set in Terraform).
-3. Monthly 5-minute check: Billing → Free Tier usage page; Cost Explorer by service.
-4. Health snapshot reads CloudWatch every **15 min** (not per user request) to avoid `GetMetricData` charges.
-5. API Gateway throttling on, so a loop or abuse cannot burn quota.
-6. `terraform destroy` for `dev` is documented in the runbook when not demoing.
 
-## Things that silently cost money (watch out)
-- DynamoDB tables created in the Console as on-demand by default → always provisioned via Terraform.
-- Extra CloudWatch dashboards beyond 3, detailed monitoring, high-resolution custom metrics.
-- Public IPv4 addresses (we have none).
-- Orphaned resources after manual Console experiments: tag everything, delete experiments.
+1. Configure a $1 cost budget with actual and forecast notifications, plus a zero-spend budget if available in the account.
+2. Treat budget notifications as alerts only; they do not stop resource usage or guarantee a spending ceiling.
+3. Set 14-day log retention on every application log group.
+4. Review Billing, Free Tier / credits, and Cost Explorer before deployment and monthly.
+5. Run the health snapshot on its documented 15-minute schedule, not on every user request.
+6. Enforce API throttling and avoid unbounded retries or high-frequency polling.
+7. Keep dev resources destroyable and document the cleanup path before provisioning.
+8. Tag all resources with Project, Env and ManagedBy so charges can be attributed.
+
+## Common cost traps
+
+- DynamoDB tables created manually with on-demand capacity instead of the approved provisioned design.
+- Excessive CloudWatch log ingestion, custom metrics, dashboards or high-resolution metrics.
+- CloudFront data transfer or request volume beyond the current allowance.
+- Public IPv4 addresses, NAT Gateways and other continuously billed networking resources.
+- Orphaned resources left by console experiments or failed deployments.
+- Cognito feature-tier upgrades or paid security features, which are prohibited for v1.
