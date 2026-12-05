@@ -206,7 +206,8 @@
       "paths": [
         "data/seed.py",
         "data/README.md",
-        "data/names.py (if needed)"
+        "data/names.py (if needed)",
+        "Makefile"
       ],
       "acceptance": [
         "80 active employees with department distribution from doc 03 + ~14 terminated in last 12 months",
