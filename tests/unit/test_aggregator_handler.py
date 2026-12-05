@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -81,7 +81,7 @@ def test_aggregator_writes_twelve_month_metrics_risk_and_success_row(
             for row in rows:
                 writer.put_item(Item=row)
 
-    fixed_now = datetime(2026, 11, 27, 20, 0, tzinfo=timezone.utc)
+    fixed_now = datetime(2026, 11, 27, 20, 0, tzinfo=UTC)
     result = run_aggregation(
         {"as_of": "2026-11-27"}, dynamodb=dynamodb, now=fixed_now
     )
