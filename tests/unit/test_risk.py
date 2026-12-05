@@ -15,7 +15,7 @@ from services.aggregator.risk import (
     score_employee,
     tenure_component,
     whole_months_between,
-)
+)  # noqa: E402
 
 
 def employee(**overrides):
