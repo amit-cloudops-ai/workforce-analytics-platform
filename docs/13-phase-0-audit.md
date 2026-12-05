@@ -81,7 +81,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 
 PR #1 is merged: root depth is 0, six manager edges pass, and seven fail; all four required checks passed. PR #42 and #43 are merged after their contract/design checks passed. PR #45 is merged after accepting ADR-0010 in single-maintainer mode; the final backlog sync used the canonical merged Phase 0–11 files from PR #51. PR #52 and #53 contain the local deterministic seed generator and moto-backed validation tests; both latest CI runs pass after fixing the CEO-root cycle, bounded UnprocessedItems backoff, non-default reference-date validation and retry tests. Independent review remains pending.
 
-## Backlog reconciliation — original 40 work items
+## Backlog reconciliation — canonical 41 work items
 
 Status definitions:
 - **In review:** implementation exists on an open PR but is not merged.
@@ -131,6 +131,7 @@ Status definitions:
 | WFA-038 | Deferred | No v1.0.0 release or production verification evidence. |
 | WFA-039 | Partial | Architecture image exists and is referenced by README; final screenshots, docs/img export and verified live link are absent. |
 | WFA-040 | Not started | docs/DEMO.md absent. |
+| WFA-041 | Complete | PR #45 merged the accepted ADR-0010, OpenAPI 3.1 month/factor constraints, regression tests, synthetic-only v1 rule and cost guardrail clarifications. |
 
 ## Phase status
 
