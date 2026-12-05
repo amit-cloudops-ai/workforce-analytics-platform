@@ -1,7 +1,7 @@
 """Tests for monthly headcount and workforce movement metrics."""
 
-from datetime import date
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
