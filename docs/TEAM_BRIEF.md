@@ -34,4 +34,5 @@ These are planning boundaries, not staffing assignments. The project lead owns i
 ## Current execution
 - Phase 0: repository audit and GitHub governance; administrative settings and evidence remain outstanding.
 - Phase 1: complete. Schemas/fixtures (#1), six API mocks (#42), approved Executive Signal direction (#43), and accepted contract clarifications/ADR-0010 (#45) are merged.
-- Phase 2 onward: proceed in the order in `docs/06-sdlc-roadmap.md`.
+- Phase 2: complete. WFA-009 seed generator (#52) and WFA-010 schema/integrity/moto tests (#60) are merged; 44 tests pass. Seed is local-only and uses no AWS resources. The pinned default dataset SHA-256 is `5c8a43ff130332e78bdd3956528b1aab169e0f84162a8cbcc9c89b324084c9b3`.
+- Phases 3–5: not started. Aggregator calculations, backend Lambda/API handlers and the production frontend remain to be implemented. See the detailed exit criteria and phase ledger in `docs/06-sdlc-roadmap.md`.
