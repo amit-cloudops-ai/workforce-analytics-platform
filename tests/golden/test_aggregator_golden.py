@@ -128,7 +128,7 @@ def test_analytics_matches_committed_golden_file(golden_outputs):
     )
     actual = _fingerprint(analytics_rows)
     assert actual == expected, (
-        "Analytics golden changed. Review the full metric diff, then run "
+        "Analytics golden changed. Review the calculation/contract changes, then run "
         f"python tests/golden/test_aggregator_golden.py --regenerate. Actual: {actual}"
     )
 
@@ -140,7 +140,7 @@ def test_attrition_risk_matches_committed_golden_file(golden_outputs):
     )
     actual = _fingerprint(risk_rows)
     assert actual == expected, (
-        "Attrition golden changed. Review the risk-factor diff, then run "
+        "Attrition golden changed. Review the scoring/formula changes, then run "
         f"python tests/golden/test_aggregator_golden.py --regenerate. Actual: {actual}"
     )
 
