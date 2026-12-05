@@ -1,6 +1,11 @@
 """Tests for cohort-based recruitment funnel calculations."""
 
+import sys
+from pathlib import Path
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from services.aggregator.metrics_funnel import calculate_recruitment_funnel
 
