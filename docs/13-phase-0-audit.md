@@ -76,6 +76,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | #51 | WFA-044 — backlog phase alignment | Merged | Canonical Markdown/JSON backlog maps all 41 WFA items to Phase 0–11 milestones; WFA-003/WFA-035 moved to Phase 6, WFA-002 to Phase 8 and WFA-009 to local/moto-only Phase 2; CI passed |
 | #52 | WFA-009 — deterministic seed | Merged | Local-only synthetic dataset (94 employees, 166 leave records at the default reference date, 300 recruitment events); hierarchy validation; employment-bounded leave; bounded exponential retry; deterministic checksum; CI passed |
 | #53 | WFA-010 — seed validation | Closed — superseded | Stacked branch was replaced with a clean main-based PR after WFA-009 merged; all intended test changes were preserved in PR #60 |
+| #60 | WFA-010 — seed integrity and moto tests | Merged | Main-based replacement PR; 44 tests pass, including schema conformance, employment-date boundaries, pinned checksum, retry/backoff and moto idempotency |
 | #54 | WFA-003 — Terraform roots | Draft | Phase 6 offline dev/prod root skeleton and output contract; CI formatting/validation green; intentionally draft until Phase 6 |
 | #55 | WFA-004 — OIDC deploy gate | Draft | Phase 10 fail-closed deployment configuration; CI green; live AWS/OIDC deployment deferred until Phase 8/9 prerequisites |
 
