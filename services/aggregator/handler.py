@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import logging
 import os
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timezone
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -19,7 +21,15 @@ try:
     from .metrics_leave import calculate_leave_utilisation
     from .risk import score_active_employees
 except ImportError:  # Lambda packaging places handler and sibling modules at zip root.
-    from io import batch_put, scan_all
+    _io_spec = importlib.util.spec_from_file_location(
+        "_wfa_dynamodb_io", Path(__file__).with_name("io.py")
+    )
+    if _io_spec is None or _io_spec.loader is None:
+        raise RuntimeError("Unable to load aggregator IO helpers")
+    _io_module = importlib.util.module_from_spec(_io_spec)
+    _io_spec.loader.exec_module(_io_module)
+    batch_put = _io_module.batch_put
+    scan_all = _io_module.scan_all
     from metrics_funnel import calculate_recruitment_funnel
     from metrics_headcount import calculate_headcount, month_keys
     from metrics_leave import calculate_leave_utilisation
@@ -86,14 +96,14 @@ def run_aggregation(
     now: datetime | None = None,
 ) -> dict[str, Any]:
     """Run the full deterministic aggregation; dependencies are injectable for moto."""
-    payload = event or {}
+    payload = event if event is not None else {}
     as_of = _parse_as_of(payload)
     run_time = now or datetime.now(UTC)
-    run_time = run_time.astimezone(UTC)
     if run_time.tzinfo is None:
         raise ValueError("now must be timezone-aware")
+    run_time = run_time.astimezone(UTC)
 
-    resource = dynamodb or boto3.resource("dynamodb")
+    resource = dynamodb if dynamodb is not None else boto3.resource("dynamodb")
     employees = scan_all(
         resource.Table(_table_name("EMPLOYEES_TABLE", "wfa-dev-employees"))
     )
