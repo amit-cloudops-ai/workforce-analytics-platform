@@ -21,7 +21,7 @@ def test_leave_utilisation_uses_month_end_active_headcount_and_one_decimal():
     ]
     result = calculate_leave_utilisation(employees, leave, ["2026-01", "2026-02"])
 
-    assert result["leave_util_engineering"]["2026-01"] == 75.0
+    assert result["leave_util_engineering"]["2026-01"] == 50.0
     # E3 is not active at February month end, so denominator is two people.
     assert result["leave_util_engineering"]["2026-02"] == 100.0
 
