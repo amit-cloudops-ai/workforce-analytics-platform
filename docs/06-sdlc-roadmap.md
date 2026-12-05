@@ -26,7 +26,7 @@ The original backlog IDs remain the execution source of truth. This roadmap chan
 - WFA-026 frontend implementation must follow the approved WFA-007 Direction A specification; it may start after the design PR is reviewed and merged.
 - V1 is light-mode only; no green branding or dark-theme implementation is permitted.
 - WFA-005 is complete and merged with depth-6/depth-7 boundary tests; ADR-0010 contract clarifications are tracked separately in WFA-041 and remain pending owner approval.
-- Workstream owners must claim their areas through PRs; CODEOWNERS must reflect confirmed ownership, not proposed assignments.
+- Workstream assignments are optional for this single-maintainer delivery plan; keep CODEOWNERS accurate and do not require Code Owner approval while all paths are owned by the project lead. External reviews are welcome but do not block implementation progress.
 
 ## Part B — AWS account and production delivery
 
