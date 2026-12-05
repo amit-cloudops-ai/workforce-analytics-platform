@@ -1,0 +1,31 @@
+{
+  "month": "2026-11",
+  "stages": [
+    {
+      "stage": "received",
+      "count": 100,
+      "conversion_from_previous_pct": 100
+    },
+    {
+      "stage": "shortlisted",
+      "count": 62,
+      "conversion_from_previous_pct": 62
+    },
+    {
+      "stage": "interviewed",
+      "count": 38,
+      "conversion_from_previous_pct": 61.3
+    },
+    {
+      "stage": "offered",
+      "count": 21,
+      "conversion_from_previous_pct": 55.3
+    },
+    {
+      "stage": "joined",
+      "count": 14,
+      "conversion_from_previous_pct": 66.7
+    }
+  ],
+  "generated_at": "2026-12-03T04:30:00Z"
+}

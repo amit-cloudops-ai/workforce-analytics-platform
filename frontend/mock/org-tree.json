@@ -1,0 +1,74 @@
+{
+  "root": {
+    "employee_id": "E0001",
+    "name": "Alex Morgan",
+    "title": "Chief Executive Officer",
+    "department": "operations",
+    "children": [
+      {
+        "employee_id": "E0002",
+        "name": "Bailey Chen",
+        "title": "Engineering Director",
+        "department": "engineering",
+        "children": [
+          {
+            "employee_id": "E0004",
+            "name": "Drew Kim",
+            "title": "Senior Engineer",
+            "department": "engineering",
+            "children": [
+              {
+                "employee_id": "E0021",
+                "name": "Jordan Lee",
+                "title": "Platform Engineer",
+                "department": "engineering",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "employee_id": "E0003",
+        "name": "Casey Patel",
+        "title": "Product Director",
+        "department": "product",
+        "children": [
+          {
+            "employee_id": "E0005",
+            "name": "Emery Singh",
+            "title": "Product Designer",
+            "department": "design",
+            "children": []
+          }
+        ]
+      },
+      {
+        "employee_id": "E0007",
+        "name": "Gray Wilson",
+        "title": "HR Analyst",
+        "department": "hr",
+        "children": []
+      },
+      {
+        "employee_id": "E0044",
+        "name": "Morgan Shah",
+        "title": "Sales Manager",
+        "department": "sales",
+        "children": []
+      },
+      {
+        "employee_id": "E0099",
+        "name": "Taylor Reed",
+        "title": "Operations Analyst",
+        "department": "operations",
+        "children": []
+      }
+    ]
+  },
+  "employee_count": 9,
+  "warnings": [
+    "Orphan employee E0099 was attached to the root because its manager reference is missing."
+  ],
+  "generated_at": "2026-12-03T04:30:00Z"
+}
