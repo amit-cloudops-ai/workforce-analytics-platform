@@ -1,8 +1,7 @@
 """Boundary and worked-example tests for attrition risk scoring."""
 
-from datetime import date
-
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
