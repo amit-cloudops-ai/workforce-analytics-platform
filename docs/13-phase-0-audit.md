@@ -14,10 +14,9 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 | Branch protection | All nine currently listed branches (`main` plus eight work branches) report `protected: false`; branch protection endpoint itself returns 403 to the connected integration |
 | Original branches at audit start | main and wfa-005-data-model; both reported protected=false |
 | Rulesets | Current repository rulesets endpoint returns an empty list; no active `protect-main` ruleset is visible |
-| Collaborator sush-kush | Write permission |
-| Collaborator dggk78 | Read permission; WFA-001 requires Write |
+| Delivery ownership | Single-maintainer execution; external collaboration is optional and not a phase gate |
 | CODEOWNERS | All paths currently assigned to amit-cloudops-ai; this cannot satisfy a Code Owner review on project-lead-authored PRs |
-| Workstream ownership | A, B and C owner cells remain unclaimed in docs/07 |
+| Workstream ownership | A, B and C owner cells are unclaimed; assignments are optional for the single-maintainer delivery plan |
 | GitHub Issues | WFA-001 through WFA-040 are in the current canonical backlog; WFA-041 is issue #44 / PR #45 and its backlog entry is proposed in WFA-044 PR #51, pending merge |
 | Additional governance issues | WFA-041 is issue #44; WFA-042 is issue #46; WFA-043 is issue #48; WFA-044 is issue #50 |
 | Labels | Current label list contains only GitHub defaults; required `task`, `ws:*`, `contract-change` and `blocked` labels are absent |
@@ -41,7 +40,7 @@ PR #41 records the verified repository-side findings and the manual settings sti
 | PR | Work item | State | Audit result |
 |---|---|---|---|
 | #1 | WFA-005 — data schemas and fixtures | Merged | Project-lead approval recorded after adding root-depth-zero enforcement and depth-6/depth-7 boundary tests; all four CI checks passed; merged as `b73cfb9b23d580166e86079b4040e22fd0fcbc3f` |
-| #41 | WFA-001 — governance audit | Open | Guide now keeps Part 4 GitHub-only, places role ARNs in WFA-002 Part 3 after roles exist, requires WFA-035 Phase 6 policies and an independent prod approver; latest CI green, Codex re-review running, settings still require owner action |
+| #41 | WFA-001 — governance audit | Open | Guide keeps Phase 0 GitHub-only, defers AWS role ARNs to Phase 8, requires WFA-035 policies and an independent prod approver; collaborator permissions are not a delivery gate; latest CI green, repository settings still require owner action |
 | #42 | WFA-006 — API mocks | Open | Six mocks now reconcile whole-day leave with each prior month's headcount, attrition scoring/ranking, shared employee identity, 15-minute health cadence, orphan handling and 14 seeded departures; latest CI green, Codex review completed with no findings |
 | #43 | WFA-007 — UI direction | Open | Direction A — Executive Signal selected; control boundary measures 3.11:1 on Subtle surface; rejected B/C comparisons and color-vision-safe chart tokens are documented; latest CI green and Codex re-review found no major issues; Sushmita review pending |
 | #45 | WFA-041 — contract clarifications | Open | OpenAPI 3.1 and regression tests cover month/factor constraints; hard-banned services are unconditional; CI and latest code review green; project-lead approval recorded in ADR-0010; data/API owner approvals remain pending |
@@ -109,7 +108,7 @@ Status definitions:
 ## Phase status
 
 ### Phase 0 — Repository audit and governance
-**Partially complete.** Repository, branch, PR, collaborator and workstream evidence has been recorded; the original 40 items are in current main and WFA-041 is proposed as the 41st item in PR #51. The phase cannot close until the GitHub settings blockers, workstream claims, labels and milestones are resolved with evidence.
+**Partially complete.** Repository, branch, PR and workflow evidence has been recorded; the 41-item canonical backlog and Phase 0–11 mapping are proposed in PR #51. The phase cannot close until branch protection, GitHub environments/security settings, labels and milestones are verified. The project proceeds in single-maintainer mode; collaborator permissions and workstream claims are not gates.
 
 ### Phase 1 — Product specification and architecture freeze
 **In progress.** WFA-005 is complete and merged with schemas, fixtures and root-depth-zero enforcement (depth 6 passes; depth 7 fails). WFA-006's six mocks reconcile to the OpenAPI contract and pass CI; independent review is pending. WFA-007 Direction A — Executive Signal is selected; the latest proposal corrects non-text contrast on the Subtle surface and documents all three evaluated directions; independent review is pending. WFA-041 / ADR-0010 has OpenAPI 3.1 factor-cardinality constraints plus regression tests for calendar months and factor uniqueness; it records synthetic-only v1 and a privacy/security gate before real HR data. The project-lead approval is recorded, but data-workstream and API-workstream approvals remain pending, so ADR-0010 remains Proposed and is not adopted. Phase 1 cannot close until PR #42, #43 and #45 are independently reviewed and merged, ADR-0010 owner approvals are recorded, and the Phase 0 governance gate is complete. PR #51 aligns the canonical backlog to explicit Phase 0–11 milestones and corrects WFA-003, WFA-009 and WFA-035 dependencies; merge it with PR #47 before relying on the revised gates.
