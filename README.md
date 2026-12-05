@@ -83,7 +83,7 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 make help      # list targets
 make verify    # repo structure + contract + lint + tests + terraform validate
 make package   # build Lambda zips into build/
-make seed ENV=dev   # seed DynamoDB (once the seed script exists)
+make seed            # print deterministic synthetic dataset summary (local-only; no AWS)
 ```
 
 ## Attrition risk score (summary)
