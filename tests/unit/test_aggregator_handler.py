@@ -148,7 +148,7 @@ def test_aggregator_is_idempotent_for_same_as_of_and_run_timestamp(
             for row in dataset[key]:
                 writer.put_item(Item=row)
 
-    fixed_now = datetime(2026, 11, 27, 20, 0, tzinfo=timezone.utc)
+    fixed_now = datetime(2026, 11, 27, 20, 0, tzinfo=UTC)
     run_aggregation({"as_of": "2026-11-27"}, dynamodb=dynamodb, now=fixed_now)
     first_analytics = _snapshot(analytics, ("metric_name", "date"))
     first_risk = _snapshot(risk, ("period", "employee_id"))
