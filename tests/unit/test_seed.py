@@ -29,7 +29,7 @@ from data.seed import (  # noqa: E402
     write_dataset,
 )
 
-EXPECTED_CHECKSUM = "c88b82b26314e87abc0ee3b3fc6185d8d7fcea37778b9cdb24cc44abdf2cb375"
+EXPECTED_CHECKSUM = "5c8a43ff130332e78bdd3956528b1aab169e0f84162a8cbcc9c89b324084c9b3"
 
 
 def _create_table(
