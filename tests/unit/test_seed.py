@@ -13,8 +13,8 @@ from typing import Any
 
 import boto3
 import pytest
-from moto import mock_aws
 from jsonschema import Draft202012Validator, FormatChecker
+from moto import mock_aws
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
