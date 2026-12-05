@@ -6,7 +6,6 @@ import time
 from collections.abc import Iterable
 from typing import Any
 
-from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
 _RETRYABLE_CODES = {
@@ -46,16 +45,13 @@ def batch_put(
     """
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least one")
-    serializer = TypeSerializer()
     client = table.meta.client
     item_count = 0
     rows = list(items)
 
     for offset in range(0, len(rows), 25):
         pending = [
-            {"PutRequest": {"Item": {
-                key: serializer.serialize(value) for key, value in row.items()
-            }}}
+            {"PutRequest": {"Item": row}}
             for row in rows[offset : offset + 25]
         ]
         for attempt in range(max_attempts):
