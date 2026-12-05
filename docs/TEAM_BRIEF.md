@@ -33,5 +33,5 @@ These are planning boundaries, not staffing assignments. The project lead owns i
 
 ## Current execution
 - Phase 0: repository audit and GitHub governance; administrative settings and evidence remain outstanding.
-- Phase 1: schemas and API mocks merged; visual direction selected and merged; contract clarifications are being finalised in WFA-041.
+- Phase 1: complete. Schemas/fixtures (#1), six API mocks (#42), approved Executive Signal direction (#43), and accepted contract clarifications/ADR-0010 (#45) are merged.
 - Phase 2 onward: proceed in the order in `docs/06-sdlc-roadmap.md`.
