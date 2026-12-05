@@ -6,7 +6,7 @@ import importlib.util
 import json
 import logging
 import os
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -25,7 +25,7 @@ except ImportError:  # Lambda packaging places handler and sibling modules at zi
         "_wfa_dynamodb_io", Path(__file__).with_name("io.py")
     )
     if _io_spec is None or _io_spec.loader is None:
-        raise RuntimeError("Unable to load aggregator IO helpers")
+        raise RuntimeError("Unable to load aggregator IO helpers") from None
     _io_module = importlib.util.module_from_spec(_io_spec)
     _io_spec.loader.exec_module(_io_module)
     batch_put = _io_module.batch_put
@@ -37,7 +37,6 @@ except ImportError:  # Lambda packaging places handler and sibling modules at zi
 
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
-UTC = timezone.utc
 IST = ZoneInfo("Asia/Kolkata")
 TTL_SECONDS = 7 * 24 * 60 * 60
 
