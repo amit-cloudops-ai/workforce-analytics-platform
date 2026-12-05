@@ -35,19 +35,18 @@
       "id": "WFA-001",
       "workstream": "A",
       "milestone": "Phase 0 — Repository Audit and Governance",
-      "title": "Repository governance: ruleset, collaborators, environments and security settings",
-      "goal": "Make main safe through an active branch ruleset, at least one independent approving review, required checks, collaborator permissions, GitHub environments and repository security settings. CODEOWNERS remains advisory until workstream owners explicitly claim their areas; do not require Code Owner review while the project lead is the only configured owner. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after Phase 7 and WFA-035 approval.",
+      "title": "Repository governance: branch rules, environments and security settings",
+      "goal": "Make main safe through an active branch ruleset, at least one independent approving review, required checks, GitHub environments and repository security settings. CODEOWNERS remains advisory while the project lead is the single configured owner; external collaborator permissions and workstream assignments are optional, not delivery gates. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after Phase 7 and WFA-035 approval.",
       "paths": [
         "(GitHub settings only, no code)",
         "docs/09-bootstrap-console-guide.md (evidence checklist)"
       ],
       "acceptance": [
         "Active protect-main ruleset requires pull requests, at least one approving review from someone other than the author, required CI checks, conversation resolution, and blocks force pushes/deletions",
-        "CODEOWNERS is reviewed after workstream claims; Code Owner review is enabled only when independent workstream owners are assigned",
-        "sush-kush and dggk78 have Write access",
         "Environments dev and prod exist; prod requires an independent reviewer, prevents self-review where supported, and permits only v* tags",
         "Secret scanning and push protection are enabled",
-        "Evidence screenshots are attached to the governance PR"
+        "Evidence screenshots are attached to the governance PR",
+        "CODEOWNERS remains advisory while all paths are assigned to the project lead; no workstream claim or collaborator permission change is required to continue implementation"
       ],
       "depends_on": []
     },
