@@ -1,8 +1,8 @@
 # ADR-0010: Clarify v1 contract boundaries and cost assumptions
 
-- Status: Proposed
-- Date: 2026-12-03
-- Deciders: Amit (project lead); team review requested
+- Status: Accepted
+- Date: 2026-12-05
+- Decider: Amit (project lead and sole active maintainer)
 
 ## Context
 
@@ -33,5 +33,7 @@ The Phase 1 contract review found four areas where the written requirements were
 ## Approval
 
 - [x] Project lead approval — Amit (project lead), 2026-12-04
-- [ ] Data workstream review
-- [ ] API workstream review
+- [x] Data contract review — Amit (project lead and sole active maintainer), 2026-12-05
+- [x] API contract review — Amit (project lead and sole active maintainer), 2026-12-05
+
+The repository is proceeding in documented single-maintainer mode. No separate data/API workstream owners are assigned; contract ownership and approval therefore remain with the project lead. Independent review is welcome but is not represented as having occurred.
