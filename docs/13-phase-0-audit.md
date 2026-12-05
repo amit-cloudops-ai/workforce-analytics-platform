@@ -1,4 +1,4 @@
-# Phase 0 and Phase 1 repository audit — 2026-12-04
+# Phase 0 and Phase 1 repository audit — 2026-12-05
 
 ## Executive result
 
@@ -37,7 +37,7 @@ These are release-readiness findings, not reasons to create AWS resources early.
 | Area | Verified state |
 |---|---|
 | Repository | Public; default branch main |
-| Branch protection | All nine currently listed branches (`main` plus eight work branches) report `protected: false`; branch protection endpoint itself returns 403 to the connected integration |
+| Branch protection | All 13 currently listed branches (`main` plus 12 work branches) report `protected: false`; branch protection endpoint itself returns 403 to the connected integration |
 | Original branches at audit start | main and wfa-005-data-model; both reported protected=false |
 | Rulesets | Current repository rulesets endpoint returns an empty list; no active `protect-main` ruleset is visible |
 | Delivery ownership | Single-maintainer execution; external collaboration is optional and not a phase gate |
