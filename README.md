@@ -16,7 +16,7 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 | **Status** | Pre-production. GitHub-first implementation and review are in progress; no production deployment has been verified. See [`docs/13-phase-0-audit.md`](docs/13-phase-0-audit.md) and [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md). |
 | **Region** | `ap-south-1` (Mumbai) |
 | **Cost objective** | Target $0 where account eligibility and current service allowances permit; not a guaranteed bill. See [`docs/08-free-tier-guardrails.md`](docs/08-free-tier-guardrails.md). |
-| **Team** | [@amit-cloudops-ai](https://github.com/amit-cloudops-ai) (lead), [@sush-kush](https://github.com/sush-kush), [@dggk78](https://github.com/dggk78) |
+| **Maintainer** | [@amit-cloudops-ai](https://github.com/amit-cloudops-ai); external contributors and reviews are optional |
 
 ## Planned dashboard capabilities
 
@@ -64,7 +64,7 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 | `infra/` | Terraform scaffolding and module placeholders; deployment implementation is pending |
 | `services/` | Lambda service directories and README placeholders; handlers are pending |
 | `data/` | Schemas and fixtures merged in WFA-005; deterministic seed and moto validation are in PRs #52/#53 |
-| `frontend/` | Frontend scaffold; six OpenAPI-aligned mock responses are in WFA-006 PR #42, awaiting independent review and merge |
+| `frontend/` | Frontend scaffold; six OpenAPI-aligned mock responses are in WFA-006 PR #42, merged |
 | `tests/` | Test scaffolding; coverage is being added with each work item |
 | `scripts/` | `verify.sh`, `package.sh`, `create_github_issues.py` |
 | `AGENTS.md` | **Rules every AI/human contributor must follow** |
@@ -72,8 +72,8 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 ## Start here
 
 1. Read [`docs/00-project-charter.md`](docs/00-project-charter.md) (goal and finish line).
-2. Read [`docs/07-team-and-workstreams.md`](docs/07-team-and-workstreams.md) and claim a workstream.
-3. Read [`AGENTS.md`](AGENTS.md) and [`docs/CHATGPT_BUILDER_PLAYBOOK.md`](docs/CHATGPT_BUILDER_PLAYBOOK.md) before using ChatGPT on any task.
+2. Read [`docs/07-team-and-workstreams.md`](docs/07-team-and-workstreams.md) for logical work areas; workstream claims are optional.
+3. Read [`AGENTS.md`](AGENTS.md) and [`docs/CHATGPT_BUILDER_PLAYBOOK.md`](docs/CHATGPT_BUILDER_PLAYBOOK.md) before contributing.
 4. Pick an issue from the board (backlog: [`docs/BACKLOG.md`](docs/BACKLOG.md)).
 5. Run `make verify` before every push.
 
