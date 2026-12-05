@@ -16,8 +16,8 @@ The main branch remains a specification and scaffold, not a functioning applicat
 - `frontend/`: README placeholders exist, but there is no SPA entrypoint, JavaScript, CSS, login flow or dashboard implementation. The six OpenAPI-aligned mock payloads and their contract test are merged from PR #42.
 - `infra/modules/`: module READMEs exist, but the data, compute, auth, API, frontend and monitoring Terraform resources are not implemented.
 - `infra/envs/`: provider/version configuration exists. PR #54 adds only dev/prod root locals and output placeholders; it is deliberately draft and creates no resources.
-- `data/`: schemas and fixtures are merged. The deterministic seed generator and moto tests are in open PRs #52/#53, not main.
-- `tests/`: the merged test suite primarily validates schemas and cross-record fixtures. Aggregator, scoring, golden-output, Lambda API, frontend, integration and end-to-end test coverage is not yet implemented.
+- `data/`: schemas/fixtures and deterministic seed generator are merged (#1/#52). WFA-009 produces 94 synthetic employees, employment-bounded leave records and 300 recruitment events; WFA-010 tests are merged in #60, including schema validation, pinned checksum, bounded retry/backoff and moto idempotency.
+- `tests/`: 44 tests pass on the Phase 2 completion PR, covering schemas, fixtures, seed integrity, deterministic checksum, retry/backoff and moto writes. Aggregator/scoring/golden-output, Lambda API, frontend, integration and end-to-end tests remain unimplemented.
 - `scripts/`: verify and packaging scripts exist; the production smoke test `scripts/smoke.sh` does not.
 - No AWS application stack or production deployment evidence was found.
 
@@ -99,8 +99,8 @@ Status definitions:
 | WFA-006 | Complete | PR #42 merged six mock JSON responses and OpenAPI contract validation tests. |
 | WFA-007 | Complete | PR #43 merged three visual directions; Direction A — Executive Signal was approved by the project lead. |
 | WFA-008 | Not started | DynamoDB module contains README placeholder only. |
-| WFA-009 | In review | PR #52 adds deterministic local/moto seed generation, validation and idempotent batch writes; latest CI passed. |
-| WFA-010 | In review | PR #53 adds count, distribution, hierarchy, leave, checksum and moto idempotency tests; latest CI passed. |
+| WFA-009 | Complete | PR #52 merged. Deterministic local-only generator; 80 active + 14 terminated employees, department distribution, hierarchy checks, 12-month recruitment seed, employment-bounded leave, batch writes and bounded retry/backoff. |
+| WFA-010 | Complete | PR #60 merged. 44 tests pass; generated source records match Phase 1 schemas; pinned checksum `5c8a43ff130332e78bdd3956528b1aab169e0f84162a8cbcc9c89b324084c9b3`; employment-date edge cases and moto idempotency verified. |
 | WFA-011 | Not started | Headcount aggregation implementation absent. |
 | WFA-012 | Not started | Leave utilisation implementation absent. |
 | WFA-013 | Not started | Recruitment funnel implementation absent. |
