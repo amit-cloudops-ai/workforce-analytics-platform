@@ -14,7 +14,7 @@ All items in [`12-definition-of-done.md`](12-definition-of-done.md) are ticked. 
 4. Seed script produces realistic data for ~80 employees with 12 months of history.
 5. Scoring formula, architecture diagram and runbook documented.
 6. Everything created by Terraform; deployed by GitHub Actions via OIDC; prod deploy gated by approval.
-7. AWS bill is $0 and budget alerts are active.
+7. AWS spend is reviewed against the verified account budget and budget alerts are active. Target $0 where eligible, but do not treat it as a guarantee or budgets as hard spending caps.
 
 ## Scope
 **In:** pipeline, analytics tables, scoring, 6 read-only API endpoints, Cognito auth, static SPA on CloudFront/S3, CloudWatch-based health widget, alarms, IaC, CI/CD, docs.
@@ -22,15 +22,14 @@ All items in [`12-definition-of-done.md`](12-definition-of-done.md) are ticked. 
 
 ## Constraints
 - AWS free tier only, region `ap-south-1`. See [`08-free-tier-guardrails.md`](08-free-tier-guardrails.md).
-- Team of 3; ChatGPT writes much of the code under the rules in [`../AGENTS.md`](../AGENTS.md).
+- Single-maintainer delivery: Amit is the active project lead and integration owner. External contributors and reviews are welcome but are not staffing dependencies.
 - Dummy data only.
 
 ## Team
 | Person | GitHub | Role |
 |---|---|---|
-| Amit | @amit-cloudops-ai | Project lead, integration owner, reviewer of all contracts |
-| Sushmitha M | @sush-kush | Workstream owner (claim in doc 07) |
-| GopiKrishna | @dggk78 | Workstream owner (claim in doc 07) |
+| Amit | @amit-cloudops-ai | Sole active maintainer, project lead, integration owner and contract approver |
+| External contributors | Optional | May contribute through scoped issues and pull requests; no workstream ownership is assumed until explicitly agreed |
 
 ## Risks and mitigations
 | Risk | Mitigation |
@@ -38,5 +37,5 @@ All items in [`12-definition-of-done.md`](12-definition-of-done.md) are ticked. 
 | AI-generated change breaks another part | Contract-first, CODEOWNERS, golden-file tests, one-issue-per-PR, `make verify` gate |
 | Free tier overrun | Budget alerts, provisioned DynamoDB within 25/25, banned-services list, monthly cost check |
 | Free plan expires (new accounts) | Note expiry date in Billing; decide upgrade/teardown before it; `terraform destroy` path in runbook |
-| Parallel work collides | Path ownership per workstream; frontend builds against mock JSON until API is live |
+| Parallel contributions collide | One issue/branch/PR, explicit allowed paths and contract-first integration; frontend builds against mock JSON until API is live |
 | Credentials leak | OIDC only, gitleaks in CI, no secrets in repo |

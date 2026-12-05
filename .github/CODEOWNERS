@@ -1,27 +1,27 @@
-# Default owner: project lead reviews everything.
-# After teammates claim workstreams (docs/07-team-and-workstreams.md), replace the
-# owner on the Workstream B and C lines. Both people must have Write access.
+# Single-maintainer ownership. Amit is the active project lead and owns all paths.
+# Work areas are logical boundaries, not assigned staffing dependencies.
+# Keep Code Owner review advisory while all paths resolve to the project lead.
 
 *                         @amit-cloudops-ai
 
-# Contracts: lead must always approve
+# Contracts: project lead approval is required for contract changes.
 /docs/openapi.yaml        @amit-cloudops-ai
 /docs/03-data-model.md    @amit-cloudops-ai
 /docs/04-scoring.md       @amit-cloudops-ai
 /docs/02-architecture.md  @amit-cloudops-ai
 /AGENTS.md                @amit-cloudops-ai
 
-# Workstream A: Platform & SRE
+# Work area A: Platform & Reliability
 /infra/                   @amit-cloudops-ai
 /.github/                 @amit-cloudops-ai
 /scripts/                 @amit-cloudops-ai
 
-# Workstream B: Data & Aggregation   (proposed: @sush-kush, change after claiming)
+# Work area B: Data & Aggregation
 /data/                    @amit-cloudops-ai
 /services/aggregator/     @amit-cloudops-ai
 /tests/golden/            @amit-cloudops-ai
 
-# Workstream C: API & Frontend       (proposed: @dggk78, change after claiming)
+# Work area C: API & Frontend
 /services/api_metrics/    @amit-cloudops-ai
 /services/api_attrition/  @amit-cloudops-ai
 /services/api_org/        @amit-cloudops-ai

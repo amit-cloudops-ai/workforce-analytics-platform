@@ -1,43 +1,53 @@
-# 07. Team and workstreams
+# 07. Work areas and ownership
 
-Three workstreams, three people. **Everyone claims one in this file** by editing the "Owner" cell via a PR (`WFA-000: claim workstream X`) and then updating the matching `CODEOWNERS` lines. Amit stays **project lead and integration owner** regardless of workstream: approves contracts, runs releases, resolves conflicts.
+The repository is delivered in **single-maintainer mode**. Amit (@amit-cloudops-ai) is the sole active maintainer, project lead and integration owner. External contributors and independent reviewers are welcome, but no workstream claim, collaborator permission or staffing assignment is required for progress.
 
-| Workstream | Owner (claim me) | Paths |
+The three workstreams below are logical areas for planning and issue scoping—not three required people. CODEOWNERS remains assigned to the project lead until ownership is explicitly changed in a future governance decision.
+
+| Work area | Current owner | Paths |
 |---|---|---|
-| **A. Platform & SRE** | | `infra/`, `.github/`, `scripts/`, `docs/09*`, `docs/11*` |
-| **B. Data & Aggregation** | | `data/`, `services/aggregator/`, `tests/golden/`, `tests/unit/test_risk*.py` |
-| **C. API & Frontend** | | `services/shared/`, `services/api_*/`, `frontend/`, `tests/contract/` |
+| **A. Platform & Reliability** | Amit (@amit-cloudops-ai) | `infra/`, `.github/`, `scripts/`, platform runbooks |
+| **B. Data & Aggregation** | Amit (@amit-cloudops-ai) | `data/`, `services/aggregator/`, `tests/golden/`, scoring tests |
+| **C. API & Frontend** | Amit (@amit-cloudops-ai) | `services/shared/`, `services/api_*/`, `frontend/`, `tests/contract/` |
 
-## A. Platform & SRE (cloud + DevOps heavy)
-**You will build:** Terraform for all AWS resources, GitHub Actions CI/CD with OIDC, Cognito, API Gateway, CloudFront/S3, alarms/SNS/budgets, runbook, release.
-**You will learn / show on your CV:** IaC modules, OIDC federation, least-privilege IAM, SRE (SLOs, alarms, game day), cost governance.
-**Issues:** WFA-001..004, 008, 017, 018, 023, 025, 032, 034..038.
+## A. Platform & Reliability
 
-## B. Data & Aggregation (Python + data heavy)
-**You will build:** data model validation, deterministic seed script, aggregation logic (headcount, leave, funnel), attrition risk scoring, golden tests.
-**You will learn / show:** DynamoDB design and capacity planning, idempotent pipelines, testing with `moto`, scoring design and documentation.
-**Issues:** WFA-005, 009..016.
+**Scope:** Terraform modules, GitHub Actions CI/CD, OIDC policy design, Cognito, API Gateway, CloudFront/S3, alarms, cost controls, runbooks and release operations.
 
-## C. API & Frontend (backend API + UI heavy)
-**You will build:** shared Lambda library (auth, errors), 3 API Lambdas, contract tests, the whole dashboard (Chart.js charts, sortable table, D3 org chart, health widget).
-**You will learn / show:** secure API design, contract testing against OpenAPI, data visualisation, recursive tree algorithms.
-**Issues:** WFA-006, 007, 019..022, 024, 026..031.
+**Relevant work items:** WFA-001..004, WFA-008, WFA-017, WFA-018, WFA-023, WFA-025, WFA-032, WFA-034..038.
 
-## Shared issues
-WFA-033 (accessibility/responsive pass), WFA-039 (final diagram + README), WFA-040 (demo script) are done jointly; the lead assigns them in Week 4.
+## B. Data & Aggregation
+
+**Scope:** Data-model validation, deterministic synthetic seed generation, headcount/leave/funnel aggregation, attrition-risk heuristic and golden tests.
+
+**Relevant work items:** WFA-005, WFA-009..016.
+
+## C. API & Frontend
+
+**Scope:** Shared Lambda library, API handlers, endpoint contract tests, PKCE login, charts, sortable attrition table, D3 org chart and system-health widget.
+
+**Relevant work items:** WFA-006, WFA-007, WFA-019..022, WFA-024, WFA-026..031.
+
+## Shared work
+
+WFA-033 (accessibility/responsive pass), WFA-039 (final diagram and README) and WFA-040 (demo script) affect multiple areas. The project lead coordinates integration and acceptance.
 
 ## Working agreements
-- Daily 10-minute async update in the Google Space / chat: done, doing, blocked.
-- Weekly 30-minute sync: demo what works, review the milestone checklist.
-- PRs reviewed within 24 h. Review means: run it, check blast radius, check AGENTS.md rules.
-- A contract change is proposed in an issue first and discussed with all three.
-- Disagreement is settled by ADR; the lead decides if undecided after one discussion.
 
-## Handoffs between workstreams (the integration points)
-| From → To | Artifact | Where |
+1. Read `AGENTS.md` and the relevant issue acceptance criteria before changing files.
+2. One issue = one branch = one PR. Respect the issue's allowed paths.
+3. Run `make verify` before and after changes. PR titles use `WFA-<id>: summary`.
+4. Do not push directly to `main`.
+5. Contract changes require an ADR, producer/consumer review, regression tests and project-lead approval.
+6. Independent review is encouraged where available; external reviewer availability is not a staffing dependency for local implementation.
+7. Never create AWS resources before the Phase 7 release-readiness gate.
+
+## Integration contracts
+
+| From → To | Artifact | Source of truth |
 |---|---|---|
-| A → B | Tables exist in dev | Terraform module `data`, names in doc 03 |
-| B → C | Metric names + data in `analytics` | doc 03 |
-| A → C | API URL, Cognito IDs, CloudFront domain | Terraform outputs contract (doc 02) → `config.json` |
-| C → A | Lambda zip layout | `scripts/package.sh` contract (doc 02) |
-| All | API shape | `docs/openapi.yaml` |
+| Platform → Data | DynamoDB table names, keys and capacity | Terraform module interfaces and `docs/03-data-model.md` |
+| Data → API/UI | Metric names and computed data | `docs/03-data-model.md` |
+| Platform → API/UI | API URL, Cognito IDs and CloudFront domain | Terraform outputs contract in `docs/02-architecture.md` |
+| API → Platform | Lambda zip layout and handler entrypoint | `scripts/package.sh` and `docs/02-architecture.md` |
+| All | Request/response schemas | `docs/openapi.yaml` |
