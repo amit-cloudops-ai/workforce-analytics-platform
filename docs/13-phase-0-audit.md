@@ -6,6 +6,32 @@
 
 The audit is a point-in-time snapshot. Open PRs are not merged implementation, PR descriptions are not independent test evidence, and a workflow configured to skip when AWS settings are absent is not proof of deployment.
 
+## Full repository implementation audit
+
+### Current main-branch inventory
+
+The main branch is still a specification and scaffold, not a functioning application:
+
+- `services/`: README placeholders exist, but the five Lambda entrypoints and shared runtime library are absent.
+- `frontend/`: README placeholders exist, but there is no SPA entrypoint, JavaScript, CSS, login flow or dashboard implementation. The six mock payloads and their contract test are still in PR #42.
+- `infra/modules/`: module READMEs exist, but the data, compute, auth, API, frontend and monitoring Terraform resources are not implemented.
+- `infra/envs/`: provider/version configuration exists. PR #54 adds only dev/prod root locals and output placeholders; it is deliberately draft and creates no resources.
+- `data/`: schemas and fixtures are merged. The deterministic seed generator and moto tests are in open PRs #52/#53, not main.
+- `tests/`: the merged test suite primarily validates schemas and cross-record fixtures. Aggregator, scoring, golden-output, Lambda API, frontend, integration and end-to-end test coverage is not yet implemented.
+- `scripts/`: verify and packaging scripts exist; the production smoke test `scripts/smoke.sh` does not.
+- No AWS application stack or production deployment evidence was found.
+
+### Cross-cutting engineering findings
+
+1. **A green CI run currently proves scaffold quality, not product completeness.** `scripts/verify.sh` intentionally skips missing code/tests and `scripts/package.sh` exits successfully when it packages zero Lambda functions. Phase 6 must add explicit completeness assertions for all five handlers, required frontend assets, Terraform modules, golden tests and smoke-test artefacts before the Phase 7 release gate.
+2. **The PR plan workflow needs a fork boundary before AWS access.** `.github/workflows/plan.yml` requests `id-token: write` for `pull_request` jobs and has no explicit same-repository-head guard. Before a plan role is configured, restrict the job to `github.event.pull_request.head.repo.full_name == github.repository` and verify the role trust policy cannot be assumed by fork PRs.
+3. **Action references are not immutable.** CI/deploy/plan workflows currently use major-version tags such as `actions/checkout@v4`, while `AGENTS.md` requires exact pinning. Phase 6 must pin third-party actions to reviewed commit SHAs and add automated dependency/security scanning.
+4. **The deploy workflow must not report a successful release without the product.** Main currently skips when the role/root is absent; PR #55 changes missing OIDC/Terraform prerequisites to hard failures. The frontend publish step still treats a missing `frontend/index.html` as success; make that a hard failure once Phase 10 is enabled.
+5. **Cost and recovery language needs one consistent contract.** `docs/08-free-tier-guardrails.md` correctly says $0 is a target, not a guarantee, but the charter/Definition of Done still phrase $0 as a hard finish condition. The runbook says DynamoDB backups are intentionally absent, while the roadmap mentions backup/recovery. Reconcile these before Phase 7: verify budgets/actual spend and document reseed/redeploy plus versioned Terraform-state recovery; do not promise a $0 bill or introduce prohibited backups/PITR.
+6. **The seed command integration was inconsistent.** The old Makefile passed unsupported `--env` to a local-only CLI. PR #52 now changes `make seed` to run `--dry-run`; the README command is aligned in this audit branch. Latest PR #52 CI passes on the corrected head.
+
+These are release-readiness findings, not reasons to create AWS resources early. All must be resolved in GitHub/local CI before Phase 7 is approved.
+
 ## Repository and governance evidence
 
 | Area | Verified state |
