@@ -10,7 +10,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-001 | A | Repository governance: ruleset, collaborators, environments and security settings | - |
+| WFA-001 | A | Repository governance: branch rules, environments and security settings | - |
 | WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001, WFA-035 (Phase 7 approval is a separate gate) |
 | WFA-003 | A | Terraform skeleton: local validation only, no AWS resources | WFA-001, WFA-041 |
 | WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-002, WFA-003, WFA-035 |
