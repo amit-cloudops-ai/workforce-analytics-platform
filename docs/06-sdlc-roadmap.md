@@ -39,10 +39,9 @@ The original backlog IDs remain the execution source of truth. This roadmap chan
 
 ## Workstream parallelism
 
-- Workstream A — Platform: can prepare Terraform, least-privilege policy and CI configuration in GitHub, but must not provision AWS before Phase 8/9.
-- Workstream B — Data: can implement schemas, seed logic, analytics and golden tests locally.
-- Workstream C — API and frontend: can build against the OpenAPI contract and checked-in mocks.
-- Amit remains project lead and integration owner. Workstream ownership is not considered assigned until the owner claims it in docs/07-team-and-workstreams.md and the matching CODEOWNERS entries are updated.
+- Platform, data and API/frontend are logical work areas, not staffing dependencies. One maintainer can deliver them sequentially or in parallel without waiting for external workstream claims.
+- All application work remains GitHub/local-only through Phase 7. AWS credentials, remote state access and resource provisioning are prohibited until the Phase 7 gate passes.
+- The project lead owns integration and contract decisions. External contributors and reviews may accelerate delivery but are optional; CODEOWNERS must never imply unconfirmed ownership.
 
 ## Release and rollback
 
