@@ -8,7 +8,10 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-from services.aggregator.metrics_headcount import DEPARTMENTS
+try:
+    from .metrics_headcount import DEPARTMENTS
+except ImportError:  # Lambda zip places function modules at the archive root.
+    from metrics_headcount import DEPARTMENTS
 
 
 def _one_decimal(value: Decimal) -> float:
