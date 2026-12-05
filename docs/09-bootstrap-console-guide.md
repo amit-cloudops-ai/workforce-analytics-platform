@@ -13,7 +13,7 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 - [ ] **Billing preferences:** enable *Free Tier usage alerts* and *CloudWatch billing alerts* to your email.
 
 ## Part 2: Terraform state bucket
-- [ ] S3 → Create bucket → name `wfa-tfstate-amit-cloudops-ap-south-1` (if taken, append `-01` and update both `backend.tf` files) → region ap-south-1 → **Block all public access: ON** → **Bucket Versioning: Enable** → default encryption SSE-S3.
+- [ ] S3 → Create bucket → name `wfa-tfstate-amit-cloudops-ap-south-1` (if taken, append `-01` and update the S3 backend bucket value in `infra/envs/dev/versions.tf` and `infra/envs/prod/versions.tf`) → region ap-south-1 → **Block all public access: ON** → **Bucket Versioning: Enable** → default encryption SSE-S3.
 
 ## Part 3: GitHub → AWS trust (OIDC)
 - [ ] IAM → Identity providers → *Add provider* → OpenID Connect → Provider URL `https://token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → Add.
@@ -85,4 +85,4 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 6. After WFA-043 and WFA-044 merge, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs. Do not run the main-branch version before both PRs merge.
 7. Capture screenshots of the ruleset, environments and security settings in the WFA-001 evidence.
 
-**Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, collaborator permissions, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
+**Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
