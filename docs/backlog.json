@@ -1,10 +1,18 @@
 {
   "repo": "amit-cloudops-ai/workforce-analytics-platform",
   "milestones": [
-    "M1 Foundation & Design (Wk1)",
-    "M2 Data & Compute (Wk2)",
-    "M3 API, Auth & Frontend (Wk3)",
-    "M4 Operate, Harden & Release (Wk4)"
+    "Phase 0 — Repository Audit and Governance",
+    "Phase 1 — Product Specification and Architecture Freeze",
+    "Phase 2 — Data Layer and Data Quality",
+    "Phase 3 — Analytics and Intelligence Engine",
+    "Phase 4 — Backend APIs and Application Authorisation",
+    "Phase 5 — Frontend and Dashboard",
+    "Phase 6 — Full Testing, Security and Reliability",
+    "Phase 7 — GitHub Release Readiness",
+    "Phase 8 — AWS Account and Cost Readiness",
+    "Phase 9 — AWS Infrastructure as Code",
+    "Phase 10 — CI/CD and Controlled Deployment",
+    "Phase 11 — Production Verification and Release"
   ],
   "labels": {
     "task": "0e8a16",
@@ -26,89 +34,96 @@
     {
       "id": "WFA-001",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "Repo governance: ruleset, collaborators, environments, variables",
-      "goal": "Make `main` safe: protected branch, code-owner review, required checks, dev/prod environments, Actions variables.",
+      "milestone": "Phase 0 — Repository Audit and Governance",
+      "title": "Repository governance: branch rules, environments and security settings",
+      "goal": "Make main safe through an active branch ruleset, at least one independent approving review, required checks, GitHub environments and repository security settings. CODEOWNERS remains advisory while the project lead is the single configured owner; external collaborator permissions and workstream assignments are optional, not delivery gates. AWS role ARNs and AWS_ROLE_ARN_* variables are excluded; they belong to WFA-002 after Phase 7 and WFA-035 approval.",
       "paths": [
         "(GitHub settings only, no code)",
-        "docs/09-bootstrap-console-guide.md (tick boxes)"
+        "docs/09-bootstrap-console-guide.md (evidence checklist)"
       ],
       "acceptance": [
-        "Ruleset `protect-main` active (PR + code-owner review + required checks + no force push)",
-        "`sush-kush` and `dggk78` have Write access",
-        "Environments `dev` and `prod` exist; `prod` requires reviewer and only `v*` tags",
-        "Secret scanning + push protection on",
-        "Evidence: screenshots in PR description"
+        "Active protect-main ruleset requires pull requests, at least one approving review from someone other than the author, required CI checks, conversation resolution, and blocks force pushes/deletions",
+        "Environments dev and prod exist; prod requires an independent reviewer, prevents self-review where supported, and permits only v* tags",
+        "Secret scanning and push protection are enabled",
+        "Evidence screenshots are attached to the governance PR",
+        "CODEOWNERS remains advisory while all paths are assigned to the project lead; no workstream claim or collaborator permission change is required to continue implementation"
       ],
       "depends_on": []
     },
     {
       "id": "WFA-002",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "AWS account bootstrap: budgets, MFA, state bucket, OIDC provider and roles",
-      "goal": "Do Parts 1-3 of the bootstrap guide.",
+      "milestone": "Phase 8 — AWS Account and Cost Readiness",
+      "title": "AWS account and cost readiness (Phase 8 — deferred)",
+      "goal": "After Phase 7 approval and completion of WFA-035, prepare the AWS account for controlled, cost-verified deployment. Create OIDC roles with the reviewed custom least-privilege policies from WFA-035; no broad AWS-managed administrator or read-only policies.",
       "paths": [
-        "(AWS Console only)",
-        "docs/09-bootstrap-console-guide.md (tick boxes)"
+        "(AWS Console only, after Phase 7 approval)",
+        "docs/09-bootstrap-console-guide.md (record evidence)"
       ],
       "acceptance": [
-        "Free-tier plan type and expiry noted in project channel",
+        "Account plan, credits, expiry, region eligibility and current service pricing recorded",
+        "Root/admin MFA and least-privilege admin access configured",
         "Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps",
-        "State bucket `wfa-tfstate-amit-cloudops-ap-south-1` with versioning and public access blocked",
-        "OIDC provider and roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` (and `wfa-github-plan`) exist with exact `sub` conditions",
-        "Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set"
+        "Terraform state bucket created with versioning, encryption and public access blocked",
+        "GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment sub conditions and custom least-privilege policies from WFA-035, sufficient for Phase 9 deployment",
+        "No AdministratorAccess or AWS-managed ReadOnlyAccess is attached to GitHub OIDC roles",
+        "Actions variables AWS_ROLE_ARN_DEV/PROD/PLAN set only after the corresponding roles exist",
+        "No application infrastructure is deployed until the separate Phase 9 plan/review gate"
       ],
       "depends_on": [
-        "WFA-001"
+        "WFA-001",
+        "WFA-035"
       ]
     },
     {
       "id": "WFA-003",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "Terraform skeleton for dev and prod",
-      "goal": "Create root configs, shared tags, and empty module skeletons so CI validates.",
+      "milestone": "Phase 6 — Full Testing, Security and Reliability",
+      "title": "Terraform skeleton: local validation only, no AWS resources",
+      "goal": "Prepare dev/prod Terraform root configurations, module interfaces, shared tags and documented S3 backend configuration for static validation in CI. This work creates no AWS resources and does not initialise or access the remote backend.",
       "paths": [
         "infra/envs/dev/**",
         "infra/envs/prod/**",
         "infra/modules/**"
       ],
       "acceptance": [
-        "`terraform fmt -check` and `validate` pass for dev and prod in CI",
-        "Backend uses S3 + `use_lockfile`, keys `dev/terraform.tfstate` and `prod/terraform.tfstate`",
-        "Default tags Project/Env/ManagedBy applied",
-        "Root outputs declared per the outputs contract (may be placeholders until modules land)",
-        "No resources yet beyond what is required"
+        "terraform fmt -check and terraform validate pass for dev and prod in CI using terraform init -backend=false",
+        "S3 backend blocks document use_lockfile and dev/prod state keys; no remote backend initialization is attempted",
+        "Default tags Project/Env/ManagedBy are declared",
+        "Root outputs match the docs/02-architecture.md outputs contract",
+        "No AWS credentials, state bucket, provider API calls, plan/apply or resource creation are required"
       ],
       "depends_on": [
-        "WFA-002"
+        "WFA-001",
+        "WFA-041"
       ]
     },
     {
       "id": "WFA-004",
       "workstream": "A",
-      "milestone": "M1 Foundation & Design (Wk1)",
+      "milestone": "Phase 10 — CI/CD and Controlled Deployment",
       "title": "Deploy workflow works end to end for dev (empty stack)",
-      "goal": "Prove OIDC + plan + apply from GitHub Actions to dev.",
+      "goal": "After Phase 7 approval and WFA-002 account/OIDC readiness, prove a controlled dev workflow using GitHub OIDC. This is the first point at which the workflow may access AWS.",
       "paths": [
         ".github/workflows/deploy.yml",
         ".github/workflows/plan.yml"
       ],
       "acceptance": [
-        "Merge to main triggers deploy to dev using OIDC (no keys)",
-        "Plan and apply logs visible; prod path blocked unless tag `v*`",
-        "PR plan summary visible on a test PR touching infra",
-        "Screenshots/log links in PR"
+        "Deploy workflow assumes the dev OIDC role with no static AWS keys",
+        "Plan and apply logs are visible; production path is blocked unless the ref is a v* tag and prod environment approval is satisfied",
+        "PR plan summary is visible for a test PR touching infra",
+        "Evidence includes workflow run links and reviewed Terraform plan"
       ],
       "depends_on": [
-        "WFA-003"
+        "WFA-002",
+        "WFA-003",
+        "WFA-035"
       ]
     },
     {
       "id": "WFA-005",
       "workstream": "B",
-      "milestone": "M1 Foundation & Design (Wk1)",
+      "milestone": "Phase 1 — Product Specification and Architecture Freeze",
       "title": "Validate and finalise data model with fixtures and schemas",
       "goal": "Turn doc 03 into machine-checkable JSON Schemas and tiny fixtures that tests can use.",
       "paths": [
@@ -127,7 +142,7 @@
     {
       "id": "WFA-006",
       "workstream": "C",
-      "milestone": "M1 Foundation & Design (Wk1)",
+      "milestone": "Phase 1 — Product Specification and Architecture Freeze",
       "title": "Mock API responses from the OpenAPI contract",
       "goal": "Create `frontend/mock/*.json` for all six endpoints so the UI can be built before the API exists.",
       "paths": [
@@ -144,24 +159,25 @@
     {
       "id": "WFA-007",
       "workstream": "C",
-      "milestone": "M1 Foundation & Design (Wk1)",
-      "title": "UI design direction proposal (needs lead approval before building)",
-      "goal": "Propose 2-3 visual directions (palette, typography, layout, light/dark) for the dashboard. No production UI yet.",
+      "milestone": "Phase 1 — Product Specification and Architecture Freeze",
+      "title": "UI design direction selected: Executive Signal (light-only)",
+      "goal": "Record the project-lead-selected visual direction for the workforce dashboard. The production UI implementation is deferred to Phase 5.",
       "paths": [
         "docs/ui-design-direction.md",
         "docs/img/ui-*.png (optional sketches)"
       ],
       "acceptance": [
-        "Three directions with colours, fonts, layout sketch, chart styling",
-        "Accessibility notes (contrast, colour-blind-safe chart palette)",
-        "Lead picks one and records it in the doc; WFA-026+ do not start before this is approved"
+        "Project lead selected Direction A — Executive Signal; palette, typography, layout and chart styling are recorded in docs/ui-design-direction.md",
+        "Light theme only; no green brand accent; Manrope + IBM Plex Mono; WCAG AA contrast requirements documented",
+        "Design tokens and chart status semantics are specified, including accessible non-colour labels",
+        "No production UI implementation is included in WFA-007; WFA-026+ proceeds only after the design PR is reviewed and merged"
       ],
       "depends_on": []
     },
     {
       "id": "WFA-008",
       "workstream": "A",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "Terraform module `data`: five DynamoDB tables",
       "goal": "Create `employees`, `leave_records`, `recruitment_events`, `analytics` (with TTL on `ttl`), `attrition_risk` exactly as doc 03.",
       "paths": [
@@ -176,6 +192,7 @@
         "`terraform plan` on dev shows only creates"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003",
         "WFA-005"
       ]
@@ -183,13 +200,14 @@
     {
       "id": "WFA-009",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
-      "title": "Deterministic seed script",
-      "goal": "`data/seed.py --env dev|prod` loads realistic dummy data into DynamoDB. Reference date 2026-11-27, seed 42.",
+      "milestone": "Phase 2 — Data Layer and Data Quality",
+      "title": "Deterministic seed script (local/moto only)",
+      "goal": "Generate a deterministic, realistic synthetic workforce dataset locally and validate it with moto. Real AWS table writes are deferred until the infrastructure and account gates are complete.",
       "paths": [
         "data/seed.py",
         "data/README.md",
-        "data/names.py (if needed)"
+        "data/names.py (if needed)",
+        "Makefile"
       ],
       "acceptance": [
         "80 active employees with department distribution from doc 03 + ~14 terminated in last 12 months",
@@ -198,17 +216,16 @@
         "Recruitment: ~25 candidates/month for 12 months",
         "Uses batch writes with exponential backoff; idempotent (second run changes nothing)",
         "`--dry-run` prints counts and a dataset checksum; same checksum every run",
-        "Runs against moto in tests and against real dev tables"
+        "Runs against moto in tests; real dev-table smoke testing is deferred to the AWS infrastructure phase"
       ],
       "depends_on": [
-        "WFA-005",
-        "WFA-008"
+        "WFA-005"
       ]
     },
     {
       "id": "WFA-010",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 2 — Data Layer and Data Quality",
       "title": "Seed validation tests",
       "goal": "Prove the seeded dataset satisfies every rule in doc 03.",
       "paths": [
@@ -226,7 +243,7 @@
     {
       "id": "WFA-011",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 3 — Analytics and Intelligence Engine",
       "title": "Aggregator: headcount, hires, departures",
       "goal": "Pure functions + tests for monthly headcount/hires/departures per department and totals, last 12 months.",
       "paths": [
@@ -245,7 +262,7 @@
     {
       "id": "WFA-012",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 3 — Analytics and Intelligence Engine",
       "title": "Aggregator: leave utilisation and 3-month average",
       "goal": "Compute `leave_util_<dept>` and `leave_util_3mo_avg_<dept>` per doc 03.",
       "paths": [
@@ -264,7 +281,7 @@
     {
       "id": "WFA-013",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 3 — Analytics and Intelligence Engine",
       "title": "Aggregator: recruitment funnel",
       "goal": "Compute `funnel_*` cohort counts per month.",
       "paths": [
@@ -282,7 +299,7 @@
     {
       "id": "WFA-014",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 3 — Analytics and Intelligence Engine",
       "title": "Attrition risk scoring module",
       "goal": "Pure function implementing doc 04 exactly, with per-factor points.",
       "paths": [
@@ -302,7 +319,7 @@
     {
       "id": "WFA-015",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 3 — Analytics and Intelligence Engine",
       "title": "Aggregator handler: orchestration, idempotent writes, EMF metrics, 12-month backfill",
       "goal": "`handler.lambda_handler` reads source tables, calls metric modules, writes `analytics` and `attrition_risk` (PutItem overwrite), emits EMF metrics.",
       "paths": [
@@ -328,7 +345,7 @@
     {
       "id": "WFA-016",
       "workstream": "B",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 3 — Analytics and Intelligence Engine",
       "title": "Golden-file test",
       "goal": "Pin aggregator output on seed data so accidental changes are caught.",
       "paths": [
@@ -347,7 +364,7 @@
     {
       "id": "WFA-017",
       "workstream": "A",
-      "milestone": "M2 Data & Compute (Wk2)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "Terraform module `compute`: aggregator Lambda + daily schedule",
       "goal": "Deploy the aggregator with least-privilege IAM and EventBridge Scheduler (daily 01:00 IST).",
       "paths": [
@@ -369,7 +386,7 @@
     {
       "id": "WFA-018",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "Terraform module `auth`: Cognito",
       "goal": "User pool, groups `HR_Admin` and `Leadership`, public app client (auth code + PKCE, no secret), hosted UI domain.",
       "paths": [
@@ -384,13 +401,14 @@
         "Stays on Lite/Essentials tier"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003"
       ]
     },
     {
       "id": "WFA-019",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 4 — Backend APIs and Application Authorisation",
       "title": "Shared Lambda library: auth, responses, errors, CORS",
       "goal": "`services/shared` used by every API Lambda.",
       "paths": [
@@ -410,7 +428,7 @@
     {
       "id": "WFA-020",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 4 — Backend APIs and Application Authorisation",
       "title": "API Lambda: `api_metrics` (headcount, leave, funnel, system health)",
       "goal": "Serve `/metrics/headcount`, `/metrics/leave`, `/metrics/funnel` and `/system/health` from the analytics table (health reads the `sys_*` rows written by WFA-025).",
       "paths": [
@@ -432,7 +450,7 @@
     {
       "id": "WFA-021",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 4 — Backend APIs and Application Authorisation",
       "title": "API Lambda: `api_attrition` (top 10)",
       "goal": "Serve `/attrition/top10` from `attrition_risk` and `analytics` distribution.",
       "paths": [
@@ -453,7 +471,7 @@
     {
       "id": "WFA-022",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 4 — Backend APIs and Application Authorisation",
       "title": "API Lambda: `api_org` (recursive org tree)",
       "goal": "Build nested tree from `manager_id` with recursion.",
       "paths": [
@@ -475,7 +493,7 @@
     {
       "id": "WFA-023",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "Terraform module `api`: HTTP API, JWT authorizer, routes",
       "goal": "Wire the three API Lambdas and the health route to API Gateway with Cognito JWT authorizer.",
       "paths": [
@@ -501,7 +519,7 @@
     {
       "id": "WFA-024",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 4 — Backend APIs and Application Authorisation",
       "title": "Contract test suite for all endpoints",
       "goal": "One suite that exercises every API handler and validates against OpenAPI, including auth failures.",
       "paths": [
@@ -521,7 +539,7 @@
     {
       "id": "WFA-025",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "health_snapshot Lambda + 15-minute schedule",
       "goal": "Every 15 min read last 60 min of API Gateway and Lambda metrics and store `sys_*` rows in `analytics` (served to the UI by `api_metrics`, see WFA-020).",
       "paths": [
@@ -542,7 +560,7 @@
     {
       "id": "WFA-026",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 5 — Frontend and Dashboard",
       "title": "SPA shell: login (PKCE), tabs, config, API client",
       "goal": "App shell with Cognito Hosted UI login, token handling, route guard, tab navigation, loading/error states, mock mode.",
       "paths": [
@@ -566,7 +584,7 @@
     {
       "id": "WFA-027",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 5 — Frontend and Dashboard",
       "title": "Charts: headcount trend and leave utilisation",
       "goal": "Grouped bar (hires vs departures) and horizontal bar (current vs 3-month avg).",
       "paths": [
@@ -586,7 +604,7 @@
     {
       "id": "WFA-028",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 5 — Frontend and Dashboard",
       "title": "Charts: recruitment funnel and risk distribution",
       "goal": "Funnel (horizontal stages with conversion %) and doughnut (low/medium/high).",
       "paths": [
@@ -605,7 +623,7 @@
     {
       "id": "WFA-029",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 5 — Frontend and Dashboard",
       "title": "Attrition table with sortable columns and factor breakdown",
       "goal": "Top-10 table; click headers to sort; expandable factor details.",
       "paths": [
@@ -624,7 +642,7 @@
     {
       "id": "WFA-030",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 5 — Frontend and Dashboard",
       "title": "Org chart tab (D3)",
       "goal": "Interactive tree in its own tab.",
       "paths": [
@@ -643,7 +661,7 @@
     {
       "id": "WFA-031",
       "workstream": "C",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 5 — Frontend and Dashboard",
       "title": "System health widget",
       "goal": "Small panel showing API requests, 5xx, Lambda errors (last 60 min) and aggregator status.",
       "paths": [
@@ -662,7 +680,7 @@
     {
       "id": "WFA-032",
       "workstream": "A",
-      "milestone": "M3 API, Auth & Frontend (Wk3)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "Terraform module `frontend`: private S3 + CloudFront (OAC)",
       "goal": "Host the SPA securely over HTTPS.",
       "paths": [
@@ -677,13 +695,14 @@
         "Deploy workflow publishes `config.json` and syncs `frontend/`"
       ],
       "depends_on": [
+        "WFA-002",
         "WFA-003"
       ]
     },
     {
       "id": "WFA-033",
       "workstream": "ALL",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 6 — Full Testing, Security and Reliability",
       "title": "Accessibility and responsive pass",
       "goal": "Make the dashboard usable on phone and keyboard.",
       "paths": [
@@ -706,7 +725,7 @@
     {
       "id": "WFA-034",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 9 — AWS Infrastructure as Code",
       "title": "Terraform module `monitoring`: alarms, SNS, budgets visibility",
       "goal": "Alarms for aggregator no-success 26 h, Lambda errors, API 5xx, with SNS email.",
       "paths": [
@@ -726,29 +745,34 @@
     {
       "id": "WFA-035",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 6 — Full Testing, Security and Reliability",
       "title": "Security hardening: tighten IAM, scan IaC",
-      "goal": "Replace AdministratorAccess deploy roles with scoped policies; add IaC scanning.",
+      "goal": "Before AWS account bootstrap, define and statically validate least-privilege policies for GitHub OIDC plan/dev/prod roles and planned Lambda roles, and enable continuous IaC scanning. No AWS resources are created in this work item.",
       "paths": [
         ".github/workflows/ci.yml",
+        "infra/policies/**",
         "docs/09-bootstrap-console-guide.md",
-        "docs/adr/**"
+        "docs/adr/**",
+        "tests/security/**"
       ],
       "acceptance": [
-        "Deploy roles scoped to `wfa-*` resources and required services only (documented policy)",
-        "Checkov (or tfsec) runs in CI; findings triaged with written justifications",
-        "No wildcard IAM actions/resources without justification",
-        "ADR recording the final role design"
+        "Custom GitHub OIDC plan/dev/prod policies are defined under infra/policies and reviewed before WFA-002",
+        "Policies are limited to the AWS services and WFA project resources in docs/02-architecture.md; no AdministratorAccess or AWS-managed ReadOnlyAccess",
+        "iam:PassRole is restricted to named WFA Lambda execution roles; resource wildcard permissions require action-specific justification and conditions",
+        "S3 state and lockfile access is scoped to the correct environment key; the plan role cannot write application resources",
+        "Gitleaks plus Checkov or tfsec run in CI; critical/high findings are fixed or have a documented approved exception",
+        "Static policy validation and terraform validate pass without AWS credentials or resource creation",
+        "ADR records the final least-privilege role and policy design"
       ],
       "depends_on": [
-        "WFA-023",
-        "WFA-032"
+        "WFA-003",
+        "WFA-041"
       ]
     },
     {
       "id": "WFA-036",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 11 — Production Verification and Release",
       "title": "Game day on dev",
       "goal": "Break things on purpose and prove detection and recovery.",
       "paths": [
@@ -767,7 +791,7 @@
     {
       "id": "WFA-037",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 11 — Production Verification and Release",
       "title": "Smoke test script",
       "goal": "`scripts/smoke.sh <env>` verifies a deployed environment end to end.",
       "paths": [
@@ -787,7 +811,7 @@
     {
       "id": "WFA-038",
       "workstream": "A",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 11 — Production Verification and Release",
       "title": "Production release v1.0.0",
       "goal": "Tag, approve and deploy to prod; tick the Definition of Done.",
       "paths": [
@@ -812,7 +836,7 @@
     {
       "id": "WFA-039",
       "workstream": "ALL",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 11 — Production Verification and Release",
       "title": "Final architecture diagram, README polish, screenshots",
       "goal": "Export the diagram, add screenshots and live link, state limitations.",
       "paths": [
@@ -832,7 +856,7 @@
     {
       "id": "WFA-040",
       "workstream": "ALL",
-      "milestone": "M4 Operate, Harden & Release (Wk4)",
+      "milestone": "Phase 11 — Production Verification and Release",
       "title": "Demo script and project write-up",
       "goal": "A 5-minute demo script and a short write-up for portfolio/LinkedIn.",
       "paths": [
@@ -850,7 +874,7 @@
     {
       "id": "WFA-041",
       "workstream": "ALL",
-      "milestone": "M1 Foundation & Design (Wk1)",
+      "milestone": "Phase 1 — Product Specification and Architecture Freeze",
       "title": "Resolve contract ambiguities before v1 specification freeze",
       "goal": "Resolve the contract ambiguities found during the Phase 1 review and record the v1 product/API/data decisions in an ADR. Documentation and contract changes only; no AWS resources.",
       "paths": [
