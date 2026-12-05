@@ -15,4 +15,4 @@ python tests/golden/test_aggregator_golden.py --regenerate
 git diff -- tests/golden/expected_analytics.json tests/golden/expected_risk.json
 ```
 
-The generator uses moto and deterministic synthetic data only. It does not create AWS sessions or resources. Review the metric/risk implementation and the complete output diff before accepting new fingerprints. Formula changes still require an ADR and approval under `docs/04-scoring.md`.
+The generator uses moto and deterministic synthetic data only. It does not create AWS sessions or resources. Review the metric/risk implementation and the changed fingerprints before accepting a new baseline. Formula changes still require an ADR and approval under `docs/04-scoring.md`.
