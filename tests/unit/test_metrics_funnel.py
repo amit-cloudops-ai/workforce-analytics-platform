@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from services.aggregator.metrics_funnel import calculate_recruitment_funnel
+from services.aggregator.metrics_funnel import calculate_recruitment_funnel  # noqa: E402
 
 
 def test_funnel_counts_candidates_reaching_at_least_each_stage():
