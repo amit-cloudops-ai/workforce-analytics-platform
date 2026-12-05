@@ -1,34 +1,75 @@
-# 06. SDLC roadmap (zero to hero)
+# 06. SDLC roadmap — GitHub first, AWS second
 
-Timeline assumes **4 weeks** and can be stretched; phase order and exit criteria must not change. Each phase maps to a GitHub milestone and to issues in [`BACKLOG.md`](BACKLOG.md).
+**Non-negotiable sequencing rule:** Complete Phases 0–7 in GitHub before creating AWS infrastructure. Phase 7 is the formal release-readiness gate. AWS account bootstrap and resource provisioning begin only after that gate passes.
 
-| Phase | Wk | Goal | Exit criteria (all must be true) |
+The original backlog IDs remain the execution source of truth. This roadmap changes the order in which AWS-specific work is allowed to begin; it does not waive any acceptance criteria.
+
+Supporting governance PRs #47 (audit), #49 (metadata sync) and #51 (phase/backlog alignment) are planning and repository-maintenance artefacts, not additional product work items in the canonical 41-item backlog.
+
+## Phase execution ledger — 2026-12-05
+
+This ledger is the durable cross-chat status record. Update it whenever a phase gate changes. A phase is **Complete** only when its exit criteria are evidenced on the merged `main` branch; an open PR is **In review**, not complete.
+
+| Phase | Status | Implemented / evidence | Remaining to close |
 |---|---|---|---|
-| **0 Requirements** | 1 | Scope agreed | Charter + requirements merged; issues and milestones created |
-| **1 Design** | 1 | Contracts frozen | `openapi.yaml`, data model, scoring, architecture, ADRs merged; design direction for UI approved by lead |
-| **2 Foundation** | 1 | Pipeline to AWS works | Branch protection on; AWS bootstrap done; Terraform skeleton validates in CI; deploy workflow assumes OIDC role and applies an empty dev stack |
-| **3 Data layer** | 2 | Data exists | 5 tables via Terraform within 23/23 capacity; seed script deterministic and passing validation tests |
-| **4 Compute** | 2 | Metrics computed | Aggregator + risk scoring unit-tested; golden test green; EventBridge runs it daily in dev; `analytics` holds 12 months |
-| **5 API + Auth** | 3 | Secure API | Cognito pool/groups/client; HTTP API with JWT authorizer; all 6 routes pass contract tests; non-group user gets 403 |
-| **6 Frontend** | 3 | Dashboard usable | Visual direction approved; login works; 4+ chart types, sortable table, org chart, health widget; served via CloudFront |
-| **7 Observability** | 4 | Operable | Alarms + SNS email; budget alerts; health widget live; runbook written |
-| **8 Hardening** | 4 | Production-ready | IAM least-privilege review; secret scan clean; checkov reviewed; smoke test + game day completed on dev |
-| **9 Release** | 4 | Live | `v1.0.0` tag; approved prod deploy; DoD fully ticked; demo script + screenshots in README |
+| **0. Repository audit and governance** | **Blocked — administrative controls** | Governance guide and evidence audit merged (#41); canonical 41-item backlog and Phase 0–11 mapping merged (#51); backlog sync script merged (#49); single-maintainer model documented | Apply and verify branch ruleset/protection, required checks/review policy, dev/prod environments and production approval/tag rules, secret scanning and push protection; apply labels/milestones using the merged sync script; attach settings evidence |
+| **1. Product specification and architecture freeze** | **Complete — 2026-12-05** | WFA-005 schemas/fixtures (#1), WFA-006 six API mocks (#42), WFA-007 approved Executive Signal design (#43), WFA-041 contract clarifications and accepted ADR-0010 (#45) merged; API contract tests green | No Phase 1 work remaining; future contract changes require a new ADR, producer/consumer updates and tests |
+| **2. Data layer and data quality** | **In review** | WFA-009 deterministic local synthetic seed generator (#52) and WFA-010 moto/integrity tests (#53) implemented on open PRs; CI passed on reviewed heads | Review and merge #52; retarget #53 to main, rerun CI and merge; prove local seed repeatability and idempotency |
+| **3. Analytics and intelligence engine** | **Not started** | Backlog and contracts define metrics, scoring and aggregation semantics | Implement WFA-011–WFA-016, including golden tests and idempotent 12-month aggregation |
+| **4. Backend APIs and application authorisation** | **Not started** | OpenAPI contract and six mock responses are frozen | Implement WFA-019–WFA-022 and WFA-024; prove JWT/group authorisation, error handling and endpoint contract tests locally |
+| **5. Frontend and dashboard** | **Not started** | WFA-007 visual direction is approved; API mocks are available | Implement WFA-026–WFA-031, including PKCE login, all dashboard views, responsive/loading/empty/error states |
+| **6. Full testing, security and reliability** | **Not started** | Security findings and offline Terraform requirements are documented; WFA-003 has a draft skeleton PR #54 | Implement WFA-003, WFA-033 and WFA-035; complete all test layers, fail-closed completeness checks, immutable Action pins, fork-safe OIDC plan boundary, policy/IaC/dependency scans and offline Terraform validation |
+| **7. GitHub release readiness** | **Not started** | Formal AWS-free gate and exit criteria are documented | Complete Phases 0–6, merge all reviewed code, approve release-readiness report; no AWS resources |
+| **8. AWS account and cost readiness** | **Blocked by Phase 7** | Scope and safety constraints documented only | After Phase 7 approval, verify account eligibility, pricing, budget alerts, MFA, state bucket and custom least-privilege OIDC roles |
+| **9. AWS infrastructure as code** | **Blocked by Phases 7–8** | Target architecture and Terraform output contract documented | Implement and review all Terraform modules; no resources before Phase 8 evidence |
+| **10. CI/CD and controlled deployment** | **Blocked by Phases 7–9** | Draft fail-closed deploy workflow exists in PR #55 | Complete OIDC bootstrap and infra; prove dev deployment, protected/tagged prod deployment and rollback |
+| **11. Production verification and release** | **Blocked by Phase 10** | Definition of Done and target runbook requirements documented | Smoke tests, game day, auth/API/pipeline/monitoring verification, recovery evidence, cost review and v1.0.0 release |
 
-## Parallelism rules
-- Phase 1 contracts unblock everyone. Nobody builds before they are merged.
-- **Frontend (C)** builds against `frontend/mock/*.json` (generated from the OpenAPI examples) so it never waits for the API.
-- **API (C)** builds against seeded dev tables or `moto`, so it never waits for the aggregator, but the metric names in `03-data-model.md` are fixed.
-- **Platform (A)** modules are written to the outputs contract in `02-architecture.md`.
+## Part A — GitHub-first product delivery
 
-## Gates between phases
-Lead reviews the phase's exit criteria checklist in the milestone and closes the milestone. Next phase PRs are not merged before.
+| Phase | Goal | Primary work items | Exit criteria |
+|---|---|---|---|
+| **0. Repository audit and governance** | Establish a controlled, auditable repository and team workflow | WFA-001 | Main-branch protection, required reviews/checks, GitHub environments/security settings and repository metadata verified; all 41 canonical backlog items tracked; single-maintainer ownership and README status accurate. External collaborator permissions and workstream assignments are optional, not delivery gates. |
+| **1. Product specification and architecture freeze** | Agree one product, data model, API contract and visual direction | WFA-005, WFA-006, WFA-007, WFA-041 | Data schemas/fixtures reviewed; six API mocks validate against OpenAPI; one UI direction approved; requirements, scoring, data model, API and ADRs approved and frozen |
+| **2. Data layer and data quality** | Build a reproducible, locally testable workforce dataset | WFA-009, WFA-010 | Deterministic seed generator; synthetic data only; hierarchy and referential integrity tests; moto coverage; reproducible checksum; no AWS required |
+| **3. Analytics and intelligence engine** | Implement all workforce calculations | WFA-011 through WFA-016 | Headcount, hires, departures, leave, funnel and attrition calculations implemented; idempotent 12-month aggregation; golden tests pass |
+| **4. Backend APIs and application authorisation** | Implement the six API endpoints and shared security logic | WFA-019 through WFA-022, WFA-024 | Shared auth/error/response library; API handlers; contract tests; unauthenticated and wrong-group cases proven locally; no AWS deployment |
+| **5. Frontend and dashboard** | Build the complete user-facing product | WFA-026 through WFA-031 | All seven dashboard areas implemented against mocks and API contracts; responsive layouts; loading, empty and error states; approved visual direction followed |
+| **6. Full testing, security and reliability** | Prove application quality and prepare the security baseline before AWS | WFA-003, WFA-033, WFA-035 | Unit, integration, contract, frontend, regression and resilience tests pass; all five Lambda handlers, frontend assets, Terraform modules, golden tests and smoke-test artefacts are present; packaging/completeness checks fail on missing components; Terraform skeleton validates offline with `terraform init -backend=false`; the PR-plan OIDC job excludes fork PRs; third-party Actions are pinned to reviewed commit SHAs; custom least-privilege OIDC and Lambda policies are defined/reviewed; secret/dependency/SAST/IaC scans reviewed; accessibility pass; cost and recovery statements agree with the free-tier guardrails; no unresolved critical/high findings without approved exception; no AWS resources created |
+| **7. GitHub release-readiness review** | Freeze and approve the release candidate before AWS | All preceding work, including WFA-003 and WFA-035 | Protected main; required checks green; all code reviewed and merged; security policies and Terraform skeleton validated offline; docs and runbooks complete; release-readiness report approved; no AWS infrastructure created |
 
-## Release process
-1. All DoD items green on dev.
-2. Lead tags `v1.0.0` on `main`.
-3. Actions → deploy → `Run workflow` → environment `prod`, ref = the tag → approve.
-4. Run the smoke test against prod; tick DoD.
+### Phase 0 and Phase 1 rules
 
-## Rollback
-Re-run the deploy workflow on the previous tag. Data is derived and re-creatable (re-run aggregator). No stateful destroy on rollback.
+- One backlog item = one branch = one PR.
+- Do not merge teammate work without reviewing its code, tests, CI evidence and allowed-path scope.
+- Do not mark work complete from a README statement alone.
+- Contract changes require an ADR, producer/consumer review, tests and project-lead approval.
+- WFA-026 frontend implementation must follow the approved WFA-007 Direction A specification; it may start after the design PR is reviewed and merged.
+- V1 is light-mode only; no green branding or dark-theme implementation is permitted.
+- WFA-005 is complete and merged with depth-6/depth-7 boundary tests; ADR-0010 contract clarifications are tracked separately in WFA-041 and remain pending owner approval.
+- Workstream assignments are optional for this single-maintainer delivery plan; keep CODEOWNERS accurate and do not require Code Owner approval while all paths are owned by the project lead. External reviews are welcome but do not block implementation progress.
+
+## Part B — AWS account and production delivery
+
+| Phase | Goal | Primary work items | Exit criteria |
+|---|---|---|---|
+| **8. AWS account and cost-readiness** | Prove the account can host the intended design within the approved budget | WFA-002 | Account plan, credits and expiry recorded; service eligibility and regional pricing verified; MFA, budgets and billing alerts configured; OIDC roles use the reviewed custom least-privilege policies from WFA-035; role variables are set only after roles exist; no application stack deployed yet |
+| **9. Infrastructure as Code** | Build the serverless infrastructure from reviewed Terraform | WFA-008, WFA-017, WFA-018, WFA-023, WFA-025, WFA-032, WFA-034 | Dev/prod Terraform modules validate; provisioned DynamoDB capacity stays within the approved design ceiling; Cognito, Lambda, API, S3/CloudFront, schedules and monitoring have least-privilege policies; plans reviewed before apply |
+| **10. CI/CD and controlled deployment** | Prove repeatable deployment using GitHub OIDC | WFA-004 | CI plan is reviewable; dev deploys through OIDC; no static AWS keys; production deploy restricted to version tags and protected approval; rollback path tested |
+| **11. Production verification and release** | Prove the live system and publish v1.0.0 | WFA-036, WFA-037, WFA-038, WFA-039, WFA-040 | Game day and smoke tests pass; HTTPS, auth, role restrictions, APIs, aggregation, monitoring, reseed/redeploy recovery and Terraform-state recovery are verified; prohibited DynamoDB backups/PITR remain disabled; cost alerts and actual spend are reviewed without treating $0 as a guarantee; DoD evidence complete; release tag and demo documentation published |
+
+## Workstream parallelism
+
+- Platform, data and API/frontend are logical work areas, not staffing dependencies. One maintainer can deliver them sequentially or in parallel without waiting for external workstream claims.
+- All application work remains GitHub/local-only through Phase 7. AWS credentials, remote state access and resource provisioning are prohibited until the Phase 7 gate passes.
+- The project lead owns integration and contract decisions. External contributors and reviews may accelerate delivery but are optional; CODEOWNERS must never imply unconfirmed ownership.
+
+## Release and rollback
+
+1. Complete all Phase 0–7 exit criteria and approve the release-readiness report.
+2. Complete account and cost-readiness before creating application resources.
+3. Deploy dev through OIDC, validate, then deploy production from an approved version tag.
+4. Verify the production Definition of Done with evidence.
+5. Roll back application releases using the previous approved tag. Do not destroy stateful resources as a routine rollback.
+
+**AWS gate:** No AWS infrastructure deployment before Phase 7 is formally approved.
