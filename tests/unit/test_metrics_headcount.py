@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from services.aggregator.metrics_headcount import calculate_headcount, month_keys
+from services.aggregator.metrics_headcount import calculate_headcount, month_keys  # noqa: E402
 
 
 def test_month_keys_cross_year_boundary_and_include_as_of_month():
