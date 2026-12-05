@@ -6,6 +6,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from copy import deepcopy
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,7 @@ from typing import Any
 import boto3
 import pytest
 from moto import mock_aws
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -67,6 +69,45 @@ def test_seed_counts_distribution_and_pinned_checksum() -> None:
     assert active_distribution == Counter(DEPARTMENTS)
     assert dataset_checksum(dataset) == EXPECTED_CHECKSUM
 
+
+
+def test_generated_source_records_match_phase_one_schemas() -> None:
+    dataset = generate_dataset()
+    schema_dir = ROOT / "data" / "schemas"
+    for table_name, rows in dataset.items():
+        with (schema_dir / f"{table_name}.schema.json").open(encoding="utf-8") as handle:
+            schema = json.load(handle)
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        for row in rows:
+            validator.validate(row)
+
+
+def test_validator_rejects_leave_after_termination() -> None:
+    dataset = deepcopy(generate_dataset())
+    terminated = next(
+        employee for employee in dataset["employees"]
+        if employee["status"] == "TERMINATED"
+    )
+    termination_date = date.fromisoformat(terminated["termination_date"])
+    invalid_leave_date = termination_date + timedelta(days=1)
+    existing_dates = {
+        row["leave_start"] for row in dataset["leave_records"]
+        if row["employee_id"] == terminated["employee_id"]
+    }
+    while invalid_leave_date.isoformat() in existing_dates:
+        invalid_leave_date += timedelta(days=1)
+    assert invalid_leave_date <= REFERENCE_DATE
+
+    dataset["leave_records"].append(
+        {
+            "employee_id": terminated["employee_id"],
+            "leave_start": invalid_leave_date.isoformat(),
+            "days": 1,
+            "type": "annual",
+        }
+    )
+    with pytest.raises(ValueError, match="after employee termination_date"):
+        validate_dataset(dataset)
 
 def test_batch_writer_retries_unprocessed_items_with_backoff(
     monkeypatch: pytest.MonkeyPatch,
@@ -141,6 +182,10 @@ def test_seed_obeys_hierarchy_leave_and_recruitment_contracts() -> None:
     for leave in dataset["leave_records"]:
         start = date.fromisoformat(leave["leave_start"])
         end = start + timedelta(days=leave["days"] - 1)
+        employee = employees[leave["employee_id"]]
+        assert start >= date.fromisoformat(employee["hire_date"])
+        if employee["status"] == "TERMINATED":
+            assert end <= date.fromisoformat(employee["termination_date"])
         assert (start.year, start.month) == (end.year, end.month)
 
     monthly_candidates = Counter(
