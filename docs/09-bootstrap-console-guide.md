@@ -1,24 +1,27 @@
 # 09. One-time bootstrap (AWS Console + GitHub UI)
 
-Workstream A owner does this once. Values are pre-filled. Region everywhere: **ap-south-1 (Mumbai)**. Tick each box.
+Workstream A owner uses this guide as a gated checklist. Region target: **ap-south-1 (Mumbai)**, subject to the Phase 8 eligibility review.
+
+> **Execution gate:** Parts 1–3 are WFA-002 / Phase 8 and must not be executed before the Phase 7 release-readiness approval and completion of WFA-035's Phase 6 least-privilege policy design. Part 4 is WFA-001 / Phase 0 GitHub governance only. Part 5 applies only after a later approved dev deployment. Do not create AWS resources, IAM roles, state buckets, credentials or Actions role variables during Phase 0 or Phase 1. The repository is already public; do not change its visibility as part of this checklist.
 
 ## Part 1: AWS account safety (10 min)
 - [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
 - [ ] **Root user:** IAM → *Security credentials* → enable MFA on root. Stop using root after this.
-- [ ] **Admin identity:** IAM → Users → Create user `amit-admin` → Attach `AdministratorAccess` → enable MFA. Use this user for all Console work.
+- [ ] **Admin identity:** Prefer IAM Identity Center with MFA and a time-bound administrator permission set for the bootstrap session. If Identity Center is unavailable, use an existing MFA-protected administrative role. Do not create a long-lived IAM user with permanent `AdministratorAccess`; use temporary elevated access only when required and remove/reduce it after bootstrap.
 - [ ] **Budgets:** Billing → Budgets → Create budget → *Customize (advanced)* → *Cost budget* → name `wfa-monthly-1usd`, monthly, **$1** → alerts at 50% actual, 100% actual, 100% forecast → your email.
-- [ ] **Budgets (2nd):** Create budget → *Use a template* → *Zero spend budget* → your email.
+- [ ] **Budgets (2nd, if available):** If the account offers the *Zero spend budget* template, create it and route alerts to your email. If unavailable, record the account limitation; retain the $1 actual/forecast budget alerts. Budgets are alerts, not hard spending caps.
 - [ ] **Billing preferences:** enable *Free Tier usage alerts* and *CloudWatch billing alerts* to your email.
 
 ## Part 2: Terraform state bucket
-- [ ] S3 → Create bucket → name `wfa-tfstate-amit-cloudops-ap-south-1` (if taken, append `-01` and update both `backend.tf` files) → region ap-south-1 → **Block all public access: ON** → **Bucket Versioning: Enable** → default encryption SSE-S3.
+- [ ] S3 → Create bucket → name `wfa-tfstate-amit-cloudops-ap-south-1` (if taken, append `-01` and update the S3 backend bucket value in `infra/envs/dev/versions.tf` and `infra/envs/prod/versions.tf`) → region ap-south-1 → **Block all public access: ON** → **Bucket Versioning: Enable** → default encryption SSE-S3.
 
 ## Part 3: GitHub → AWS trust (OIDC)
 - [ ] IAM → Identity providers → *Add provider* → OpenID Connect → Provider URL `https://token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → Add.
 - [ ] IAM → Roles → *Create role* → *Web identity* → Identity provider `token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → GitHub organization `amit-cloudops-ai` → Repository `workforce-analytics-platform` → Next.
-  - Role 1: name **`wfa-github-deploy-dev`**, permission `AdministratorAccess` (temporary, tightened in WFA-035).
-  - Role 2: name **`wfa-github-deploy-prod`**, permission `AdministratorAccess` (temporary, tightened in WFA-035).
-  - Role 3 (optional, enables PR plans): name **`wfa-github-plan`**, permission `ReadOnlyAccess`.
+  - Role 1: name **`wfa-github-deploy-dev`**; attach the reviewed custom dev deployment policy defined by WFA-035 under `infra/policies/`. It must include only the project-specific service actions needed for the Phase 9 dev stack plus the `dev/terraform.tfstate` state/lock objects.
+  - Role 2: name **`wfa-github-deploy-prod`**; attach the reviewed custom prod deployment policy defined by WFA-035 under `infra/policies/`. It must scope resources to the prod environment and `prod/terraform.tfstate` state/lock objects.
+  - Role 3 (optional, enables PR plans): name **`wfa-github-plan`**; attach the custom plan policy defined by WFA-035. It may read the state and the resource metadata required for Terraform plans but must not create, update or delete application resources.
+  - **WFA-035 is a Phase 6 prerequisite and must be complete before WFA-002. Do not attach `AdministratorAccess` or the AWS-managed `ReadOnlyAccess` policy.** The custom policies must scope `iam:PassRole` to named WFA Lambda roles; any unavoidable resource wildcard must be action-specific, condition-scoped and documented.
 - [ ] For each role: IAM → Roles → open role → *Trust relationships* → *Edit trust policy* → in the `Condition`, set the `token.actions.githubusercontent.com:sub` value (and keep `:aud` = `sts.amazonaws.com`):
 
 | Role | `sub` value |
@@ -29,20 +32,18 @@ Workstream A owner does this once. Values are pre-filled. Region everywhere: **a
 
   Use `StringEquals` for `aud` and `sub`. Do **not** use wildcards for `sub`.
 - [ ] Copy each role's ARN (role page → ARN).
-
-## Part 4: GitHub repository settings
-**Make the repo public** (all data is dummy, no secrets). On a free personal account, branch protection and environment approvals are not available for private repos.
-
-- [ ] Settings → Collaborators → add `sush-kush` and `dggk78` with **Write** (not Admin).
-- [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging* (1 approval, **Require review from Code Owners**, dismiss stale approvals), *Require status checks to pass* (add `pr-title`, `verify`, `terraform`, `secrets` after the first CI run), *Block force pushes*, *Require linear history*. No bypass list.
-- [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
-- [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: `amit-cloudops-ai` → *Deployment branches and tags*: selected → add tag rule `v*`.
-- [ ] Settings → Secrets and variables → Actions → **Variables** tab (not Secrets):
+- [ ] **WFA-002 only, after Phase 7 approval and after the OIDC roles exist:** Settings → Secrets and variables → Actions → **Variables** tab (not Secrets):
   - `AWS_ROLE_ARN_DEV` = ARN of `wfa-github-deploy-dev`
   - `AWS_ROLE_ARN_PROD` = ARN of `wfa-github-deploy-prod`
   - `AWS_ROLE_ARN_PLAN` = ARN of `wfa-github-plan` (if created)
+  - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
+
+## Part 4: GitHub repository settings
+- [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging* (1 approving review from someone other than the author, dismiss stale approvals, require conversation resolution), *Require status checks to pass* (add `pr-title`, `verify`, `terraform`, `secrets` after the first CI run), *Block force pushes*, *Require linear history*. No bypass list. **Do not enable Require review from Code Owners yet:** `.github/CODEOWNERS` currently routes all paths to the project lead and workstream owners have not claimed their areas. Keep the independent one-approval rule until ownership is confirmed; then update CODEOWNERS and enable Code Owner review.
+- [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
+- [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: an independent approver who is not the workflow initiator → enable *Prevent self-review* if available → *Deployment branches and tags*: selected → add tag rule `v*`.
 - [ ] Settings → Code security → enable *Secret scanning* and *Push protection*.
-- [ ] Repo → Issues → create labels, milestones and issues: `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform --apply` (needs `gh auth login` first; run without `--apply` to preview).
+- [ ] Repo → Issues → after WFA-043 and WFA-044 merge, run `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run (needs `gh auth login`); inspect the plan, then add `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs.
 
 ## Part 5: After first successful deploy to dev (Workstream A)
 - [ ] **Cognito users:** Cognito → User pools → `wfa-dev-users` → *Users* → Create user (email + temporary password) for: an HR admin, a leader, and a no-group user (for the 403 test). Then *Groups* → `HR_Admin` / `Leadership` → *Add user to group*.
@@ -57,3 +58,31 @@ Workstream A owner does this once. Values are pre-filled. Region everywhere: **a
 | Cognito hosted-UI domain prefix | `wfa-dev-amit-cloudops` | `wfa-prod-amit-cloudops` |
 | Terraform state key | `dev/terraform.tfstate` | `prod/terraform.tfstate` |
 | GitHub Environment | `dev` | `prod` |
+---
+
+## Repository governance audit — 2026-12-05
+
+This section records repository-side evidence only. Do not tick the Part 4 boxes until each setting has been changed in GitHub and independently verified.
+
+### Verified
+- Repository visibility: **Public**.
+- Branches currently visible: main and wfa-005-data-model. GitHub reports both as protected: false.
+- Repository rulesets endpoint returned an empty list; no active protect-main ruleset is configured.
+- main is the default branch.
+- .github/CODEOWNERS currently assigns all paths to @amit-cloudops-ai; workstream assignment is optional for the single-maintainer delivery plan.
+
+### Not verifiable through the connected GitHub interface
+- GitHub Environments dev and prod, their protection rules, and environment variables.
+- Secret scanning and push protection settings.
+- Whether all expected CI check names have completed successfully at least once.
+
+### Required manual actions to close WFA-001
+1. Collaborator permissions are not a WFA-001 acceptance criterion; proceed in single-maintainer mode.
+2. Create and activate the protect-main ruleset exactly as specified in Part 4.
+3. Create dev and prod environments; require an independent approver who is not the workflow initiator for prod, prevent self-review where supported, and restrict deployment tags to v*.
+4. Enable secret scanning and push protection.
+5. WFA-001 does not require AWS role variables. Create the `AWS_ROLE_ARN_*` Actions variables only under WFA-002, after Phase 7 approval and after the corresponding OIDC roles exist. Do not add credentials or placeholder ARNs.
+6. After WFA-043 and WFA-044 merge, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs. Do not run the main-branch version before both PRs merge.
+7. Capture screenshots of the ruleset, environments and security settings in the WFA-001 evidence.
+
+**Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
