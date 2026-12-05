@@ -66,7 +66,7 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 
 ### Verified
 - Repository visibility: **Public**.
-- Branches currently visible: main and wfa-005-data-model. GitHub reports both as protected: false.
+- Branch inventory at this refresh: 15 branches (main plus 14 work branches). The GitHub branches endpoint reports every listed branch, including main, as `protected: false`.
 - Repository rulesets endpoint returned an empty list; no active protect-main ruleset is configured.
 - main is the default branch.
 - .github/CODEOWNERS currently assigns all paths to @amit-cloudops-ai; workstream assignment is optional for the single-maintainer delivery plan.
@@ -84,5 +84,6 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 5. WFA-001 does not require AWS role variables. Create the `AWS_ROLE_ARN_*` Actions variables only under WFA-002, after Phase 7 approval and after the corresponding OIDC roles exist. Do not add credentials or placeholder ARNs.
 6. After WFA-043 and WFA-044 merge, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs. Do not run the main-branch version before both PRs merge.
 7. Capture screenshots of the ruleset, environments and security settings in the WFA-001 evidence.
+8. WFA-043 and WFA-044 are merged. Run the WFA-043 sync script in dry-run mode, review the proposed 12 milestones/required labels, then apply it. The labels endpoint currently exposes only GitHub's default labels; no custom WFA labels are present.
 
 **Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
