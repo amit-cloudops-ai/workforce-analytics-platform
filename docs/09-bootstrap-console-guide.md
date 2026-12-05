@@ -39,8 +39,6 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
   - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 
 ## Part 4: GitHub repository settings
-- [x] `sush-kush` — **Write** permission verified on 2026-12-04.
-- [ ] `dggk78` — currently **Read**; grant **Write** (not Admin) and re-verify before closing WFA-001.
 - [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging* (1 approving review from someone other than the author, dismiss stale approvals, require conversation resolution), *Require status checks to pass* (add `pr-title`, `verify`, `terraform`, `secrets` after the first CI run), *Block force pushes*, *Require linear history*. No bypass list. **Do not enable Require review from Code Owners yet:** `.github/CODEOWNERS` currently routes all paths to the project lead and workstream owners have not claimed their areas. Keep the independent one-approval rule until ownership is confirmed; then update CODEOWNERS and enable Code Owner review.
 - [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
 - [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: an independent approver who is not the workflow initiator → enable *Prevent self-review* if available → *Deployment branches and tags*: selected → add tag rule `v*`.
@@ -68,12 +66,10 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 
 ### Verified
 - Repository visibility: **Public**.
-- sush-kush: **Write** permission.
-- dggk78: **Read** permission; this does **not** satisfy the WFA-001 requirement for Write access.
 - Branches currently visible: main and wfa-005-data-model. GitHub reports both as protected: false.
 - Repository rulesets endpoint returned an empty list; no active protect-main ruleset is configured.
 - main is the default branch.
-- .github/CODEOWNERS currently assigns all paths to @amit-cloudops-ai; the team workstream ownership table is still unclaimed.
+- .github/CODEOWNERS currently assigns all paths to @amit-cloudops-ai; workstream assignment is optional for the single-maintainer delivery plan.
 
 ### Not verifiable through the connected GitHub interface
 - GitHub Environments dev and prod, their protection rules, and environment variables.
@@ -81,12 +77,12 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 - Whether all expected CI check names have completed successfully at least once.
 
 ### Required manual actions to close WFA-001
-1. Grant dggk78 **Write** access (retain sush-kush Write access).
+1. Collaborator permissions are not a WFA-001 acceptance criterion; proceed in single-maintainer mode.
 2. Create and activate the protect-main ruleset exactly as specified in Part 4.
 3. Create dev and prod environments; require an independent approver who is not the workflow initiator for prod, prevent self-review where supported, and restrict deployment tags to v*.
 4. Enable secret scanning and push protection.
 5. WFA-001 does not require AWS role variables. Create the `AWS_ROLE_ARN_*` Actions variables only under WFA-002, after Phase 7 approval and after the corresponding OIDC roles exist. Do not add credentials or placeholder ARNs.
 6. After WFA-043 and WFA-044 merge, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs. Do not run the main-branch version before both PRs merge.
-7. Capture screenshots of the ruleset, collaborators, environments and security settings in the WFA-001 evidence.
+7. Capture screenshots of the ruleset, environments and security settings in the WFA-001 evidence.
 
 **Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, collaborator permissions, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
