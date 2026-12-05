@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+import calendar
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
@@ -31,7 +32,7 @@ def whole_months_between(start: date, end: date) -> int:
     if end < start:
         raise ValueError("as_of must not precede hire_date")
     months = (end.year - start.year) * 12 + end.month - start.month
-    if end.day < start.day:
+    if end.day < min(start.day, calendar.monthrange(end.year, end.month)[1]):
         months -= 1
     return months
 
