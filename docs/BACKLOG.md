@@ -4,24 +4,27 @@ Source of truth for planned work. `scripts/create_github_issues.py` turns this i
 
 Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Frontend · **ALL** shared.
 
+> M1–M4 below are the original planning work packages, not the numbered SDLC phases. The authoritative execution order is `docs/06-sdlc-roadmap.md`; AWS-specific issues are assigned to Phase 8 or Phases 9–11 milestones and must not be pulled forward by the work-package grouping.
+
 ## M1 Foundation & Design (Wk1)
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-001 | A | Repo governance: ruleset, collaborators, environments, variables | - |
-| WFA-002 | A | AWS account bootstrap: budgets, MFA, state bucket, OIDC provider and roles | WFA-001 |
-| WFA-003 | A | Terraform skeleton for dev and prod | WFA-002 |
-| WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-003 |
+| WFA-001 | A | Repository governance: branch rules, environments and security settings | - |
+| WFA-002 | A | AWS account and cost readiness (Phase 8 — deferred) | WFA-001, WFA-035 (Phase 7 approval is a separate gate) |
+| WFA-003 | A | Terraform skeleton: local validation only, no AWS resources | WFA-001, WFA-041 |
+| WFA-004 | A | Deploy workflow works end to end for dev (empty stack) | WFA-002, WFA-003, WFA-035 |
 | WFA-005 | B | Validate and finalise data model with fixtures and schemas | - |
 | WFA-006 | C | Mock API responses from the OpenAPI contract | - |
-| WFA-007 | C | UI design direction proposal (needs lead approval before building) | - |
+| WFA-007 | C | UI design direction selected: Executive Signal (light-only) | - |
+| WFA-041 | ALL | Resolve contract ambiguities before v1 specification freeze | WFA-005, WFA-006, WFA-007 |
 
 ## M2 Data & Compute (Wk2)
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-008 | A | Terraform module `data`: five DynamoDB tables | WFA-003, WFA-005 |
-| WFA-009 | B | Deterministic seed script | WFA-005, WFA-008 |
+| WFA-008 | A | Terraform module `data`: five DynamoDB tables | WFA-002, WFA-003, WFA-005 |
+| WFA-009 | B | Deterministic seed script (local/moto only) | WFA-005 |
 | WFA-010 | B | Seed validation tests | WFA-009 |
 | WFA-011 | B | Aggregator: headcount, hires, departures | WFA-005 |
 | WFA-012 | B | Aggregator: leave utilisation and 3-month average | WFA-005 |
@@ -35,7 +38,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 | ID | WS | Title | Depends on |
 |---|---|---|---|
-| WFA-018 | A | Terraform module `auth`: Cognito | WFA-003 |
+| WFA-018 | A | Terraform module `auth`: Cognito | WFA-002, WFA-003 |
 | WFA-019 | C | Shared Lambda library: auth, responses, errors, CORS | WFA-006 |
 | WFA-020 | C | API Lambda: `api_metrics` (headcount, leave, funnel, system health) | WFA-015, WFA-019 |
 | WFA-021 | C | API Lambda: `api_attrition` (top 10) | WFA-015, WFA-019 |
@@ -49,7 +52,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | WFA-029 | C | Attrition table with sortable columns and factor breakdown | WFA-026 |
 | WFA-030 | C | Org chart tab (D3) | WFA-026 |
 | WFA-031 | C | System health widget | WFA-026, WFA-020 |
-| WFA-032 | A | Terraform module `frontend`: private S3 + CloudFront (OAC) | WFA-003 |
+| WFA-032 | A | Terraform module `frontend`: private S3 + CloudFront (OAC) | WFA-002, WFA-003 |
 
 ## M4 Operate, Harden & Release (Wk4)
 
@@ -57,7 +60,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 |---|---|---|---|
 | WFA-033 | ALL | Accessibility and responsive pass | WFA-027, WFA-028, WFA-029, WFA-030, WFA-031 |
 | WFA-034 | A | Terraform module `monitoring`: alarms, SNS, budgets visibility | WFA-017, WFA-023 |
-| WFA-035 | A | Security hardening: tighten IAM, scan IaC | WFA-023, WFA-032 |
+| WFA-035 | A | Security baseline: least-privilege policy design and IaC scans | WFA-003, WFA-041 |
 | WFA-036 | A | Game day on dev | WFA-034 |
 | WFA-037 | A | Smoke test script | WFA-023, WFA-032 |
 | WFA-038 | A | Production release v1.0.0 | WFA-035, WFA-036, WFA-037, WFA-033, WFA-039 |
@@ -68,45 +71,51 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 # Issue details
 
-## WFA-001: Repo governance: ruleset, collaborators, environments, variables
+## WFA-001: Repository governance: ruleset, collaborators, environments and security settings
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 0 — Repository Audit and Governance · **Depends on:** -
 
-**Goal:** Make `main` safe: protected branch, code-owner review, required checks, dev/prod environments, Actions variables.
+**Goal:** Make `main` safe through an active branch ruleset, at least one independent approving review, required checks, collaborator permissions, GitHub environments and repository security settings. CODEOWNERS remains advisory until workstream owners explicitly claim their areas; do not require Code Owner review while the project lead is the only configured owner.
+
+AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. They belong to WFA-002 after the Phase 7 release-readiness gate and after the corresponding OIDC roles exist.
 
 **Allowed paths (touch nothing else):**
 - `(GitHub settings only, no code)`
-- `docs/09-bootstrap-console-guide.md (tick boxes)`
+- `docs/09-bootstrap-console-guide.md (evidence checklist)`
 
 **Acceptance criteria:**
-- [ ] Ruleset `protect-main` active (PR + code-owner review + required checks + no force push)
+- [ ] Active ruleset `protect-main` requires PRs, at least one approving review from someone other than the author, required CI checks and conversation resolution; blocks force pushes/deletions
+- [ ] CODEOWNERS is reviewed after workstream claims; enable Code Owner review only when independent workstream owners are assigned
 - [ ] `sush-kush` and `dggk78` have Write access
-- [ ] Environments `dev` and `prod` exist; `prod` requires reviewer and only `v*` tags
-- [ ] Secret scanning + push protection on
-- [ ] Evidence: screenshots in PR description
+- [ ] Environments `dev` and `prod` exist; `prod` requires an independent reviewer, prevents self-review where supported, and permits only `v*` tags
+- [ ] Secret scanning and push protection are enabled
+- [ ] Evidence screenshots are attached to the governance PR
 
-## WFA-002: AWS account bootstrap: budgets, MFA, state bucket, OIDC provider and roles
+## WFA-002: AWS account and cost readiness (Phase 8 — deferred)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** WFA-001
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 8 — AWS Account and Cost Readiness · **Depends on:** WFA-001 and WFA-035. Phase 7 release-readiness approval is a separate mandatory gate before WFA-002 execution.
 
-**Goal:** Do Parts 1-3 of the bootstrap guide.
+**Goal:** After the GitHub-first release-readiness gate passes and WFA-035 is complete, prepare the AWS account for a controlled, cost-verified deployment using the reviewed custom least-privilege OIDC policies. This is not a Phase 0 or Phase 1 task.
 
 **Allowed paths (touch nothing else):**
-- `(AWS Console only)`
-- `docs/09-bootstrap-console-guide.md (tick boxes)`
+- `(AWS Console only, after Phase 7 approval)`
+- `docs/09-bootstrap-console-guide.md (record evidence)`
 
 **Acceptance criteria:**
-- [ ] Free-tier plan type and expiry noted in project channel
-- [ ] $1 budget and zero-spend budget active
-- [ ] State bucket `wfa-tfstate-amit-cloudops-ap-south-1` with versioning and public access blocked
-- [ ] OIDC provider and roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` (and `wfa-github-plan`) exist with exact `sub` conditions
-- [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set
+- [ ] Account plan, credits, expiry, region eligibility and current service pricing recorded
+- [ ] Root/admin MFA and least-privilege admin access configured
+- [ ] Actual/forecast budget alerts and zero-spend alert configured where available; budgets are alerts, not hard caps
+- [ ] Terraform state bucket created with versioning, encryption and public access blocked
+- [ ] GitHub OIDC provider and dev/prod/plan roles created with exact repository/environment `sub` conditions and custom least-privilege policies from WFA-035, sufficient for Phase 9 deployment
+- [ ] No `AdministratorAccess` or AWS-managed `ReadOnlyAccess` is attached to GitHub OIDC roles
+- [ ] Actions variables `AWS_ROLE_ARN_DEV/PROD/PLAN` set only after the corresponding roles exist
+- [ ] No application infrastructure is deployed until the separate Phase 9 plan/review gate
 
-## WFA-003: Terraform skeleton for dev and prod
+## WFA-003: Terraform skeleton — local validation only, no AWS resources
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** WFA-002
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 6 — Full Testing, Security and Reliability · **Depends on:** WFA-001 and WFA-041
 
-**Goal:** Create root configs, shared tags, and empty module skeletons so CI validates.
+**Goal:** Prepare dev/prod Terraform root configurations, module interfaces, shared tags and documented S3 backend configuration for static validation in CI. This work creates no AWS resources and does not initialise or access the remote backend.
 
 **Allowed paths (touch nothing else):**
 - `infra/envs/dev/**`
@@ -114,17 +123,17 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - `infra/modules/**`
 
 **Acceptance criteria:**
-- [ ] `terraform fmt -check` and `validate` pass for dev and prod in CI
-- [ ] Backend uses S3 + `use_lockfile`, keys `dev/terraform.tfstate` and `prod/terraform.tfstate`
-- [ ] Default tags Project/Env/ManagedBy applied
-- [ ] Root outputs declared per the outputs contract (may be placeholders until modules land)
-- [ ] No resources yet beyond what is required
+- [ ] `terraform fmt -check` and `terraform validate` pass for dev and prod using `terraform init -backend=false`
+- [ ] S3 backend blocks document `use_lockfile` and dev/prod state keys; remote backend initialization is not attempted
+- [ ] Default tags Project/Env/ManagedBy are declared
+- [ ] Root outputs match the `docs/02-architecture.md` outputs contract
+- [ ] No AWS credentials, state bucket, provider API calls, plan/apply or resource creation are required
 
 ## WFA-004: Deploy workflow works end to end for dev (empty stack)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 10 — CI/CD and Controlled Deployment · **Depends on:** WFA-002, WFA-003 and WFA-035
 
-**Goal:** Prove OIDC + plan + apply from GitHub Actions to dev.
+**Goal:** After Phase 7 approval and WFA-002 account/OIDC readiness, prove a controlled dev workflow using GitHub OIDC. This is the first point at which the workflow may access AWS.
 
 **Allowed paths (touch nothing else):**
 - `.github/workflows/deploy.yml`
@@ -138,7 +147,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-005: Validate and finalise data model with fixtures and schemas
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 1 — Product Specification and Architecture Freeze · **Depends on:** -
 
 **Goal:** Turn doc 03 into machine-checkable JSON Schemas and tiny fixtures that tests can use.
 
@@ -155,7 +164,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-006: Mock API responses from the OpenAPI contract
 
-**Workstream:** C (API & Frontend) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 1 — Product Specification and Architecture Freeze · **Depends on:** -
 
 **Goal:** Create `frontend/mock/*.json` for all six endpoints so the UI can be built before the API exists.
 
@@ -168,9 +177,9 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - [ ] Contract test validates every mock against `docs/openapi.yaml` schemas
 - [ ] Org-tree mock has 3+ levels and at least one warning example
 
-## WFA-007: UI design direction proposal (needs lead approval before building)
+## WFA-007: UI design direction selected: Executive Signal (light-only)
 
-**Workstream:** C (API & Frontend) · **Milestone:** M1 Foundation & Design (Wk1) · **Depends on:** -
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 1 — Product Specification and Architecture Freeze · **Depends on:** -
 
 **Goal:** Propose 2-3 visual directions (palette, typography, layout, light/dark) for the dashboard. No production UI yet.
 
@@ -179,13 +188,14 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - `docs/img/ui-*.png (optional sketches)`
 
 **Acceptance criteria:**
-- [ ] Three directions with colours, fonts, layout sketch, chart styling
-- [ ] Accessibility notes (contrast, colour-blind-safe chart palette)
-- [ ] Lead picks one and records it in the doc; WFA-026+ do not start before this is approved
+- [ ] Project lead selected Direction A — Executive Signal; palette, typography, layout and chart styling are recorded in `docs/ui-design-direction.md`
+- [ ] Light theme only; no green brand accent; Manrope + IBM Plex Mono; WCAG AA contrast requirements documented
+- [ ] Design tokens and chart status semantics are specified, including accessible non-colour labels
+- [ ] No production UI implementation is included in WFA-007; WFA-026+ proceeds only after the design PR is reviewed and merged
 
 ## WFA-008: Terraform module `data`: five DynamoDB tables
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-003, WFA-005
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-002, WFA-003 and WFA-005
 
 **Goal:** Create `employees`, `leave_records`, `recruitment_events`, `analytics` (with TTL on `ttl`), `attrition_risk` exactly as doc 03.
 
@@ -200,11 +210,11 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - [ ] Outputs: table names/ARNs for compute and api modules
 - [ ] `terraform plan` on dev shows only creates
 
-## WFA-009: Deterministic seed script
+## WFA-009: Deterministic seed script (local/moto only)
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005, WFA-008
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 2 — Data Layer and Data Quality · **Depends on:** WFA-005
 
-**Goal:** `data/seed.py --env dev|prod` loads realistic dummy data into DynamoDB. Reference date 2026-11-27, seed 42.
+**Goal:** Generate a deterministic, realistic synthetic workforce dataset locally and validate it with moto. Real AWS table writes are deferred until the infrastructure and account gates are complete.
 
 **Allowed paths (touch nothing else):**
 - `data/seed.py`
@@ -218,11 +228,11 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - [ ] Recruitment: ~25 candidates/month for 12 months
 - [ ] Uses batch writes with exponential backoff; idempotent (second run changes nothing)
 - [ ] `--dry-run` prints counts and a dataset checksum; same checksum every run
-- [ ] Runs against moto in tests and against real dev tables
+- [ ] Runs against moto in tests; real dev-table smoke testing is deferred to the AWS infrastructure phase
 
 ## WFA-010: Seed validation tests
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-009
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 2 — Data Layer and Data Quality · **Depends on:** WFA-009
 
 **Goal:** Prove the seeded dataset satisfies every rule in doc 03.
 
@@ -236,7 +246,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-011: Aggregator: headcount, hires, departures
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 3 — Analytics and Intelligence Engine · **Depends on:** WFA-005
 
 **Goal:** Pure functions + tests for monthly headcount/hires/departures per department and totals, last 12 months.
 
@@ -251,7 +261,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-012: Aggregator: leave utilisation and 3-month average
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 3 — Analytics and Intelligence Engine · **Depends on:** WFA-005
 
 **Goal:** Compute `leave_util_<dept>` and `leave_util_3mo_avg_<dept>` per doc 03.
 
@@ -266,7 +276,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-013: Aggregator: recruitment funnel
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 3 — Analytics and Intelligence Engine · **Depends on:** WFA-005
 
 **Goal:** Compute `funnel_*` cohort counts per month.
 
@@ -280,7 +290,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-014: Attrition risk scoring module
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-005
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 3 — Analytics and Intelligence Engine · **Depends on:** WFA-005
 
 **Goal:** Pure function implementing doc 04 exactly, with per-factor points.
 
@@ -296,7 +306,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-015: Aggregator handler: orchestration, idempotent writes, EMF metrics, 12-month backfill
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-011, WFA-012, WFA-013, WFA-014
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 3 — Analytics and Intelligence Engine · **Depends on:** WFA-011, WFA-012, WFA-013, WFA-014
 
 **Goal:** `handler.lambda_handler` reads source tables, calls metric modules, writes `analytics` and `attrition_risk` (PutItem overwrite), emits EMF metrics.
 
@@ -315,7 +325,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-016: Golden-file test
 
-**Workstream:** B (Data & Aggregation) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-009, WFA-015
+**Workstream:** B (Data & Aggregation) · **Milestone:** Phase 3 — Analytics and Intelligence Engine · **Depends on:** WFA-009, WFA-015
 
 **Goal:** Pin aggregator output on seed data so accidental changes are caught.
 
@@ -329,7 +339,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-017: Terraform module `compute`: aggregator Lambda + daily schedule
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M2 Data & Compute (Wk2) · **Depends on:** WFA-008, WFA-015
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-008, WFA-015
 
 **Goal:** Deploy the aggregator with least-privilege IAM and EventBridge Scheduler (daily 01:00 IST).
 
@@ -346,7 +356,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-018: Terraform module `auth`: Cognito
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-002 and WFA-003
 
 **Goal:** User pool, groups `HR_Admin` and `Leadership`, public app client (auth code + PKCE, no secret), hosted UI domain.
 
@@ -363,7 +373,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-019: Shared Lambda library: auth, responses, errors, CORS
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-006
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 4 — Backend APIs and Application Authorisation · **Depends on:** WFA-006
 
 **Goal:** `services/shared` used by every API Lambda.
 
@@ -379,7 +389,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-020: API Lambda: `api_metrics` (headcount, leave, funnel, system health)
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-015, WFA-019
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 4 — Backend APIs and Application Authorisation · **Depends on:** WFA-015, WFA-019
 
 **Goal:** Serve `/metrics/headcount`, `/metrics/leave`, `/metrics/funnel` and `/system/health` from the analytics table (health reads the `sys_*` rows written by WFA-025).
 
@@ -396,7 +406,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-021: API Lambda: `api_attrition` (top 10)
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-015, WFA-019
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 4 — Backend APIs and Application Authorisation · **Depends on:** WFA-015, WFA-019
 
 **Goal:** Serve `/attrition/top10` from `attrition_risk` and `analytics` distribution.
 
@@ -412,7 +422,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-022: API Lambda: `api_org` (recursive org tree)
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-005, WFA-019
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 4 — Backend APIs and Application Authorisation · **Depends on:** WFA-005, WFA-019
 
 **Goal:** Build nested tree from `manager_id` with recursion.
 
@@ -429,7 +439,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-023: Terraform module `api`: HTTP API, JWT authorizer, routes
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-017, WFA-018, WFA-020, WFA-021, WFA-022, WFA-025
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-017, WFA-018, WFA-020, WFA-021, WFA-022, WFA-025
 
 **Goal:** Wire the three API Lambdas and the health route to API Gateway with Cognito JWT authorizer.
 
@@ -446,7 +456,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-024: Contract test suite for all endpoints
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-020, WFA-021, WFA-022
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 4 — Backend APIs and Application Authorisation · **Depends on:** WFA-020, WFA-021, WFA-022
 
 **Goal:** One suite that exercises every API handler and validates against OpenAPI, including auth failures.
 
@@ -460,7 +470,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-025: health_snapshot Lambda + 15-minute schedule
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-008, WFA-015
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-008, WFA-015
 
 **Goal:** Every 15 min read last 60 min of API Gateway and Lambda metrics and store `sys_*` rows in `analytics` (served to the UI by `api_metrics`, see WFA-020).
 
@@ -476,7 +486,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-026: SPA shell: login (PKCE), tabs, config, API client
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-006, WFA-007, WFA-018
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-006, WFA-007, WFA-018
 
 **Goal:** App shell with Cognito Hosted UI login, token handling, route guard, tab navigation, loading/error states, mock mode.
 
@@ -494,7 +504,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-027: Charts: headcount trend and leave utilisation
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-026
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
 
 **Goal:** Grouped bar (hires vs departures) and horizontal bar (current vs 3-month avg).
 
@@ -510,7 +520,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-028: Charts: recruitment funnel and risk distribution
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-026
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
 
 **Goal:** Funnel (horizontal stages with conversion %) and doughnut (low/medium/high).
 
@@ -525,7 +535,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-029: Attrition table with sortable columns and factor breakdown
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-026
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
 
 **Goal:** Top-10 table; click headers to sort; expandable factor details.
 
@@ -540,7 +550,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-030: Org chart tab (D3)
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-026
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
 
 **Goal:** Interactive tree in its own tab.
 
@@ -555,7 +565,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-031: System health widget
 
-**Workstream:** C (API & Frontend) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-026, WFA-020
+**Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026, WFA-020
 
 **Goal:** Small panel showing API requests, 5xx, Lambda errors (last 60 min) and aggregator status.
 
@@ -569,7 +579,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-032: Terraform module `frontend`: private S3 + CloudFront (OAC)
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M3 API, Auth & Frontend (Wk3) · **Depends on:** WFA-003
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-002 and WFA-003
 
 **Goal:** Host the SPA securely over HTTPS.
 
@@ -586,7 +596,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-033: Accessibility and responsive pass
 
-**Workstream:** ALL (Shared) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-027, WFA-028, WFA-029, WFA-030, WFA-031
+**Workstream:** ALL (Shared) · **Milestone:** Phase 6 — Full Testing, Security and Reliability · **Depends on:** WFA-027, WFA-028, WFA-029, WFA-030, WFA-031
 
 **Goal:** Make the dashboard usable on phone and keyboard.
 
@@ -601,7 +611,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-034: Terraform module `monitoring`: alarms, SNS, budgets visibility
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-017, WFA-023
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-017, WFA-023
 
 **Goal:** Alarms for aggregator no-success 26 h, Lambda errors, API 5xx, with SNS email.
 
@@ -616,24 +626,29 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-035: Security hardening: tighten IAM, scan IaC
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-023, WFA-032
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 6 — Full Testing, Security and Reliability · **Depends on:** WFA-003 and WFA-041
 
-**Goal:** Replace AdministratorAccess deploy roles with scoped policies; add IaC scanning.
+**Goal:** Before AWS account bootstrap, define and statically validate least-privilege policies for GitHub OIDC plan/dev/prod roles and planned Lambda roles, and enable continuous IaC scanning. No AWS resources are created in this work item.
 
 **Allowed paths (touch nothing else):**
 - `.github/workflows/ci.yml`
+- `infra/policies/**`
 - `docs/09-bootstrap-console-guide.md`
 - `docs/adr/**`
+- `tests/security/**`
 
 **Acceptance criteria:**
-- [ ] Deploy roles scoped to `wfa-*` resources and required services only (documented policy)
-- [ ] Checkov (or tfsec) runs in CI; findings triaged with written justifications
-- [ ] No wildcard IAM actions/resources without justification
-- [ ] ADR recording the final role design
+- [ ] Custom GitHub OIDC plan/dev/prod policies are defined under `infra/policies` and reviewed before WFA-002
+- [ ] Policies are limited to the AWS services and WFA project resources in `docs/02-architecture.md`; no `AdministratorAccess` or AWS-managed `ReadOnlyAccess`
+- [ ] `iam:PassRole` is restricted to named WFA Lambda execution roles; resource wildcard permissions require action-specific justification and conditions
+- [ ] S3 state and lockfile access is scoped to the correct environment key; the plan role cannot write application resources
+- [ ] Gitleaks plus Checkov or tfsec run in CI; critical/high findings are fixed or have a documented approved exception
+- [ ] Static policy validation and `terraform validate` pass without AWS credentials or resource creation
+- [ ] ADR records the final least-privilege role and policy design
 
 ## WFA-036: Game day on dev
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-034
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 11 — Production Verification and Release · **Depends on:** WFA-034
 
 **Goal:** Break things on purpose and prove detection and recovery.
 
@@ -648,7 +663,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-037: Smoke test script
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-023, WFA-032
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 11 — Production Verification and Release · **Depends on:** WFA-023, WFA-032
 
 **Goal:** `scripts/smoke.sh <env>` verifies a deployed environment end to end.
 
@@ -663,7 +678,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-038: Production release v1.0.0
 
-**Workstream:** A (Platform & SRE) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-035, WFA-036, WFA-037, WFA-033, WFA-039
+**Workstream:** A (Platform & SRE) · **Milestone:** Phase 11 — Production Verification and Release · **Depends on:** WFA-035, WFA-036, WFA-037, WFA-033, WFA-039
 
 **Goal:** Tag, approve and deploy to prod; tick the Definition of Done.
 
@@ -680,7 +695,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-039: Final architecture diagram, README polish, screenshots
 
-**Workstream:** ALL (Shared) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-033
+**Workstream:** ALL (Shared) · **Milestone:** Phase 11 — Production Verification and Release · **Depends on:** WFA-033
 
 **Goal:** Export the diagram, add screenshots and live link, state limitations.
 
@@ -696,7 +711,7 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 
 ## WFA-040: Demo script and project write-up
 
-**Workstream:** ALL (Shared) · **Milestone:** M4 Operate, Harden & Release (Wk4) · **Depends on:** WFA-039
+**Workstream:** ALL (Shared) · **Milestone:** Phase 11 — Production Verification and Release · **Depends on:** WFA-039
 
 **Goal:** A 5-minute demo script and a short write-up for portfolio/LinkedIn.
 
@@ -707,3 +722,32 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 - [ ] Step-by-step demo with expected screens
 - [ ] Talking points: architecture, free-tier design, SRE practices, AI-assisted workflow with guardrails
 - [ ] Each teammate's contribution described
+
+## WFA-041: Resolve contract ambiguities before v1 specification freeze
+
+**Workstream:** ALL · **Milestone:** Phase 1 — Product Specification and Architecture Freeze · **Depends on:** WFA-005, WFA-006, WFA-007
+
+**Goal:** Resolve the contract ambiguities found during the Phase 1 review and record the v1 product/API/data decisions in an ADR. Documentation and contract changes only; no AWS resources.
+
+**Allowed paths:**
+- `docs/01-requirements.md`
+- `docs/03-data-model.md`
+- `docs/08-free-tier-guardrails.md`
+- `docs/openapi.yaml`
+- `docs/adr/0010-contract-clarifications.md`
+- `docs/BACKLOG.md`
+- `docs/backlog.json`
+- `tests/contract/test_contract_constraints.py`
+
+**Acceptance criteria:**
+- [ ] Attrition top-10 means up to 10 active employees.
+- [ ] Hierarchy depth is measured in manager edges: root depth 0; maximum depth 6.
+- [ ] OpenAPI rejects invalid calendar months.
+- [ ] Attrition factor array requires exactly one performance, one leave and one tenure factor.
+- [ ] Cost is a target, not a guarantee; account eligibility, usage and current pricing are checked before AWS provisioning.
+- [ ] V1 uses synthetic workforce data only; real employee data requires a documented privacy/security approval gate.
+- [ ] Contract regression tests reject invalid months and duplicate/missing attrition factors.
+- [ ] ADR and source-of-truth contracts are consistent.
+- [ ] Backlog Markdown and JSON both include WFA-041.
+- [ ] No AWS resource changes are included.
+- [ ] All hard-banned services in `docs/08` remain unconditionally prohibited; no ADR or cost approval can authorize an exception.
