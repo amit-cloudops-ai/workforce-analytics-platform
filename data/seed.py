@@ -178,15 +178,29 @@ def generate_dataset(as_of: date = REFERENCE_DATE) -> dict[str, list[dict[str, A
     leave_records: list[dict[str, Any]] = []
     leave_window_start = as_of - timedelta(days=364)
     for employee in employees:
+        # Leave can only occur after the employee joins and no later than
+        # their termination date. This prevents impossible post-exit records.
+        earliest_leave_date = max(
+            leave_window_start, date.fromisoformat(employee["hire_date"])
+        )
+        latest_leave_date = (
+            date.fromisoformat(employee["termination_date"])
+            if employee["status"] == "TERMINATED"
+            else as_of
+        )
+        if earliest_leave_date > latest_leave_date:
+            continue
+
         for _ in range(rng.randint(0, 3)):
-            leave_start = leave_window_start + timedelta(
-                days=rng.randint(0, (as_of - leave_window_start).days)
+            leave_start = earliest_leave_date + timedelta(
+                days=rng.randint(0, (latest_leave_date - earliest_leave_date).days)
             )
             days = min(
                 rng.randint(1, 5),
                 calendar.monthrange(leave_start.year, leave_start.month)[1]
                 - leave_start.day
                 + 1,
+                (latest_leave_date - leave_start).days + 1,
             )
             leave_records.append(
                 {
@@ -275,15 +289,29 @@ def validate_dataset(
         if not as_of - timedelta(days=365) < termination_date <= as_of:
             raise ValueError("terminated employees must have left in the last 12 months")
 
+    leave_keys: set[tuple[str, str]] = set()
     for leave in dataset["leave_records"]:
-        if leave["employee_id"] not in employee_by_id:
+        employee = employee_by_id.get(leave["employee_id"])
+        if employee is None:
             raise ValueError("leave record references an unknown employee")
+        leave_key = (leave["employee_id"], leave["leave_start"])
+        if leave_key in leave_keys:
+            raise ValueError("leave records contain duplicate employee/date keys")
+        leave_keys.add(leave_key)
+
         leave_start = date.fromisoformat(leave["leave_start"])
         leave_end = leave_start + timedelta(days=leave["days"] - 1)
+        hire_date = date.fromisoformat(employee["hire_date"])
+        if leave_start < hire_date:
+            raise ValueError("leave record occurs before employee hire_date")
         if leave_start > as_of or leave_start < as_of - timedelta(days=364):
             raise ValueError("leave record is outside the 12-month seed window")
         if leave["days"] < 1 or leave_end.month != leave_start.month:
             raise ValueError("leave records must be positive and cannot span months")
+        if employee["status"] == "TERMINATED":
+            termination_date = date.fromisoformat(employee["termination_date"])
+            if leave_end > termination_date:
+                raise ValueError("leave record occurs after employee termination_date")
 
     recruitment = dataset["recruitment_events"]
     if len(recruitment) != 300:
