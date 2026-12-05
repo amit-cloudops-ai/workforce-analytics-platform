@@ -1,5 +1,4 @@
 .PHONY: help verify lint test tf-validate package seed clean
-ENV ?= dev
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -25,8 +24,8 @@ tf-validate: ## terraform fmt + validate for dev and prod
 package: ## Build Lambda zips into build/
 	bash scripts/package.sh
 
-seed: ## Seed DynamoDB for ENV (dev|prod)
-	python data/seed.py --env $(ENV)
+seed: ## Generate and report the deterministic synthetic dataset locally (no AWS)
+	python data/seed.py --dry-run
 
 clean: ## Remove build output
 	rm -rf build .pytest_cache .ruff_cache
