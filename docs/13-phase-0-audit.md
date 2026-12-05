@@ -10,7 +10,7 @@ The audit is a point-in-time snapshot. Open PRs are not merged implementation, P
 
 ### Current main-branch inventory
 
-The main branch remains a specification and scaffold, not a functioning application:
+Main now contains the completed synthetic data and analytics engine, but is not yet a complete functioning application:
 
 - `services/aggregator/`: implemented headcount, leave, recruitment funnel, attrition scoring, DynamoDB IO and aggregation handler. The four remaining Lambda handlers (three API handlers and `health_snapshot`) plus shared runtime library are still absent; API service directories remain placeholders.
 - `frontend/`: README placeholders exist, but there is no SPA entrypoint, JavaScript, CSS, login flow or dashboard implementation. The six OpenAPI-aligned mock payloads and their contract test are merged from PR #42.
@@ -62,7 +62,7 @@ Collaborator permissions and workstream assignments are not delivery gates. Cont
 
 PR #41 records the verified repository-side findings and the manual settings still required. The connected GitHub interface used for this audit does not expose the required repository-administration mutations.
 
-## Open pull requests and review state
+## Pull request implementation and review history
 
 | PR | Work item | State | Audit result |
 |---|---|---|---|
@@ -145,7 +145,9 @@ Status definitions:
 ### Phase 0 — Repository audit and governance
 **Partially complete.** Repository, branch, PR and workflow evidence has been recorded; the 41-item canonical backlog and Phase 0–11 mapping are merged through PR #51. The phase cannot close until branch protection, GitHub environments/security settings, labels and milestones are verified. The project proceeds in single-maintainer mode; collaborator permissions and workstream claims are not gates.
 
-#
+
+## Phase 1 — Product specification and architecture freeze
+**Complete — 2026-12-05.** WFA-005 / PR #1, WFA-006 / PR #42, WFA-007 / PR #43 and WFA-041 / PR #45 are merged. The five data-table schemas and fixtures are machine-validated; hierarchy depth uses root depth 0 with depth 6 accepted and depth 7 rejected. All six API mocks validate against OpenAPI and include cross-endpoint/arithmetic regression coverage. Direction A — Executive Signal is selected and recorded, light-mode only, with palette, typography, layout, chart semantics and accessibility requirements. ADR-0010 is Accepted by the project lead as sole active maintainer; it closes the calendar-month and factor-cardinality gaps, confirms synthetic-only v1, defines the privacy/security gate for any future real HR data, and treats $0 as a cost objective rather than a guarantee. Phase 1 contracts are frozen; future contract changes require a new ADR and tests. Phase 0 governance remains independently blocked by repository administration settings.
 
 ## Phase 3 — Analytics and intelligence engine
 **Complete — 2026-12-05.** WFA-011 through WFA-016 are merged in PRs #68–#73. The engine calculates month-end headcount, hires and departures for all eight departments and total; monthly leave utilisation and the preceding-three-month average; cohort recruitment funnel counts; and transparent attrition-risk scores with component points and deterministic ranking. The handler scans all source pages, runs a 12-month backfill, writes analytics and active-employee risk records with bounded throttling/unprocessed-item retries, emits CloudWatch EMF and writes a seven-day last-success marker. Moto verifies idempotency and retry behavior. The committed golden fingerprints pin all 580 analytics rows and 80 risk rows for the deterministic seed. Latest CI: **86 tests passed**. No AWS credentials, resources or deployment were used.
@@ -155,10 +157,6 @@ Status definitions:
 
 ## Phase 5 — Frontend and dashboard
 **Not started.** Approved Executive Signal design direction and six mock payloads exist, but there is no SPA entrypoint, PKCE login, dashboard view implementation or frontend styling on main. Next: WFA-026–WFA-031.
-
-## Phase 1 — Product specification and architecture freeze
-**Complete — 2026-12-05.** WFA-005 / PR #1, WFA-006 / PR #42, WFA-007 / PR #43 and WFA-041 / PR #45 are merged. The five data-table schemas and fixtures are machine-validated; hierarchy depth uses root depth 0 with depth 6 accepted and depth 7 rejected. All six API mocks validate against OpenAPI and include cross-endpoint/arithmetic regression coverage. Direction A — Executive Signal is selected and recorded, light-mode only, with palette, typography, layout, chart semantics and accessibility requirements. ADR-0010 is Accepted by the project lead as sole active maintainer; it closes the calendar-month and factor-cardinality gaps, confirms synthetic-only v1, defines the privacy/security gate for any future real HR data, and treats $0 as a cost objective rather than a guarantee. Phase 1 contracts are frozen; future contract changes require a new ADR and tests. Phase 0 governance remains independently blocked by repository administration settings.
-
 ## Next required actions
 
 1. Complete the remaining WFA-001 repository-administration settings and attach evidence: protect-main ruleset, required checks/reviews, dev/prod environments, production reviewer/tag restrictions, secret scanning and push protection.
