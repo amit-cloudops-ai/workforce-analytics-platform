@@ -64,7 +64,7 @@ Status definitions:
 
 | ID | Status | Evidence / gap |
 |---|---|---|
-| WFA-001 | Partial / blocked | PR #41 records governance gaps. Gopi Write permission, ruleset, environments and security settings remain outstanding. The ruleset design now avoids requiring Code Owner approval until ownership is claimed. |
+| WFA-001 | Partial / blocked | PR #41 records governance gaps. Branch ruleset, environments, security settings, labels and milestones remain outstanding. Collaborator permissions and workstream claims are not required; the ruleset design keeps Code Owner review disabled while the project lead owns all paths. |
 | WFA-002 | Deferred | Phase 8 AWS account bootstrap; requires Phase 7 approval and WFA-035's reviewed least-privilege role policies; no account evidence reviewed or resources created. |
 | WFA-003 | In review (draft PR #54) | Phase 6 offline Terraform root skeleton and eight output placeholders exist for dev/prod; CI formatting/validation is being rerun. No AWS access or resource creation. |
 | WFA-004 | In review (draft PR #55) | Deployment workflow now fails closed when the required OIDC role variable or Terraform root is missing; no AWS deployment evidence, correctly deferred until Phase 10. |
