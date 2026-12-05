@@ -4,11 +4,13 @@
 
 The original backlog IDs remain the execution source of truth. This roadmap changes the order in which AWS-specific work is allowed to begin; it does not waive any acceptance criteria.
 
+Supporting governance PRs #47 (audit), #49 (metadata sync) and #51 (phase/backlog alignment) are planning and repository-maintenance artefacts, not additional product work items in the canonical 41-item backlog.
+
 ## Part A — GitHub-first product delivery
 
 | Phase | Goal | Primary work items | Exit criteria |
 |---|---|---|---|
-| **0. Repository audit and governance** | Establish a controlled, auditable repository and team workflow | WFA-001, WFA-042 | Main-branch protection, required reviews/checks, GitHub environments/security settings and repository metadata verified; all 41 canonical backlog items tracked; single-maintainer ownership and README status accurate. External collaborator permissions and workstream assignments are optional, not delivery gates. |
+| **0. Repository audit and governance** | Establish a controlled, auditable repository and team workflow | WFA-001 | Main-branch protection, required reviews/checks, GitHub environments/security settings and repository metadata verified; all 41 canonical backlog items tracked; single-maintainer ownership and README status accurate. External collaborator permissions and workstream assignments are optional, not delivery gates. |
 | **1. Product specification and architecture freeze** | Agree one product, data model, API contract and visual direction | WFA-005, WFA-006, WFA-007, WFA-041 | Data schemas/fixtures reviewed; six API mocks validate against OpenAPI; one UI direction approved; requirements, scoring, data model, API and ADRs approved and frozen |
 | **2. Data layer and data quality** | Build a reproducible, locally testable workforce dataset | WFA-009, WFA-010 | Deterministic seed generator; synthetic data only; hierarchy and referential integrity tests; moto coverage; reproducible checksum; no AWS required |
 | **3. Analytics and intelligence engine** | Implement all workforce calculations | WFA-011 through WFA-016 | Headcount, hires, departures, leave, funnel and attrition calculations implemented; idempotent 12-month aggregation; golden tests pass |
