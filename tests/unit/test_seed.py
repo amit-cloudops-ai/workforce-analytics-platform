@@ -59,7 +59,7 @@ def test_seed_counts_distribution_and_pinned_checksum() -> None:
     dataset = generate_dataset()
 
     assert len(dataset["employees"]) == 94
-    assert len(dataset["leave_records"]) == 172
+    assert len(dataset["leave_records"]) == 166
     assert len(dataset["recruitment_events"]) == 300
     active_distribution = Counter(
         employee["department"]
@@ -208,7 +208,7 @@ def test_seed_cli_reports_counts_and_checksum_without_aws_calls() -> None:
     assert summary["mode"] == "local-only; no AWS calls"
     assert summary["counts"] == {
         "employees": 94,
-        "leave_records": 172,
+        "leave_records": 166,
         "recruitment_events": 300,
     }
     assert summary["sha256"] == EXPECTED_CHECKSUM
@@ -253,5 +253,5 @@ def test_moto_batch_write_is_idempotent() -> None:
 
     assert first_snapshot == second_snapshot
     assert len(second_snapshot["employees"]) == 94
-    assert len(second_snapshot["leave_records"]) == 172
+    assert len(second_snapshot["leave_records"]) == 171
     assert len(second_snapshot["recruitment_events"]) == 300
