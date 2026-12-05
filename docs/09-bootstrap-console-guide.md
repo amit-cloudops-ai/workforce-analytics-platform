@@ -60,7 +60,7 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 | GitHub Environment | `dev` | `prod` |
 ---
 
-## Repository governance audit — 2026-12-03
+## Repository governance audit — 2026-12-05
 
 This section records repository-side evidence only. Do not tick the Part 4 boxes until each setting has been changed in GitHub and independently verified.
 
