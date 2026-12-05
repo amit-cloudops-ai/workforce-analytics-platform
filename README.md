@@ -27,6 +27,10 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 - **Live org chart:** interactive tree built from `manager_id`
 - **System health:** API Gateway request counts and Lambda errors
 
+## Delivery status
+
+**Phases 1–3 are complete on `main`.** Phase 3 (WFA-011–WFA-016, PRs #68–#73) implements headcount, leave utilisation, recruitment funnel, attrition-risk scoring and the idempotent 12-month aggregator. The golden suite pins 580 analytics rows and 80 risk rows; latest CI passed with 86 tests. **Phases 4–5 remain unimplemented**: the API contract/mocks and approved UI direction exist, but the API handlers and production dashboard are still to be built. The project remains pre-production; AWS provisioning is prohibited until the Phase 7 release-readiness gate.
+
 ## Architecture
 
 The image above is the target AWS architecture, not evidence of a live deployment. The Mermaid diagram below is the editable logical data-flow view.
@@ -62,10 +66,10 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 | `docs/` | The full plan: charter, requirements, architecture, data model, scoring, API contract, roadmap, runbook |
 | `docs/adr/` | Architecture Decision Records |
 | `infra/` | Terraform scaffolding and module placeholders; deployment implementation is pending |
-| `services/` | Lambda service directories and README placeholders; handlers are pending |
+| `services/` | Aggregator is implemented (`services/aggregator`: headcount, leave, funnel, risk, DynamoDB IO and handler); API and health-snapshot handlers remain pending |
 | `data/` | Schemas/fixtures (#1), deterministic synthetic seed generator (#52) and seed integrity/moto tests (#60) are merged; Phase 2 complete |
 | `frontend/` | Frontend scaffold; six OpenAPI-aligned mock responses are in WFA-006 PR #42, merged |
-| `tests/` | Test scaffolding; coverage is being added with each work item |
+| `tests/` | 86 tests pass; includes Phase 3 analytics, aggregator moto/idempotency and golden-output fingerprints (`tests/golden/`) |
 | `scripts/` | `verify.sh`, `package.sh`, `create_github_issues.py` |
 | `AGENTS.md` | **Rules every AI/human contributor must follow** |
 
