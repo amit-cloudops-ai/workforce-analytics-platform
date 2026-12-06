@@ -20,6 +20,7 @@ from moto import mock_aws
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from services.api_attrition.handler import _response as attrition_response  # noqa: E402
 from services.api_attrition.handler import lambda_handler as attrition_handler  # noqa: E402
 from services.api_metrics.handler import lambda_handler as metrics_handler  # noqa: E402
 from services.api_org.handler import lambda_handler as org_handler  # noqa: E402
@@ -179,9 +180,7 @@ def invoke(path: str, db: Any, *, now: datetime | None = None, **query: str) -> 
         with patch("services.api_attrition.handler.boto3.resource", return_value=db):
             with patch("services.api_attrition.handler._now_utc", return_value=fixed):
                 with patch("services.api_attrition.handler._response") as response:
-                    from services.api_attrition.handler import _response as real_response
-
-                    response.side_effect = lambda: real_response(
+                    response.side_effect = lambda: attrition_response(
                         dynamodb=db,
                         now=fixed,
                         period="2026-11",
@@ -235,8 +234,13 @@ def test_required_phase4_implementation_surfaces_exist():
 @pytest.mark.parametrize("path,schema_name", ROUTES.items())
 def test_each_lambda_route_response_matches_openapi(path, schema_name, fixture_tables):
     payload = body(invoke(path, fixture_tables))
+    response_schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$ref": f"#/components/schemas/{schema_name}",
+        "components": SPEC["components"],
+    }
     Draft202012Validator(
-        SPEC["components"]["schemas"][schema_name],
+        response_schema,
         format_checker=FormatChecker(),
     ).validate(payload)
 
