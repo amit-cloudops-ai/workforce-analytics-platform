@@ -21,7 +21,7 @@ npm install --no-save --package-lock=false playwright@1.65.2
 node frontend/tests/accessibility-browser.mjs
 ```
 
-The test exercises mobile drawer state, Escape handling, focus restoration, keyboard exclusion of the closed drawer, navigation focus, the labelled attrition scroll region, and page-level overflow at 360, 390, 768 and 1440 pixels.
+The test traverses every visible interactive control by Tab on Overview, Attrition and Organisation views, asserts visible focus indicators, tests mobile drawer state, Escape handling, focus restoration, keyboard exclusion of the closed drawer, navigation focus, labelled attrition and organisation-chart scroll regions, and page-level overflow at 360, 390, 768 and 1440 pixels.
 
 ## Manual verification matrix
 
