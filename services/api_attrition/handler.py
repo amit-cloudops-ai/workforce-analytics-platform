@@ -95,7 +95,9 @@ def _response(
             Limit=1,
         )
         items = result.get("Items", [])
-        distribution[band] = int(items[0].get("value", 0)) if items else 0
+        if not items:
+            raise ValueError(f"Missing risk_band_{band} metric for {period}")
+        distribution[band] = int(items[0]["value"])
     generated = current.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     return ok({
         "period": period,
