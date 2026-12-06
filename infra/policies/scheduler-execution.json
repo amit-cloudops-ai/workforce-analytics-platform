@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeOnlyWfaScheduledFunctions",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": [
+        "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-${aws:PrincipalTag/Env}-aggregator",
+        "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-${aws:PrincipalTag/Env}-health-snapshot"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:PrincipalTag/Project": "workforce-analytics-platform",
+          "aws:PrincipalTag/Env": [
+            "dev",
+            "prod"
+          ]
+        }
+      }
+    }
+  ]
+}
