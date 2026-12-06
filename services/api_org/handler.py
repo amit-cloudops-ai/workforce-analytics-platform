@@ -33,7 +33,7 @@ def _scan_all(table: Any) -> list[dict[str, Any]]:
 
 
 def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) -> dict[str, Any]:
-    """Return a stable single-root tree; repair bad parent references with warnings."""
+    """Return a stable single-root tree; repair bad parents and report omissions."""
     if max_depth < 0:
         raise ValueError("max_depth cannot be negative")
     active = [dict(row) for row in employees if row.get("status") == "ACTIVE"]
@@ -43,7 +43,10 @@ def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) 
     if not active:
         raise ValueError("no active employee root found")
 
-    roots = sorted((row for row in active if not row.get("manager_id")), key=lambda row: (str(row.get("name", "")).casefold(), str(row["employee_id"])))
+    roots = sorted(
+        (row for row in active if not row.get("manager_id")),
+        key=lambda row: (str(row.get("name", "")).casefold(), str(row["employee_id"])),
+    )
     if not roots:
         raise ValueError("no active employee root found")
     root = roots[0]
@@ -67,8 +70,8 @@ def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) 
             continue
         parent[employee_id] = manager_id
 
-    # A functional parent graph has at most one outgoing parent edge per node.
-    # Find and detach one stable member per cycle before constructing children.
+    # A functional parent graph has at most one parent per node. Detach one
+    # deterministic member from each cycle before building the child index.
     complete: set[str] = set()
     for start in sorted(parent):
         chain: list[str] = []
@@ -79,7 +82,9 @@ def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) 
                 cycle = chain[positions[current]:]
                 detached = min(cycle)
                 parent.pop(detached, None)
-                warnings.append(f"Cycle {' -> '.join(cycle)} broken at {detached}; attached to root")
+                warnings.append(
+                    f"Cycle {' -> '.join(cycle)} broken at {detached}; attached to root"
+                )
                 break
             positions[current] = len(chain)
             chain.append(current)
@@ -97,13 +102,23 @@ def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) 
         child_ids.sort(key=lambda key: (str(by_id[key].get("name", "")).casefold(), key))
 
     included: set[str] = set()
+
     def render(employee_id: str, depth: int, ancestors: frozenset[str]) -> dict[str, Any]:
         included.add(employee_id)
         row = by_id[employee_id]
-        node = {"employee_id": employee_id, "name": str(row["name"]), "title": str(row["title"]), "department": str(row["department"]), "children": []}
+        node = {
+            "employee_id": employee_id,
+            "name": str(row["name"]),
+            "title": str(row["title"]),
+            "department": str(row["department"]),
+            "children": [],
+        }
         descendants = children.get(employee_id, [])
         if depth >= max_depth and descendants:
-            warnings.append(f"Depth limit {max_depth} reached at {employee_id}; {len(descendants)} child(ren) omitted")
+            warnings.append(
+                f"Depth limit {max_depth} reached at {employee_id}; "
+                f"{len(descendants)} child(ren) and their descendants omitted"
+            )
             return node
         for child_id in descendants:
             if child_id in ancestors:
@@ -113,11 +128,8 @@ def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) 
         return node
 
     tree = render(root_id, 0, frozenset({root_id}))
-    disconnected = sorted(set(by_id) - included)
-    for employee_id in disconnected:
-        warnings.append(f"Disconnected employee {employee_id} attached to root")
-        tree["children"].append(render(employee_id, 1, frozenset({root_id, employee_id})))
-    tree["children"].sort(key=lambda node: (node["name"].casefold(), node["employee_id"]))
+    # Nodes omitted by the depth limit must not be reattached at a shallower
+    # location: doing so would defeat the explicit depth boundary.
     return {"root": tree, "employee_count": len(included), "warnings": warnings}
 
 
@@ -131,7 +143,9 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         dynamodb = boto3.resource("dynamodb")
         table = dynamodb.Table(os.environ.get("EMPLOYEES_TABLE", "wfa-dev-employees"))
         result = build_org_tree(_scan_all(table))
-        result["generated_at"] = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        result["generated_at"] = (
+            datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        )
         return ok(result)
     except ValueError as exc:
         LOGGER.exception("Organisation tree data integrity error")
