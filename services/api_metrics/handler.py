@@ -40,6 +40,8 @@ def _month_index(value: str) -> int:
     if not isinstance(value, str) or MONTH_RE.fullmatch(value) is None:
         raise ValueError("month must be a valid YYYY-MM calendar month")
     year, month = (int(part) for part in value.split("-"))
+    if year < 1:
+        raise ValueError("month year must be between 0001 and 9999")
     return year * 12 + month - 1
 
 
@@ -76,18 +78,26 @@ def _query_series(
         request["ExclusiveStartKey"] = last_key
 
 
+def _query_latest_row(table: Any, metric_name: str) -> dict[str, Any] | None:
+    result = table.query(
+        KeyConditionExpression=Key("metric_name").eq(metric_name),
+        ScanIndexForward=False,
+        Limit=1,
+    )
+    rows = result.get("Items", [])
+    return rows[0] if rows else None
+
+
 def _latest_month(table: Any, fallback: str) -> str:
-    candidates: list[str] = []
+    candidates = []
     for slug, _ in DEPARTMENTS:
-        rows = _query_series(table, f"headcount_{slug}", descending=True)
-        if rows:
-            candidates.append(max(str(row["date"]) for row in rows))
+        row = _query_latest_row(table, f"headcount_{slug}")
+        if row:
+            candidates.append(str(row["date"]))
     if candidates:
         return max(candidates)
-    rows = _query_series(table, "funnel_received", descending=True)
-    if rows:
-        return max(str(row["date"]) for row in rows)
-    return fallback
+    row = _query_latest_row(table, "funnel_received")
+    return str(row["date"]) if row else fallback
 
 
 def _month_param(params: dict[str, Any]) -> tuple[str | None, dict[str, Any] | None]:
@@ -213,11 +223,8 @@ def _metrics_handler(
                     points.append({"ts": _iso(timestamp), "value": float(row.get("value", 0))})
             points.sort(key=lambda point: point["ts"])
             series[metric] = {"points": points, "total": sum(point["value"] for point in points)}
-        success_rows = _query_series(
-            table, "sys_aggregator_last_success", descending=True
-        )
-        if success_rows:
-            latest_success = max(success_rows, key=lambda row: str(row.get("date", "")))
+        latest_success = _query_latest_row(table, "sys_aggregator_last_success")
+        if latest_success:
             epoch = int(latest_success.get("value", 0))
             last_success = datetime.fromtimestamp(epoch, UTC)
             age = (current - last_success).total_seconds()
