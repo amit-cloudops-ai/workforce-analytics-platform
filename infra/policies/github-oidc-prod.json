@@ -41,10 +41,21 @@
       "Resource": "*"
     },
     {
+      "Sid": "DynamoDBCreateTable",
+      "Effect": "Allow",
+      "Action": "dynamodb:CreateTable",
+      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "prod"
+        }
+      }
+    },
+    {
       "Sid": "DynamoDBTableLifecycle",
       "Effect": "Allow",
       "Action": [
-        "dynamodb:CreateTable",
         "dynamodb:DeleteTable",
         "dynamodb:DescribeTable",
         "dynamodb:UpdateTable",
@@ -52,13 +63,30 @@
         "dynamodb:TagResource",
         "dynamodb:UntagResource"
       ],
-      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-prod-*"
+      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "prod"
+        }
+      }
+    },
+    {
+      "Sid": "LambdaCreateFunction",
+      "Effect": "Allow",
+      "Action": "lambda:CreateFunction",
+      "Resource": "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "prod"
+        }
+      }
     },
     {
       "Sid": "LambdaLifecycle",
       "Effect": "Allow",
       "Action": [
-        "lambda:CreateFunction",
         "lambda:DeleteFunction",
         "lambda:GetFunction",
         "lambda:GetFunctionConfiguration",
@@ -71,13 +99,30 @@
         "lambda:TagResource",
         "lambda:UntagResource"
       ],
-      "Resource": "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-prod-*"
+      "Resource": "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "prod"
+        }
+      }
+    },
+    {
+      "Sid": "SchedulerCreateSchedule",
+      "Effect": "Allow",
+      "Action": "scheduler:CreateSchedule",
+      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule/*/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "prod"
+        }
+      }
     },
     {
       "Sid": "SchedulerLifecycle",
       "Effect": "Allow",
       "Action": [
-        "scheduler:CreateSchedule",
         "scheduler:UpdateSchedule",
         "scheduler:DeleteSchedule",
         "scheduler:GetSchedule",
@@ -85,20 +130,43 @@
         "scheduler:TagResource",
         "scheduler:UntagResource"
       ],
-      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule/*/wfa-prod-*"
+      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule/*/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "prod"
+        }
+      }
+    },
+    {
+      "Sid": "SchedulerCreateGroup",
+      "Effect": "Allow",
+      "Action": "scheduler:CreateScheduleGroup",
+      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule-group/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "prod"
+        }
+      }
     },
     {
       "Sid": "SchedulerGroupLifecycle",
       "Effect": "Allow",
       "Action": [
-        "scheduler:CreateScheduleGroup",
         "scheduler:GetScheduleGroup",
         "scheduler:DeleteScheduleGroup",
         "scheduler:ListTagsForResource",
         "scheduler:TagResource",
         "scheduler:UntagResource"
       ],
-      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule-group/wfa-prod-*"
+      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule-group/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "prod"
+        }
+      }
     },
     {
       "Sid": "ApiGatewayCreate",
@@ -315,10 +383,21 @@
       }
     },
     {
+      "Sid": "LogGroupCreate",
+      "Effect": "Allow",
+      "Action": "logs:CreateLogGroup",
+      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "prod"
+        }
+      }
+    },
+    {
       "Sid": "LogGroupLifecycle",
       "Effect": "Allow",
       "Action": [
-        "logs:CreateLogGroup",
         "logs:DeleteLogGroup",
         "logs:PutRetentionPolicy",
         "logs:DeleteRetentionPolicy",
@@ -326,7 +405,13 @@
         "logs:UntagResource",
         "logs:ListTagsForResource"
       ],
-      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-prod-*"
+      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "prod"
+        }
+      }
     },
     {
       "Sid": "LogGroupDescribe",
@@ -366,10 +451,21 @@
       }
     },
     {
+      "Sid": "SnsCreateTopic",
+      "Effect": "Allow",
+      "Action": "sns:CreateTopic",
+      "Resource": "arn:aws:sns:ap-south-1:${aws:PrincipalAccount}:wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "prod"
+        }
+      }
+    },
+    {
       "Sid": "SnsTopicLifecycle",
       "Effect": "Allow",
       "Action": [
-        "sns:CreateTopic",
         "sns:DeleteTopic",
         "sns:GetTopicAttributes",
         "sns:SetTopicAttributes",
@@ -381,7 +477,13 @@
         "sns:ListSubscriptionsByTopic",
         "sns:GetSubscriptionAttributes"
       ],
-      "Resource": "arn:aws:sns:ap-south-1:${aws:PrincipalAccount}:wfa-prod-*"
+      "Resource": "arn:aws:sns:ap-south-1:${aws:PrincipalAccount}:wfa-prod-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "prod"
+        }
+      }
     },
     {
       "Sid": "ExecutionRoleCreate",
