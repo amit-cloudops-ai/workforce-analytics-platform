@@ -198,7 +198,7 @@ def test_package_script_builds_all_required_lambda_bundles():
         capture_output=True,
         text=True,
     )
-    assert "packaged 4 required Lambda functions" in result.stdout
+    assert "packaged 4 function(s)" in result.stdout
 
     for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org"):
         archive_path = ROOT / "build" / f"{function_name}.zip"
