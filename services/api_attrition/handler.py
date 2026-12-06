@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 import os
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import boto3
 from boto3.dynamodb.conditions import Key
@@ -53,6 +53,7 @@ def _response(
     period = period or current.astimezone(IST).strftime("%Y-%m")
     resource = dynamodb if dynamodb is not None else boto3.resource("dynamodb")
     table = resource.Table(os.environ.get("ATTRITION_RISK_TABLE", "wfa-dev-attrition_risk"))
+    analytics = resource.Table(os.environ.get("ANALYTICS_TABLE", "wfa-dev-analytics"))
     rows = _query_all(table, period)
     rows.sort(key=lambda row: (-float(row.get("risk_score", 0)), str(row.get("employee_id", ""))))
     employees = [{
@@ -81,10 +82,20 @@ def _response(
             },
         ],
     } for rank, row in enumerate(rows[:10], start=1)]
-    distribution = {
-        band: sum(1 for row in rows if row.get("band") == band)
-        for band in ("low", "medium", "high")
-    }
+    # Aggregator-owned risk_band_* metrics are the dashboard distribution
+    # source of truth. Keep the detailed employee ranking sourced from
+    # attrition_risk, as defined by the data model.
+    distribution: dict[str, int] = {}
+    for band in ("low", "medium", "high"):
+        result = analytics.query(
+            KeyConditionExpression=(
+                Key("metric_name").eq(f"risk_band_{band}")
+                & Key("date").eq(period)
+            ),
+            Limit=1,
+        )
+        items = result.get("Items", [])
+        distribution[band] = int(items[0].get("value", 0)) if items else 0
     generated = current.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     return ok({
         "period": period,
