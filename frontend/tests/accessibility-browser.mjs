@@ -19,7 +19,7 @@ try {
     waitUntil: "domcontentloaded",
     timeout: 60000
   });
-  await page.waitForSelector("#sidebar", { timeout: 30000 });
+  await page.waitForSelector("#sidebar", { state: "attached", timeout: 30000 });
   await page.waitForSelector("#main-content h1", { timeout: 30000 });
 
   const sidebar = page.locator("#sidebar");
