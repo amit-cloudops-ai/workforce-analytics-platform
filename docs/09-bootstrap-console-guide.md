@@ -42,9 +42,9 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
   - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 
 ## Part 4: GitHub repository settings
-- [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging* (1 approving review from someone other than the author, dismiss stale approvals, require conversation resolution), *Require status checks to pass* (add `pr-title`, `verify`, `terraform`, `secrets` after the first CI run), *Block force pushes*, *Require linear history*. No bypass list. **Do not enable Require review from Code Owners yet:** `.github/CODEOWNERS` currently routes all paths to the project lead and workstream owners have not claimed their areas. Keep the independent one-approval rule until ownership is confirmed; then update CODEOWNERS and enable Code Owner review.
+- [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging*, *Require conversation resolution*, *Require status checks to pass* (`pr-title`, `verify`, `terraform`, `secrets`), *Block force pushes and deletions*, and *Require linear history*. Under the project lead's explicitly approved single-maintainer exception (2026-12-06), do not require an independent approving review: Amit is the sole approver and merger. Keep Code Owner review disabled while all paths are owned by the project lead.
 - [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
-- [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: an independent approver who is not the workflow initiator → enable *Prevent self-review* if available → *Deployment branches and tags*: selected → add tag rule `v*`.
+- [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: the project lead (Amit) → disable *Prevent self-review* under the approved single-maintainer exception → *Deployment branches and tags*: selected → add tag rule `v*`. Production still requires an explicit manual approval; the same sole maintainer may initiate and approve it.
 - [ ] Settings → Code security → enable *Secret scanning* and *Push protection*.
 - [ ] Repo → Issues → after WFA-043 and WFA-044 merge, run `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run (needs `gh auth login`); inspect the plan, then add `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs.
 
@@ -82,11 +82,21 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 ### Required manual actions to close WFA-001
 1. Collaborator permissions are not a WFA-001 acceptance criterion; proceed in single-maintainer mode.
 2. Create and activate the protect-main ruleset exactly as specified in Part 4.
-3. Create dev and prod environments; require an independent approver who is not the workflow initiator for prod, prevent self-review where supported, and restrict deployment tags to v*.
+3. Create dev and prod environments; require manual project-lead approval for prod, disable self-review prevention under the recorded single-maintainer exception, and restrict deployment tags to v*.
 4. Enable secret scanning and push protection.
 5. WFA-001 does not require AWS role variables. Create the `AWS_ROLE_ARN_*` Actions variables only under WFA-002, after Phase 7 approval and after the corresponding OIDC roles exist. Do not add credentials or placeholder ARNs.
 6. After WFA-043 and WFA-044 merge, run `gh auth login`, then `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run. Inspect the output, then run with `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs. Do not run the main-branch version before both PRs merge.
 7. Capture screenshots of the ruleset, environments and security settings in the WFA-001 evidence.
 8. WFA-043 and WFA-044 are merged. Run the WFA-043 sync script in dry-run mode, review the proposed 12 milestones/required labels, then apply it. The labels endpoint currently exposes only GitHub's default labels; no custom WFA labels are present.
 
-**Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
+**Status: BLOCKED / NOT COMPLETE.** The project lead has approved the single-maintainer governance exception; the remaining repository ruleset, environments, secret-scanning/push-protection settings, metadata sync and screenshots still require owner-side application. The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository-administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
+## WFA-047 — Terraform plan workflow fork boundary (Phase 6)
+
+The plan workflow now has two separate jobs:
+
+- `policy-check` runs with `contents: read` only. It checks the fork guard, permission placement, missing-role no-op and full immutable commit pins. It can run for fork PRs because it does not receive OIDC permissions.
+- `plan` is guarded by `github.event.pull_request.head.repo.full_name == github.repository`. Only that same-repository job receives `id-token: write`, at job scope. It skips credential setup and Terraform plan while `AWS_ROLE_ARN_PLAN` is unset.
+
+All third-party actions in `.github/workflows/plan.yml` are pinned to full commit SHAs. The plan role remains optional and is not configured in Phase 6. Do not create roles, set role variables, initialise remote state or run a plan until the Phase 8/9 gates permit it.
+
+**Verification boundary:** CI's workflow-policy job proves the static guard and pinning contract. It does not prove the live AWS OIDC trust policy; that is verified when the optional role is created in Phase 8.
