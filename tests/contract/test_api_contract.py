@@ -83,6 +83,9 @@ def fixture_tables(monkeypatch):
             "funnel_interviewed": {"2026-11": 5},
             "funnel_offered": {"2026-11": 3},
             "funnel_joined": {"2026-11": 2},
+            "risk_band_low": {"2026-11": 0},
+            "risk_band_medium": {"2026-11": 0},
+            "risk_band_high": {"2026-11": 1},
         }
         for metric, values in metrics.items():
             for month, value in values.items():
@@ -307,7 +310,7 @@ def test_attrition_top10_is_ranked_and_contains_all_three_factors(fixture_tables
     assert payload["distribution"] == {"low": 0, "medium": 0, "high": 1}
 
 
-def test_attrition_ties_sort_by_employee_id_and_limit_to_ten(fixture_tables):
+def test_attrition_ties_sort_by_employee_id_and_distribution_uses_analytics(fixture_tables):
     table = fixture_tables.Table("wfa-dev-attrition_risk")
     for index in range(2, 13):
         employee_id = f"E{index:04d}"
@@ -332,7 +335,9 @@ def test_attrition_ties_sort_by_employee_id_and_limit_to_ten(fixture_tables):
     ids = [row["employee_id"] for row in payload["employees"]]
     assert len(ids) == 10
     assert ids == sorted(ids)
-    assert payload["distribution"] == {"low": 0, "medium": 0, "high": 12}
+    # Twelve risk rows exist, but the published distribution is read from
+    # the aggregator-owned risk_band_* metrics, not recounted in this handler.
+    assert payload["distribution"] == {"low": 0, "medium": 0, "high": 1}
 
 
 def test_unexpected_database_error_returns_generic_500(monkeypatch):
