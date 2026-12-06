@@ -311,6 +311,20 @@ def test_attrition_top10_is_ranked_and_contains_all_three_factors(fixture_tables
     assert payload["distribution"] == {"low": 0, "medium": 0, "high": 1}
 
 
+def test_attrition_missing_distribution_metric_returns_generic_500(fixture_tables):
+    fixture_tables.Table("wfa-dev-analytics").delete_item(
+        Key={"metric_name": "risk_band_high", "date": "2026-11"}
+    )
+    result = invoke("/attrition/top10", fixture_tables)
+    assert result["statusCode"] == 500
+    assert json.loads(result["body"]) == {
+        "error": {
+            "code": "internal_error",
+            "message": "An unexpected error occurred",
+        }
+    }
+
+
 def test_attrition_ties_sort_by_employee_id_and_distribution_uses_analytics(fixture_tables):
     table = fixture_tables.Table("wfa-dev-attrition_risk")
     for index in range(2, 13):
