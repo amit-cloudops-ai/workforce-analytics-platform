@@ -253,6 +253,52 @@ def test_attrition_top10_is_ranked_and_contains_all_three_factors(fixture_tables
     assert payload["distribution"] == {"low": 0, "medium": 0, "high": 1}
 
 
+def test_attrition_ties_sort_by_employee_id_and_limit_to_ten(fixture_tables):
+    table = fixture_tables.Table("wfa-dev-attrition_risk")
+    for index in range(2, 13):
+        employee_id = f"E{index:04d}"
+        table.put_item(
+            Item={
+                "period": "2026-11",
+                "employee_id": employee_id,
+                "name": f"Test {index}",
+                "department": "engineering",
+                "title": "Engineer",
+                "risk_score": 71.5,
+                "band": "high",
+                "performance_points": 30,
+                "leave_points": 25,
+                "tenure_points": 16.5,
+                "performance_score": 2,
+                "leave_days_12m": 15,
+                "tenure_months": 8,
+            }
+        )
+    payload = body(invoke("/attrition/top10", fixture_tables))
+    ids = [row["employee_id"] for row in payload["employees"]]
+    assert len(ids) == 10
+    assert ids == sorted(ids)
+    assert payload["distribution"] == {"low": 0, "medium": 0, "high": 12}
+
+
+def test_unexpected_database_error_returns_generic_500(monkeypatch):
+    from unittest.mock import patch
+
+    monkeypatch.setenv("ANALYTICS_TABLE", "wfa-dev-analytics")
+    with patch(
+        "services.api_metrics.handler.boto3.resource",
+        side_effect=RuntimeError("simulated database failure"),
+    ):
+        result = metrics_handler(event_for("/metrics/leave", month="2026-11"), None)
+    assert result["statusCode"] == 500
+    assert json.loads(result["body"]) == {
+        "error": {
+            "code": "internal_error",
+            "message": "An unexpected error occurred",
+        }
+    }
+
+
 def test_error_envelope_matches_openapi():
     payload = json.loads(error("unauthorized", "Authentication required", 401)["body"])
     Draft202012Validator(
