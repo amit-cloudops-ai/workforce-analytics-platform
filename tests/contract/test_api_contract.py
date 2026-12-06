@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import boto3
 import pytest
@@ -185,12 +187,24 @@ def test_openapi_route_addition_without_route_test_fails_closed():
     assert declared == set(ROUTES)
 
 
-def test_package_script_requires_all_phase4_lambda_handlers():
-    package_script = (ROOT / "scripts" / "package.sh").read_text(encoding="utf-8")
+def test_package_script_builds_all_required_lambda_bundles():
+    result = subprocess.run(
+        ["bash", "scripts/package.sh"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "packaged 4 required Lambda functions" in result.stdout
+
     for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org"):
-        assert f"{function_name}" in package_script and "handler.py" in package_script
-    assert "shared/auth.py" in package_script
-    assert "shared/http.py" in package_script
+        archive_path = ROOT / "build" / f"{function_name}.zip"
+        assert archive_path.is_file()
+        with ZipFile(archive_path) as archive:
+            files = set(archive.namelist())
+        assert "handler.py" in files
+        assert "shared/auth.py" in files
+        assert "shared/http.py" in files
 
 
 def test_required_phase4_implementation_surfaces_exist():
