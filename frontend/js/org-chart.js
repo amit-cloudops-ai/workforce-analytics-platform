@@ -252,6 +252,8 @@ function mount(data) {
       '<div class="org-search"><input id="org-search-input" type="search" placeholder="Find employee by name or ID" aria-label="Find employee by name or employee ID"><button id="org-search-button" class="org-action" type="button">Find</button></div>' +
       '<button id="org-expand-all" class="org-action" type="button">Expand all</button>' +
       '<button id="org-collapse-all" class="org-action" type="button">Collapse all</button>' +
+      '<button id="org-zoom-in" class="org-action" type="button" aria-label="Zoom in">Zoom in</button>' +
+      '<button id="org-zoom-out" class="org-action" type="button" aria-label="Zoom out">Zoom out</button>' +
       '<button id="org-fit" class="org-action" type="button">Reset view</button>' +
       '<span class="org-meta">' + count + ' active employees</span>' +
     '</div>' +
