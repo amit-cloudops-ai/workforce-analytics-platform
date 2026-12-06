@@ -50,7 +50,13 @@ def response(status_code: int, body: dict[str, Any]) -> dict[str, Any]:
         "statusCode": status_code,
         "headers": _cors_headers(),
         "isBase64Encoded": False,
-        "body": json.dumps(body, default=_json_default, separators=(",", ":"), ensure_ascii=False, allow_nan=False),
+        "body": json.dumps(
+            body,
+            default=_json_default,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ),
     }
 
 
