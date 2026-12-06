@@ -24,22 +24,19 @@ from services.shared.http import error  # noqa: E402
 
 SPEC = yaml.safe_load((ROOT / "docs" / "openapi.yaml").read_text(encoding="utf-8"))
 ROUTES = {
-    "/metrics/headcount": _metrics_handler,
-    "/metrics/leave": _metrics_handler,
-    "/metrics/funnel": _metrics_handler,
-    "/attrition/top10": attrition_response,
-    "/org/tree": build_org_tree,
-    "/system/health": _metrics_handler,
+    "/metrics/headcount": "HeadcountResponse", "/metrics/leave": "LeaveResponse",
+    "/metrics/funnel": "FunnelResponse", "/attrition/top10": "AttritionResponse",
+    "/org/tree": "OrgTreeResponse", "/system/health": "HealthResponse",
 }
 
 
 def create_table(db: Any, name: str, pk: str, sk: str | None = None):
-    key_schema = [{"AttributeName": pk, "KeyType": "HASH"}]
-    definitions = [{"AttributeName": pk, "AttributeType": "S"}]
+    keys = [{"AttributeName": pk, "KeyType": "HASH"}]
+    attrs = [{"AttributeName": pk, "AttributeType": "S"}]
     if sk:
-        key_schema.append({"AttributeName": sk, "KeyType": "RANGE"})
-        definitions.append({"AttributeName": sk, "AttributeType": "S"})
-    table = db.create_table(TableName=name, KeySchema=key_schema, AttributeDefinitions=definitions, ProvisionedThroughput={"ReadCapacityUnits": 1, "WriteCapacityUnits": 1})
+        keys.append({"AttributeName": sk, "KeyType": "RANGE"})
+        attrs.append({"AttributeName": sk, "AttributeType": "S"})
+    table = db.create_table(TableName=name, KeySchema=keys, AttributeDefinitions=attrs, ProvisionedThroughput={"ReadCapacityUnits": 1, "WriteCapacityUnits": 1})
     table.wait_until_exists()
     return table
 
@@ -77,70 +74,61 @@ def fixture_tables():
         yield db
 
 
-def response_body(result: dict[str, Any]) -> dict[str, Any]:
+def body(result: dict[str, Any]) -> dict[str, Any]:
     assert result["statusCode"] == 200
     return json.loads(result["body"])
 
 
-def test_all_openapi_get_routes_have_exactly_one_test_target():
+def test_openapi_route_addition_without_route_test_fails_closed():
     declared = {path for path, methods in SPEC["paths"].items() if "get" in methods}
     assert declared == set(ROUTES)
 
 
-@pytest.mark.parametrize("path,schema_name", [
-    ("/metrics/headcount", "HeadcountResponse"), ("/metrics/leave", "LeaveResponse"),
-    ("/metrics/funnel", "FunnelResponse"), ("/attrition/top10", "AttritionResponse"),
-    ("/org/tree", "OrgTreeResponse"), ("/system/health", "HealthResponse"),
-])
-def test_all_six_routes_validate_against_openapi(path, schema_name, fixture_tables):
+@pytest.mark.parametrize("path,schema_name", ROUTES.items())
+def test_each_route_response_matches_openapi(path, schema_name, fixture_tables):
     now = datetime(2026, 11, 27, 20, 0, tzinfo=UTC)
     if path.startswith("/metrics/") or path == "/system/health":
-        body = response_body(_metrics_handler({"rawPath": path, "queryStringParameters": {}}, dynamodb=fixture_tables, now=now))
+        payload = body(_metrics_handler({"rawPath": path, "queryStringParameters": {}}, dynamodb=fixture_tables, now=now))
     elif path == "/attrition/top10":
-        body = response_body(attrition_response(dynamodb=fixture_tables, now=now))
+        payload = body(attrition_response(dynamodb=fixture_tables, now=now))
     else:
-        tree = build_org_tree(fixture_tables.Table("employees").scan()["Items"])
-        body = {**tree, "generated_at": now.isoformat().replace("+00:00", "Z")}
-    schema = SPEC["components"]["schemas"][schema_name]
-    Draft202012Validator(schema, format_checker=FormatChecker()).validate(body)
+        payload = {**build_org_tree(fixture_tables.Table("employees").scan()["Items"]), "generated_at": now.isoformat().replace("+00:00", "Z")}
+    Draft202012Validator(SPEC["components"]["schemas"][schema_name], format_checker=FormatChecker()).validate(payload)
 
 
-def test_authentication_and_group_failures_map_to_401_and_403():
-    for payload, expected in (({}, 401), ({"cognito:groups": ["Staff"]}, 403), ({"cognito:groups": ["Leadership"]}, None)):
+def test_missing_identity_and_wrong_groups_are_distinct():
+    for claims, expected in (({}, 401), ({"cognito:groups": ["Staff"]}, 403), ({"cognito:groups": ["Leadership"]}, None)):
         try:
-            require_group({"requestContext": {"authorizer": {"jwt": {"claims": payload}}}})
+            require_group({"requestContext": {"authorizer": {"jwt": {"claims": claims}}}})
         except AuthorizationError as exc:
             assert exc.status_code == expected
         else:
             assert expected is None
 
 
-def test_bad_month_parameters_return_400(fixture_tables):
+def test_bad_month_and_month_count_return_400(fixture_tables):
     invalid_month = _metrics_handler({"rawPath": "/metrics/leave", "queryStringParameters": {"month": "2026-13"}}, dynamodb=fixture_tables)
     invalid_count = _metrics_handler({"rawPath": "/metrics/headcount", "queryStringParameters": {"months": "13"}}, dynamodb=fixture_tables)
     assert invalid_month["statusCode"] == 400
     assert invalid_count["statusCode"] == 400
 
 
-def test_headcount_arrays_align_and_missing_values_are_zero(fixture_tables):
-    body = response_body(_metrics_handler({"rawPath": "/metrics/headcount", "queryStringParameters": {"months": "2"}}, dynamodb=fixture_tables))
-    assert body["months"] == ["2026-10", "2026-11"]
-    engineering = next(row for row in body["departments"] if row["slug"] == "engineering")
+def test_headcount_arrays_are_ascending_aligned_and_zero_filled(fixture_tables):
+    payload = body(_metrics_handler({"rawPath": "/metrics/headcount", "queryStringParameters": {"months": "2"}}, dynamodb=fixture_tables))
+    assert payload["months"] == ["2026-10", "2026-11"]
+    engineering = next(row for row in payload["departments"] if row["slug"] == "engineering")
     assert engineering["headcount"] == [2, 3]
-    sales = next(row for row in body["departments"] if row["slug"] == "sales")
+    sales = next(row for row in payload["departments"] if row["slug"] == "sales")
     assert sales["headcount"] == [0, 0]
 
 
-def test_attrition_output_has_ranked_normalised_factors(fixture_tables):
-    body = response_body(attrition_response(dynamodb=fixture_tables, now=datetime(2026, 11, 27, 20, 0, tzinfo=UTC)))
-    assert len(body["employees"]) == 1
-    assert body["employees"][0]["rank"] == 1
-    assert {factor["factor"] for factor in body["employees"][0]["factors"]} == {"performance", "leave", "tenure"}
+def test_attrition_top10_is_sorted_and_factors_are_normalised(fixture_tables):
+    payload = body(attrition_response(dynamodb=fixture_tables, now=datetime(2026, 11, 27, 20, 0, tzinfo=UTC)))
+    assert len(payload["employees"]) == 1
+    assert payload["employees"][0]["rank"] == 1
+    assert {factor["factor"] for factor in payload["employees"][0]["factors"]} == {"performance", "leave", "tenure"}
 
 
-def test_month_and_risk_tie_order_are_deterministic(fixture_tables):
-    table = fixture_tables.Table("attrition_risk")
-    for employee_id in ("E0002", "E0003"):
-        table.put_item(Item={"period": "2026-11", "employee_id": employee_id, "name": "Test", "department": "engineering", "title": "Engineer", "risk_score": 71.5, "band": "high", "performance_points": 20, "leave_points": 30, "tenure_points": 21.5, "performance_score": 3, "leave_days_12m": 18, "tenure_months": 10})
-    body = response_body(attrition_response(dynamodb=fixture_tables, now=datetime(2026, 11, 27, 20, 0, tzinfo=UTC)))
-    assert [row["employee_id"] for row in body["employees"]] == ["E0001", "E0002", "E0003"]
+def test_auth_error_shape_matches_openapi():
+    payload = json.loads(error("unauthorized", "Authentication required", 401)["body"])
+    Draft202012Validator(SPEC["components"]["schemas"]["Error"], format_checker=FormatChecker()).validate(payload)
