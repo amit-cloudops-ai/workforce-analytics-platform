@@ -34,8 +34,12 @@ def _query_all(table: Any, period: str) -> list[dict[str, Any]]:
         request["ExclusiveStartKey"] = key
 
 
+def _now_utc() -> datetime:
+    return datetime.now(UTC)
+
+
 def _response(*, dynamodb: Any | None = None, now: datetime | None = None) -> dict[str, Any]:
-    current = now or datetime.now(UTC)
+    current = now or _now_utc()
     if current.tzinfo is None:
         raise ValueError("now must be timezone-aware")
     # The aggregator's reference date and schedule use Asia/Kolkata.
