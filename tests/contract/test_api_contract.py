@@ -277,6 +277,7 @@ def test_each_lambda_enforces_group_auth(path, claims, expected_status, fixture_
         ("2026-13", 400),
         ("2026-1", 400),
         ("26-01", 400),
+        ("0000-01", 400),
         ("2026-02-01", 400),
     ],
 )
