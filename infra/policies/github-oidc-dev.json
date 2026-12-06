@@ -176,10 +176,20 @@
       }
     },
     {
+      "Sid": "S3CreateBucket",
+      "Effect": "Allow",
+      "Action": "s3:CreateBucket",
+      "Resource": "arn:aws:s3:::wfa-dev-*",
+      "Condition": {
+        "StringEquals": {
+          "s3:LocationConstraint": "ap-south-1"
+        }
+      }
+    },
+    {
       "Sid": "S3BucketLifecycle",
       "Effect": "Allow",
       "Action": [
-        "s3:CreateBucket",
         "s3:DeleteBucket",
         "s3:GetBucketLocation",
         "s3:GetBucketPolicy",
@@ -251,7 +261,6 @@
       "Sid": "CloudFrontOacLifecycle",
       "Effect": "Allow",
       "Action": [
-        "cloudfront:CreateOriginAccessControl",
         "cloudfront:GetOriginAccessControl",
         "cloudfront:UpdateOriginAccessControl",
         "cloudfront:DeleteOriginAccessControl",
@@ -259,13 +268,18 @@
         "cloudfront:TagResource",
         "cloudfront:UntagResource"
       ],
-      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:origin-access-control/*"
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:origin-access-control/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
     },
     {
       "Sid": "CloudFrontHeadersPolicyLifecycle",
       "Effect": "Allow",
       "Action": [
-        "cloudfront:CreateResponseHeadersPolicy",
         "cloudfront:GetResponseHeadersPolicy",
         "cloudfront:UpdateResponseHeadersPolicy",
         "cloudfront:DeleteResponseHeadersPolicy",
@@ -273,13 +287,18 @@
         "cloudfront:TagResource",
         "cloudfront:UntagResource"
       ],
-      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:response-headers-policy/*"
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:response-headers-policy/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
     },
     {
       "Sid": "CloudFrontCachePolicyLifecycle",
       "Effect": "Allow",
       "Action": [
-        "cloudfront:CreateCachePolicy",
         "cloudfront:GetCachePolicy",
         "cloudfront:UpdateCachePolicy",
         "cloudfront:DeleteCachePolicy",
@@ -287,7 +306,13 @@
         "cloudfront:TagResource",
         "cloudfront:UntagResource"
       ],
-      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:cache-policy/*"
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:cache-policy/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
     },
     {
       "Sid": "LogGroupLifecycle",
