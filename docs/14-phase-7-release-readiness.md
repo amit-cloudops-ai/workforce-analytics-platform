@@ -29,7 +29,8 @@ This report records the current state and the remaining gate. It does not close 
 | Repository visibility | Public |
 | `main` protected | No — GitHub branch API reports `protected: false` |
 | Active repository rulesets | None returned by `/rulesets?per_page=100` |
-| Phase 7 issue | [WFA-046 / issue #94](https://github.com/amit-cloudops-ai/workforce-analytics-platform/issues/94) |
+| Phase 7 work item | [WFA-046 / issue #94](https://github.com/amit-cloudops-ai/workforce-analytics-platform/issues/94) |
+| Phase 7 implementation PR | [PR #95](https://github.com/amit-cloudops-ai/workforce-analytics-platform/pull/95) |
 | Release result | Not approved |
 
 The current `main` commit has successful GitHub Actions jobs for `verify`, `terraform`, and `secrets`. The `pr-title` job was skipped because this was a push rather than a pull request. The `deploy` workflow completed in guarded mode; that is not evidence of an AWS deployment.
@@ -95,8 +96,8 @@ Live repository evidence on 2026-12-06:
 
 ## 6. Documentation findings to resolve before sign-off
 
-- `docs/13-phase-0-audit.md` currently contains stale claims that Phases 4 and 5 are not started, and older PR/status data. Reconcile it to the merged repo state before relying on that document as release evidence.
-- `docs/TEAM_BRIEF.md` similarly says Phase 4 and 5 are not started; it needs to match the main roadmap and README.
+- The former `docs/13-phase-0-audit.md` contained stale claims that Phases 4 and 5 were not started; WFA-046 updates that audit on its PR branch. Merge that correction before using the document as current release evidence.
+- `docs/TEAM_BRIEF.md` is also reconciled in WFA-046's PR branch; its new Phase 4–7 entries must merge before it becomes the main-branch status source.
 - `docs/11-runbook.md` includes `make seed ENV=dev`, whereas the Makefile's `seed` target is local-only (`python data/seed.py --dry-run`) and does not accept an environment argument. Also, the runbook has not been tested against a deployed environment.
 - `docs/12-definition-of-done.md` still says `Billing shows $0`, inconsistent with the accepted project charter and `docs/08-free-tier-guardrails.md` which say $0 is a target, not a guarantee. This production checklist needs a scoped clarification before final release.
 - The Phase 6 roadmap exit checklist and phase-assigned backlog conflict over resource-backed Lambda handlers, concrete Terraform modules and smoke artefacts. Do not implement Phase 9 resources early; clarify the gate definition with the project lead before approval.
