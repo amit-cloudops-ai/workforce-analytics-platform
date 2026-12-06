@@ -1,6 +1,74 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
+async function assertKeyboardReachability(page, label) {
+  const targetIds = await page.evaluate(() => {
+    const selector = [
+      "a[href]",
+      "button:not([disabled])",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "summary",
+      '[role="button"][tabindex="0"]'
+    ].join(",");
+    return [...document.querySelectorAll(selector)]
+      .filter(element => {
+        const style = getComputedStyle(element);
+        return element.getClientRects().length > 0
+          && style.display !== "none"
+          && style.visibility === "visible"
+          && !element.closest('[inert], [aria-hidden="true"]');
+      })
+      .map((element, index) => {
+        element.setAttribute("data-a11y-tab-target", String(index));
+        return String(index);
+      });
+  });
+  assert.ok(targetIds.length > 0, `${label}: expected visible interactive controls`);
+
+  await page.evaluate(() => document.activeElement?.blur());
+  const reached = new Set();
+  const focusIndicatorFailures = [];
+
+  for (let index = 0; index < targetIds.length + 5; index += 1) {
+    await page.keyboard.press("Tab");
+    const result = await page.evaluate(() => {
+      const active = document.activeElement;
+      const id = active?.getAttribute("data-a11y-tab-target");
+      if (id !== null && id !== undefined) {
+        active.setAttribute("data-a11y-tab-reached", "true");
+      }
+      return {
+        id,
+        focusVisible: active?.matches(":focus-visible"),
+        outline: getComputedStyle(active).outlineStyle
+      };
+    });
+    if (result.id !== null && result.id !== undefined) {
+      reached.add(result.id);
+      if (!result.focusVisible || result.outline === "none") {
+        focusIndicatorFailures.push(result.id);
+      }
+    }
+    if (reached.size === targetIds.length) break;
+  }
+
+  const missing = targetIds.filter(id => !reached.has(id));
+  await page.evaluate(() => {
+    document.querySelectorAll("[data-a11y-tab-target]").forEach(element => {
+      element.removeAttribute("data-a11y-tab-target");
+      element.removeAttribute("data-a11y-tab-reached");
+    });
+  });
+  assert.deepEqual(missing, [], `${label}: controls missing from sequential Tab order`);
+  assert.deepEqual(
+    focusIndicatorFailures,
+    [],
+    `${label}: keyboard-focused controls must have a visible focus indicator`
+  );
+}
+
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
@@ -21,6 +89,7 @@ try {
   });
   await page.waitForSelector("#sidebar", { state: "attached", timeout: 30000 });
   await page.waitForSelector("#main-content h1", { timeout: 30000 });
+  await assertKeyboardReachability(page, "overview");
 
   const sidebar = page.locator("#sidebar");
   const menu = page.locator("#menu-button");
@@ -34,25 +103,9 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#sidebar")?.getAttribute("aria-hidden") === "false"
   );
-  const drawerDiagnostic = await page.evaluate(() => {
-    const sidebar = document.querySelector("#sidebar");
-    const first = sidebar?.querySelector("button[data-tab]");
-    return {
-      viewport: window.innerWidth,
-      mobile: window.matchMedia("(max-width: 760px)").matches,
-      className: sidebar?.className,
-      inert: sidebar?.inert,
-      ariaHidden: sidebar?.getAttribute("aria-hidden"),
-      firstExists: Boolean(first),
-      firstTabIndex: first?.tabIndex,
-      firstVisibility: first ? getComputedStyle(first).visibility : null,
-      firstDisplay: first ? getComputedStyle(first).display : null,
-      firstRect: first ? first.getBoundingClientRect().toJSON() : null,
-      activeElement: document.activeElement?.outerHTML
-    };
-  });
-  console.log("WFA drawer focus diagnostic:", JSON.stringify(drawerDiagnostic));
-  await page.waitForFunction(() => document.querySelector("#sidebar")?.contains(document.activeElement));
+  await page.waitForFunction(
+    () => document.querySelector("#sidebar")?.contains(document.activeElement)
+  );
   assert.equal(await menu.getAttribute("aria-expanded"), "true");
   assert.equal(
     await sidebar.evaluate(element => element.contains(document.activeElement)),
@@ -97,6 +150,18 @@ try {
   assert.ok(
     await page.locator("#attrition-table .attrition-scroll").getAttribute("aria-label")
   );
+  await assertKeyboardReachability(page, "attrition review");
+
+  await page.locator('.mobile-nav [data-tab="org"]').click();
+  await page.waitForSelector("#org-chart .org-canvas-wrap", { timeout: 30000 });
+  assert.equal(
+    await page.locator("#org-chart .org-canvas-wrap").getAttribute("role"),
+    "region"
+  );
+  assert.ok(
+    await page.locator("#org-chart .org-canvas-wrap").getAttribute("aria-label")
+  );
+  await assertKeyboardReachability(page, "organisation chart");
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 800 });
@@ -107,7 +172,9 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], "dashboard should not emit uncaught browser errors");
-  console.log("WFA-033 browser accessibility checks passed (360/390/768/1440px).");
+  console.log(
+    "WFA-033 browser accessibility checks passed: tab order, visible focus, drawer, tables and 360/390/768/1440px."
+  );
 } finally {
   await browser.close();
 }
