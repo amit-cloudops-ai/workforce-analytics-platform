@@ -100,3 +100,12 @@ The plan workflow now has two separate jobs:
 All third-party actions in `.github/workflows/plan.yml` are pinned to full commit SHAs. The plan role remains optional and is not configured in Phase 6. Do not create roles, set role variables, initialise remote state or run a plan until the Phase 8/9 gates permit it.
 
 **Verification boundary:** CI's workflow-policy job proves the static guard and pinning contract. It does not prove the live AWS OIDC trust policy; that is verified when the optional role is created in Phase 8.
+
+
+## WFA-048 — Deployment workflow security boundary (Phase 6)
+
+The deployment workflow has no pull-request trigger. OIDC permission is now job-scoped to the deployment job, rather than granted to every workflow context. All third-party actions are pinned to immutable commit SHAs.
+
+The deployment job retains its existing controls: GitHub Environment selection, a `v*` tag guard for production, and a fail-closed no-op when the target environment's `AWS_ROLE_ARN_*` variable is absent. The CI regression job checks those properties without receiving OIDC permissions and without calling AWS.
+
+This change does not create roles or set role variables. Live trust-policy and environment-rule verification remain Phase 8/Phase 0 prerequisites.
