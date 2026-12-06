@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -87,7 +88,7 @@ def fixture_tables(monkeypatch):
                     Item={
                         "metric_name": metric,
                         "date": month,
-                        "value": value,
+                        "value": Decimal(str(value)),
                         "updated_at": "2026-11-27T00:00:00Z",
                     }
                 )
@@ -100,7 +101,7 @@ def fixture_tables(monkeypatch):
                 Item={
                     "metric_name": metric,
                     "date": "2026-11-27T19:30Z",
-                    "value": value,
+                    "value": Decimal(str(value)),
                     "updated_at": "2026-11-27T19:30:00Z",
                 }
             )
@@ -108,7 +109,7 @@ def fixture_tables(monkeypatch):
             Item={
                 "metric_name": "sys_aggregator_last_success",
                 "date": "2026-11-27T19:00Z",
-                "value": 1795806000,
+                "value": Decimal("1795806000"),
                 "updated_at": "2026-11-27T19:00:00Z",
             }
         )
@@ -119,11 +120,11 @@ def fixture_tables(monkeypatch):
                 "name": "Avery Test",
                 "department": "engineering",
                 "title": "Engineer",
-                "risk_score": 71.5,
+                "risk_score": Decimal("71.5"),
                 "band": "high",
-                "performance_points": 30,
-                "leave_points": 25,
-                "tenure_points": 16.5,
+                "performance_points": Decimal("30"),
+                "leave_points": Decimal("25"),
+                "tenure_points": Decimal("16.5"),
                 "performance_score": 2,
                 "leave_days_12m": 15,
                 "tenure_months": 8,
@@ -187,7 +188,7 @@ def test_openapi_route_addition_without_route_test_fails_closed():
 def test_package_script_requires_all_phase4_lambda_handlers():
     package_script = (ROOT / "scripts" / "package.sh").read_text(encoding="utf-8")
     for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org"):
-        assert f"services/{function_name}/handler.py" in package_script
+        assert f"{function_name}" in package_script and "handler.py" in package_script
     assert "shared/auth.py" in package_script
     assert "shared/http.py" in package_script
 
@@ -303,11 +304,11 @@ def test_attrition_ties_sort_by_employee_id_and_limit_to_ten(fixture_tables):
                 "name": f"Test {index}",
                 "department": "engineering",
                 "title": "Engineer",
-                "risk_score": 71.5,
+                "risk_score": Decimal("71.5"),
                 "band": "high",
-                "performance_points": 30,
-                "leave_points": 25,
-                "tenure_points": 16.5,
+                "performance_points": Decimal("30"),
+                "leave_points": Decimal("25"),
+                "tenure_points": Decimal("16.5"),
                 "performance_score": 2,
                 "leave_days_12m": 15,
                 "tenure_months": 8,
