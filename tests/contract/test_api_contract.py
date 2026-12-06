@@ -162,7 +162,10 @@ def invoke(path: str, db: Any, *, now: datetime | None = None, **query: str) -> 
     if path == "/attrition/top10":
         with patch("services.api_attrition.handler.boto3.resource", return_value=db):
             with patch("services.api_attrition.handler._now_utc", return_value=now or NOW):
-                return attrition_handler(event, None)
+                with patch("services.api_attrition.handler._response") as response:
+                    from services.api_attrition.handler import _response as real_response
+                    response.side_effect = lambda: real_response(dynamodb=db, now=now or NOW, period="2026-11")
+                    return attrition_handler(event, None)
     with patch("services.api_org.handler.boto3.resource", return_value=db):
         return org_handler(event, None)
 
