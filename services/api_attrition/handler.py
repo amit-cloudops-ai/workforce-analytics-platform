@@ -38,14 +38,19 @@ def _now_utc() -> datetime:
     return datetime.now(UTC)
 
 
-def _response(*, dynamodb: Any | None = None, now: datetime | None = None) -> dict[str, Any]:
+def _response(
+    *,
+    dynamodb: Any | None = None,
+    now: datetime | None = None,
+    period: str | None = None,
+) -> dict[str, Any]:
     current = now or _now_utc()
     if current.tzinfo is None:
         raise ValueError("now must be timezone-aware")
     # The aggregator's reference date and schedule use Asia/Kolkata.
     # Querying the current business month preserves the documented Query-only
     # permission and avoids a full-table Scan to discover the latest period.
-    period = current.astimezone(IST).strftime("%Y-%m")
+    period = period or current.astimezone(IST).strftime("%Y-%m")
     resource = dynamodb if dynamodb is not None else boto3.resource("dynamodb")
     table = resource.Table(os.environ.get("ATTRITION_RISK_TABLE", "wfa-dev-attrition_risk"))
     rows = _query_all(table, period)
