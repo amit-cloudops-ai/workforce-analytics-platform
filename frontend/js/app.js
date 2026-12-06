@@ -196,8 +196,22 @@ function mountApp(user) {
   refreshData();
 }
 
+async function loadFeatureModules() {
+  const modules = [
+    "./charts/headcount.js",
+    "./charts/leave.js",
+    "./charts/funnel.js",
+    "./charts/risk.js",
+    "./attrition-table.js",
+    "./org-chart.js",
+    "./health-widget.js"
+  ];
+  await Promise.all(modules.map(path => import(path).catch(() => null)));
+}
+
 async function boot() {
   try {
+    await loadFeatureModules();
     config = await loadConfig();
     auth = new CognitoAuth(config);
     api = new ApiClient(config, auth);
