@@ -112,6 +112,14 @@ def fixture_tables(monkeypatch):
             )
         analytics.put_item(
             Item={
+                "metric_name": "sys_api_requests",
+                "date": "2026-11-27T17:30Z",
+                "value": Decimal("500"),
+                "updated_at": "2026-11-27T17:30:00Z",
+            }
+        )
+        analytics.put_item(
+            Item={
                 "metric_name": "sys_aggregator_last_success",
                 "date": "2026-11-27T19:00Z",
                 "value": Decimal("1795806000"),
@@ -299,6 +307,42 @@ def test_headcount_arrays_are_ascending_aligned_and_zero_filled(fixture_tables):
     assert engineering["headcount"] == [2, 3]
     sales = next(row for row in payload["departments"] if row["slug"] == "sales")
     assert sales["headcount"] == [0, 0]
+
+
+def test_system_health_limits_series_to_sixty_minutes_and_reports_ok(fixture_tables):
+    payload = body(invoke("/system/health", fixture_tables))
+    assert payload["window_minutes"] == 60
+    assert payload["api_requests"] == {
+        "points": [{"ts": "2026-11-27T19:30:00Z", "value": 12.0}],
+        "total": 12.0,
+    }
+    assert payload["aggregator"] == {
+        "status": "ok",
+        "last_success_at": "2026-11-27T19:00:00Z",
+    }
+
+
+def test_system_health_reports_stale_and_unknown_aggregator_states(fixture_tables):
+    analytics = fixture_tables.Table("wfa-dev-analytics")
+    analytics.put_item(
+        Item={
+            "metric_name": "sys_aggregator_last_success",
+            "date": "2026-11-27T19:00Z",
+            "value": Decimal(str(int(NOW.timestamp()) - 27 * 3600)),
+            "updated_at": "2026-11-27T19:00:00Z",
+        }
+    )
+    stale = body(invoke("/system/health", fixture_tables))
+    assert stale["aggregator"]["status"] == "stale"
+
+    analytics.delete_item(
+        Key={
+            "metric_name": "sys_aggregator_last_success",
+            "date": "2026-11-27T19:00Z",
+        }
+    )
+    unknown = body(invoke("/system/health", fixture_tables))
+    assert unknown["aggregator"] == {"status": "unknown"}
 
 
 def test_attrition_top10_is_ranked_and_contains_all_three_factors(fixture_tables):
