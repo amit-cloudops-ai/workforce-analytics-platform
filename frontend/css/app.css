@@ -181,3 +181,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* WFA-027 — chart presentation */
+.chart-toolbar { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:-4px 0 12px; }
+.chart-toolbar label { color:var(--muted); font-size:13px; font-weight:700; }
+.chart-select { min-height:38px; max-width:100%; border:1px solid var(--control); border-radius:8px; padding:0 32px 0 11px; background:#fff; color:var(--ink); font:700 13px var(--font); }
+.chart-plot { position:relative; width:100%; height:286px; min-height:250px; }
+.chart-accessible-summary { margin:10px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+.chart-data { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+.chart-data summary { width:max-content; max-width:100%; color:var(--accent); font-size:13px; font-weight:800; cursor:pointer; }
+.chart-data table { width:100%; margin-top:12px; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+.chart-data th,.chart-data td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; }
+.chart-data th:first-child,.chart-data td:first-child { text-align:left; }
+.chart-data th { color:var(--muted); font-size:12px; font-weight:800; }
+.chart-data tr:focus-within { background:var(--subtle); }
+.chart-data-scroll { max-width:100%; overflow-x:auto; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media(max-width:760px) {
+  .chart-plot { height:260px; }
+  .chart-data table { min-width:440px; }
+  .chart-toolbar { justify-content:flex-start; }
+}
