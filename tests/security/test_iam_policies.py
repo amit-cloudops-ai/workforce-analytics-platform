@@ -1,0 +1,307 @@
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+POLICIES = ROOT / "infra" / "policies"
+ALLOWED_SERVICES = {
+    "sts",
+    "s3",
+    "dynamodb",
+    "lambda",
+    "scheduler",
+    "apigateway",
+    "cognito-idp",
+    "cloudfront",
+    "logs",
+    "cloudwatch",
+    "sns",
+    "iam",
+}
+ALLOWED_STAR_SIDS = {
+    "CallerIdentity",
+    "CloudWatchReadMetadata",
+    "CognitoCreatePool",
+    "CloudFrontCreateDistribution",
+    "ReadCloudWatchMetrics",
+}
+EXPECTED_LAMBDA_ROLES = {
+    (
+        "arn:aws:iam::${aws:PrincipalAccount}:role/"
+        f"wfa-{env}-{name}-execution-role"
+    )
+    for env in ("dev", "prod")
+    for name in (
+        "aggregator",
+        "health-snapshot",
+        "api-metrics",
+        "api-attrition",
+        "api-org",
+    )
+}
+
+
+def load(name):
+    return json.loads((POLICIES / name).read_text(encoding="utf-8"))
+
+
+def statements(document):
+    return document["Statement"]
+
+
+def as_list(value):
+    return value if isinstance(value, list) else [value]
+
+
+class IamPolicyTests(unittest.TestCase):
+    def test_all_documents_are_valid_policy_json(self):
+        files = sorted(POLICIES.glob("*.json"))
+        self.assertEqual(len(files), 9)
+        for path in files:
+            with self.subTest(path=path.name):
+                document = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(document["Version"], "2012-10-17")
+                self.assertTrue(document["Statement"])
+
+    def test_only_documented_aws_services_are_used(self):
+        for path in POLICIES.glob("*.json"):
+            for statement in statements(load(path.name)):
+                for action in as_list(statement["Action"]):
+                    service = action.split(":", 1)[0]
+                    self.assertIn(service, ALLOWED_SERVICES, (path.name, action))
+
+    def test_no_wildcard_actions_or_managed_broad_policies(self):
+        for path in POLICIES.glob("*.json"):
+            raw = path.read_text(encoding="utf-8")
+            self.assertNotIn('"Action": "*"', raw)
+            self.assertNotIn("AdministratorAccess", raw)
+            self.assertNotIn("ReadOnlyAccess", raw)
+            for statement in statements(json.loads(raw)):
+                self.assertNotIn("NotAction", statement)
+
+    def test_resource_star_is_action_specific_and_documented(self):
+        for path in POLICIES.glob("*.json"):
+            for statement in statements(load(path.name)):
+                if "*" not in as_list(statement["Resource"]):
+                    continue
+                sid = statement["Sid"]
+                self.assertIn(sid, ALLOWED_STAR_SIDS, (path.name, sid))
+                self.assertTrue(as_list(statement["Action"]))
+                if sid != "CallerIdentity":
+                    self.assertIn("Condition", statement, (path.name, sid))
+
+    def test_plan_role_cannot_write_application_resources(self):
+        document = load("github-oidc-plan.json")
+        for statement in statements(document):
+            actions = as_list(statement["Action"])
+            if statement["Sid"] == "StateLockfileWrite":
+                self.assertEqual(
+                    set(actions),
+                    {"s3:PutObject", "s3:DeleteObject"},
+                )
+                self.assertIn(".tflock", statement["Resource"])
+                continue
+            for action in actions:
+                verb = action.split(":", 1)[1].split("*", 1)[0]
+                forbidden = (
+                    "Create",
+                    "Update",
+                    "Delete",
+                    "Put",
+                    "Post",
+                    "Patch",
+                    "Tag",
+                    "Untag",
+                    "Add",
+                    "Remove",
+                    "Subscribe",
+                    "Unsubscribe",
+                )
+                self.assertFalse(
+                    verb.startswith(forbidden),
+                    (statement["Sid"], action),
+                )
+        self.assertFalse(
+            any(
+                action == "iam:PassRole"
+                for statement in statements(document)
+                for action in as_list(statement["Action"])
+            )
+        )
+
+    def test_state_access_is_exactly_environment_scoped(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            state = (
+                "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+                f"{env}/terraform.tfstate"
+            )
+            lock = state + ".tflock"
+            resources = [
+                statement["Resource"] for statement in statements(document)
+            ]
+            self.assertIn(state, resources)
+            self.assertIn(lock, resources)
+            list_statement = next(
+                item for item in statements(document)
+                if item["Sid"] == "StateBucketList"
+            )
+            prefixes = list_statement["Condition"]["StringLike"]["s3:prefix"]
+            self.assertEqual(
+                set(prefixes),
+                {f"{env}/terraform.tfstate", f"{env}/terraform.tfstate.tflock"},
+            )
+            other = "prod" if env == "dev" else "dev"
+            other_state = (
+                "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+                f"{other}/terraform.tfstate"
+            )
+            self.assertNotIn(other_state, resources)
+
+    def test_plan_role_is_dev_only_and_state_read_only(self):
+        document = load("github-oidc-plan.json")
+        resources = [
+            statement["Resource"] for statement in statements(document)
+        ]
+        dev_state = (
+            "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+            "dev/terraform.tfstate"
+        )
+        prod_state = (
+            "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+            "prod/terraform.tfstate"
+        )
+        self.assertIn(dev_state, resources)
+        self.assertNotIn(prod_state, resources)
+        state_read = next(
+            item for item in statements(document)
+            if item["Sid"] == "StateObjectRead"
+        )
+        self.assertNotIn("s3:PutObject", as_list(state_read["Action"]))
+
+    def test_s3_bucket_creation_is_region_scoped(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            statement = next(
+                item for item in statements(document)
+                if item["Sid"] == "S3CreateBucket"
+            )
+            self.assertEqual(statement["Condition"]["StringEquals"]["s3:LocationConstraint"], "ap-south-1")
+            self.assertIn(f"wfa-{env}-", statement["Resource"])
+
+    def test_supported_resource_creation_requires_project_environment_tags(self):
+        create_sids = {
+            "DynamoDBCreateTable",
+            "LambdaCreateFunction",
+            "SchedulerCreateSchedule",
+            "SchedulerCreateGroup",
+            "SnsCreateTopic",
+            "LogGroupCreate",
+            "ApiGatewayCreate",
+            "CognitoCreatePool",
+            "CloudFrontCreateDistribution",
+            "ExecutionRoleCreate",
+        }
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            by_sid = {item["Sid"]: item for item in statements(document)}
+            for sid in create_sids:
+                condition = by_sid[sid]["Condition"]["StringEquals"]
+                self.assertEqual(
+                    condition["aws:RequestTag/Project"],
+                    "workforce-analytics-platform",
+                )
+                self.assertEqual(condition["aws:RequestTag/Env"], env)
+
+    def test_passrole_is_exact_and_lambda_only(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            pass_role = next(
+                item for item in statements(document)
+                if item["Sid"] == "PassNamedLambdaExecutionRoles"
+            )
+            resources = set(pass_role["Resource"])
+            self.assertEqual(resources, EXPECTED_LAMBDA_ROLES.intersection(resources))
+            self.assertEqual(len(resources), 5)
+            self.assertEqual(
+                pass_role["Condition"]["StringEquals"]["iam:PassedToService"],
+                "lambda.amazonaws.com",
+            )
+
+    def test_scheduler_role_is_limited_to_the_two_scheduled_lambdas(self):
+        statement = statements(load("scheduler-execution.json"))[0]
+        self.assertEqual(statement["Action"], "lambda:InvokeFunction")
+        self.assertEqual(len(statement["Resource"]), 2)
+        joined_resources = " ".join(statement["Resource"])
+        self.assertIn("aggregator", joined_resources)
+        self.assertIn("health-snapshot", joined_resources)
+        condition = statement["Condition"]["StringEquals"]
+        self.assertEqual(
+            condition["aws:PrincipalTag/Project"],
+            "workforce-analytics-platform",
+        )
+        self.assertEqual(condition["aws:PrincipalTag/Env"], ["dev", "prod"])
+
+    def test_scheduler_passrole_is_separate_and_service_scoped(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            statement = next(
+                item for item in statements(document)
+                if item["Sid"] == "PassNamedSchedulerExecutionRole"
+            )
+            expected = (
+                "arn:aws:iam::${aws:PrincipalAccount}:role/"
+                f"wfa-{env}-scheduler-execution-role"
+            )
+            self.assertEqual(statement["Resource"], expected)
+            self.assertEqual(
+                statement["Condition"]["StringEquals"]["iam:PassedToService"],
+                "scheduler.amazonaws.com",
+            )
+
+    def test_lambda_policies_are_environment_tag_scoped(self):
+        for path in POLICIES.glob("lambda-*.json"):
+            for statement in statements(load(path.name)):
+                condition = statement["Condition"]["StringEquals"]
+                self.assertEqual(
+                    condition["aws:PrincipalTag/Project"],
+                    "workforce-analytics-platform",
+                )
+                self.assertEqual(
+                    condition["aws:PrincipalTag/Env"],
+                    ["dev", "prod"],
+                )
+
+    def test_lambda_service_permissions_match_architecture(self):
+        expected = {
+            "lambda-aggregator.json": {
+                "dynamodb:Scan",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:BatchWriteItem",
+            },
+            "lambda-health-snapshot.json": {
+                "dynamodb:PutItem",
+                "cloudwatch:GetMetricData",
+            },
+            "lambda-api-metrics.json": {"dynamodb:Query"},
+            "lambda-api-attrition.json": {"dynamodb:Query"},
+            "lambda-api-org.json": {"dynamodb:Scan"},
+        }
+        for filename, required in expected.items():
+            actions = {
+                action
+                for statement in statements(load(filename))
+                for action in as_list(statement["Action"])
+            }
+            self.assertTrue(required.issubset(actions), filename)
+            forbidden_services = ("s3:", "kms:", "secretsmanager:", "ec2:")
+            self.assertFalse(
+                any(action.startswith(forbidden_services) for action in actions),
+                filename,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
