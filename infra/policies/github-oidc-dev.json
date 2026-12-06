@@ -1,0 +1,416 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StateBucketList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "dev/terraform.tfstate",
+            "dev/terraform.tfstate.tflock"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "StateObjectRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/dev/terraform.tfstate"
+    },
+    {
+      "Sid": "StateLockfile",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/dev/terraform.tfstate.tflock"
+    },
+    {
+      "Sid": "CallerIdentity",
+      "Effect": "Allow",
+      "Action": "sts:GetCallerIdentity",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DynamoDBTableLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:CreateTable",
+        "dynamodb:DeleteTable",
+        "dynamodb:DescribeTable",
+        "dynamodb:UpdateTable",
+        "dynamodb:ListTagsOfResource",
+        "dynamodb:TagResource",
+        "dynamodb:UntagResource"
+      ],
+      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-dev-*"
+    },
+    {
+      "Sid": "LambdaLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:DeleteFunction",
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:AddPermission",
+        "lambda:RemovePermission",
+        "lambda:GetPolicy",
+        "lambda:ListTags",
+        "lambda:TagResource",
+        "lambda:UntagResource"
+      ],
+      "Resource": "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-dev-*"
+    },
+    {
+      "Sid": "SchedulerLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateSchedule",
+        "scheduler:UpdateSchedule",
+        "scheduler:DeleteSchedule",
+        "scheduler:GetSchedule",
+        "scheduler:ListTagsForResource",
+        "scheduler:TagResource",
+        "scheduler:UntagResource"
+      ],
+      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule/*/wfa-dev-*"
+    },
+    {
+      "Sid": "SchedulerGroupLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateScheduleGroup",
+        "scheduler:GetScheduleGroup",
+        "scheduler:DeleteScheduleGroup",
+        "scheduler:ListTagsForResource",
+        "scheduler:TagResource",
+        "scheduler:UntagResource"
+      ],
+      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule-group/wfa-dev-*"
+    },
+    {
+      "Sid": "ApiGatewayCreate",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:POST"
+      ],
+      "Resource": "arn:aws:apigateway:ap-south-1::/apis",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "ApiGatewayApiLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:GET",
+        "apigateway:POST",
+        "apigateway:PATCH",
+        "apigateway:DELETE"
+      ],
+      "Resource": "arn:aws:apigateway:ap-south-1::/apis/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "CognitoCreatePool",
+      "Effect": "Allow",
+      "Action": "cognito-idp:CreateUserPool",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1",
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "CognitoPoolLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:DescribeUserPool",
+        "cognito-idp:UpdateUserPool",
+        "cognito-idp:DeleteUserPool",
+        "cognito-idp:ListTagsForResource",
+        "cognito-idp:TagResource",
+        "cognito-idp:UntagResource",
+        "cognito-idp:CreateUserPoolClient",
+        "cognito-idp:DescribeUserPoolClient",
+        "cognito-idp:UpdateUserPoolClient",
+        "cognito-idp:DeleteUserPoolClient",
+        "cognito-idp:CreateUserPoolDomain",
+        "cognito-idp:DescribeUserPoolDomain",
+        "cognito-idp:DeleteUserPoolDomain",
+        "cognito-idp:CreateGroup",
+        "cognito-idp:GetGroup",
+        "cognito-idp:UpdateGroup",
+        "cognito-idp:DeleteGroup",
+        "cognito-idp:ListGroups"
+      ],
+      "Resource": "arn:aws:cognito-idp:ap-south-1:${aws:PrincipalAccount}:userpool/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "S3BucketLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:DeleteBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketPolicy",
+        "s3:PutBucketPolicy",
+        "s3:DeleteBucketPolicy",
+        "s3:GetBucketVersioning",
+        "s3:PutBucketVersioning",
+        "s3:GetEncryptionConfiguration",
+        "s3:PutEncryptionConfiguration",
+        "s3:GetPublicAccessBlock",
+        "s3:PutPublicAccessBlock",
+        "s3:GetBucketOwnershipControls",
+        "s3:PutBucketOwnershipControls",
+        "s3:GetBucketTagging",
+        "s3:PutBucketTagging",
+        "s3:GetBucketCORS",
+        "s3:PutBucketCORS",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::wfa-dev-*"
+    },
+    {
+      "Sid": "S3FrontendObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": "arn:aws:s3:::wfa-dev-*/*"
+    },
+    {
+      "Sid": "CloudFrontCreateDistribution",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateDistribution",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "CloudFrontDistributionLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:UpdateDistribution",
+        "cloudfront:DeleteDistribution",
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:TagResource",
+        "cloudfront:UntagResource"
+      ],
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:distribution/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "CloudFrontOacLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateOriginAccessControl",
+        "cloudfront:GetOriginAccessControl",
+        "cloudfront:UpdateOriginAccessControl",
+        "cloudfront:DeleteOriginAccessControl",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:TagResource",
+        "cloudfront:UntagResource"
+      ],
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:origin-access-control/*"
+    },
+    {
+      "Sid": "CloudFrontHeadersPolicyLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateResponseHeadersPolicy",
+        "cloudfront:GetResponseHeadersPolicy",
+        "cloudfront:UpdateResponseHeadersPolicy",
+        "cloudfront:DeleteResponseHeadersPolicy",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:TagResource",
+        "cloudfront:UntagResource"
+      ],
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:response-headers-policy/*"
+    },
+    {
+      "Sid": "CloudFrontCachePolicyLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateCachePolicy",
+        "cloudfront:GetCachePolicy",
+        "cloudfront:UpdateCachePolicy",
+        "cloudfront:DeleteCachePolicy",
+        "cloudfront:ListTagsForResource",
+        "cloudfront:TagResource",
+        "cloudfront:UntagResource"
+      ],
+      "Resource": "arn:aws:cloudfront::${aws:PrincipalAccount}:cache-policy/*"
+    },
+    {
+      "Sid": "LogGroupLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
+        "logs:TagResource",
+        "logs:UntagResource",
+        "logs:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-dev-*"
+    },
+    {
+      "Sid": "LogGroupDescribe",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-dev-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
+        }
+      }
+    },
+    {
+      "Sid": "AlarmLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:ListTagsForResource",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource"
+      ],
+      "Resource": "arn:aws:cloudwatch:ap-south-1:${aws:PrincipalAccount}:alarm:wfa-dev-*"
+    },
+    {
+      "Sid": "CloudWatchReadMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:ListMetrics"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
+        }
+      }
+    },
+    {
+      "Sid": "SnsTopicLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "sns:CreateTopic",
+        "sns:DeleteTopic",
+        "sns:GetTopicAttributes",
+        "sns:SetTopicAttributes",
+        "sns:ListTagsForResource",
+        "sns:TagResource",
+        "sns:UntagResource",
+        "sns:Subscribe",
+        "sns:Unsubscribe",
+        "sns:ListSubscriptionsByTopic",
+        "sns:GetSubscriptionAttributes"
+      ],
+      "Resource": "arn:aws:sns:ap-south-1:${aws:PrincipalAccount}:wfa-dev-*"
+    },
+    {
+      "Sid": "ExecutionRoleCreate",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:TagRole"
+      ],
+      "Resource": "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-*-execution-role",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "ExecutionRoleLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "iam:DeleteRole",
+        "iam:GetRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:UntagRole",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListRoleTags"
+      ],
+      "Resource": "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-*-execution-role",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "PassNamedLambdaExecutionRoles",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": [
+        "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-aggregator-execution-role",
+        "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-health-snapshot-execution-role",
+        "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-api-metrics-execution-role",
+        "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-api-attrition-execution-role",
+        "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-api-org-execution-role"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "lambda.amazonaws.com"
+        }
+      }
+    }
+  ]
+}
