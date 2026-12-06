@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({
+  channel: "chrome",
   headless: true,
   args: ["--no-sandbox", "--disable-dev-shm-usage"]
 });
