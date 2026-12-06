@@ -27,6 +27,18 @@ def test_missing_claims_are_401(payload):
     assert result.value.status_code == 401
 
 
+@pytest.mark.parametrize(
+    "group_claim,expected",
+    [
+        ('["HR_Admin"]', "HR_Admin"),
+        ('["Leadership","HR_Admin"]', "HR_Admin"),
+        ("HR_Admin,Leadership", "HR_Admin"),
+    ],
+)
+def test_string_encoded_group_claims_are_parsed(group_claim, expected):
+    assert require_group(event({"cognito:groups": group_claim})) == expected
+
+
 def test_wrong_group_is_403():
     with pytest.raises(AuthorizationError) as result:
         require_group(event({"cognito:groups": ["Employee"]}))
