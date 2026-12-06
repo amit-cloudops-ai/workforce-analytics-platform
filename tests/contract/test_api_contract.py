@@ -153,20 +153,16 @@ def event_for(path: str, **query: str) -> dict[str, Any]:
     }
 
 
-def invoke(path: str, db: Any, **query: str) -> dict[str, Any]:
+def invoke(path: str, db: Any, *, now: datetime | None = None, **query: str) -> dict[str, Any]:
     event = event_for(path, **query)
     if path.startswith("/metrics/") or path == "/system/health":
-        from unittest.mock import patch
-
+        
         with patch("services.api_metrics.handler.boto3.resource", return_value=db):
             return metrics_handler(event, None)
     if path == "/attrition/top10":
-        from unittest.mock import patch
-
         with patch("services.api_attrition.handler.boto3.resource", return_value=db):
-            return attrition_handler(event, None)
-    from unittest.mock import patch
-
+            with patch("services.api_attrition.handler._now_utc", return_value=now or NOW):
+                return attrition_handler(event, None)
     with patch("services.api_org.handler.boto3.resource", return_value=db):
         return org_handler(event, None)
 
@@ -204,8 +200,6 @@ def test_each_lambda_enforces_group_auth(path, claims, expected_status, fixture_
         if claims is not None
         else {},
     }
-    from unittest.mock import patch
-
     if path.startswith("/metrics/") or path == "/system/health":
         target, handler = "services.api_metrics.handler.boto3.resource", metrics_handler
     elif path == "/attrition/top10":
