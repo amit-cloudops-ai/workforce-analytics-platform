@@ -1,0 +1,38 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteOwnLambdaLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-${aws:PrincipalTag/Env}-api-org:*",
+      "Condition": {
+        "StringEquals": {
+          "aws:PrincipalTag/Project": "workforce-analytics-platform",
+          "aws:PrincipalTag/Env": [
+            "dev",
+            "prod"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadEmployees",
+      "Effect": "Allow",
+      "Action": "dynamodb:Scan",
+      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-employees",
+      "Condition": {
+        "StringEquals": {
+          "aws:PrincipalTag/Project": "workforce-analytics-platform",
+          "aws:PrincipalTag/Env": [
+            "dev",
+            "prod"
+          ]
+        }
+      }
+    }
+  ]
+}
