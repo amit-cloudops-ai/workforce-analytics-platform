@@ -31,7 +31,7 @@ def statements(document):
 class IamPolicyTests(unittest.TestCase):
     def test_all_documents_are_valid_policy_json(self):
         files = sorted(POLICIES.glob("*.json"))
-        self.assertEqual(len(files), 8)
+        self.assertEqual(len(files), 9)
         for path in files:
             with self.subTest(path=path.name):
                 document = json.loads(path.read_text(encoding="utf-8"))
@@ -117,6 +117,21 @@ class IamPolicyTests(unittest.TestCase):
             self.assertEqual(set(pass_role["Resource"]), EXPECTED_LAMBDA_ROLES.intersection(set(pass_role["Resource"])))
             self.assertEqual(len(pass_role["Resource"]), 5)
             self.assertEqual(pass_role["Condition"]["StringEquals"]["iam:PassedToService"], "lambda.amazonaws.com")
+
+    def test_scheduler_role_is_limited_to_the_two_scheduled_lambdas(self):
+        document = load("scheduler-execution.json")
+        statement = statements(document)[0]
+        self.assertEqual(statement["Action"], "lambda:InvokeFunction")
+        self.assertEqual(len(statement["Resource"]), 2)
+        self.assertTrue(all(name in " ".join(statement["Resource"]) for name in ("aggregator", "health-snapshot")))
+        self.assertEqual(statement["Condition"]["StringEquals"]["aws:PrincipalTag/Project"], "workforce-analytics-platform")
+
+    def test_scheduler_passrole_is_separate_and_service_scoped(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            statement = next(item for item in statements(document) if item["Sid"] == "PassNamedSchedulerExecutionRole")
+            self.assertEqual(statement["Resource"], f"arn:aws:iam::${{aws:PrincipalAccount}}:role/wfa-{env}-scheduler-execution-role")
+            self.assertEqual(statement["Condition"]["StringEquals"]["iam:PassedToService"], "scheduler.amazonaws.com")
 
     def test_lambda_policies_are_environment_tag_scoped(self):
         for path in POLICIES.glob("lambda-*.json"):
