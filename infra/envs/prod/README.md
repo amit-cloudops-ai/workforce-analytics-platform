@@ -1,13 +1,19 @@
 # prod environment
 
-Root module for `prod`. Resource prefix: `wfa-prod-`. State: `s3://wfa-tfstate-amit-cloudops-ap-south-1/prod/terraform.tfstate`.
+Root module for `prod`. Resource prefix: `wfa-prod-`. State key:
+`s3://wfa-tfstate-amit-cloudops-ap-south-1/prod/terraform.tfstate`.
 
-Modules are called from `main.tf` (added by issues WFA-003, 008, 017, 018, 023, 032, 034).
-Root **outputs are a contract**: see `docs/02-architecture.md`.
+Root outputs are a stable contract defined in `docs/02-architecture.md`.
+The root module calls interface-only child modules; their outputs intentionally
+remain `null` until the corresponding resource work items implement them.
 
+Safe local validation (does not initialize the remote backend or call AWS APIs):
+
+```bash
+terraform -chdir=infra/envs/prod init -backend=false -input=false
+terraform -chdir=infra/envs/prod validate
+terraform fmt -check -recursive infra
 ```
-terraform -chdir=infra/envs/prod init
-terraform -chdir=infra/envs/prod plan
-```
 
-Deploys run through GitHub Actions (OIDC). Do not `apply` from a laptop except in an emergency, and then note it in the runbook.
+Do not run remote-backend init, plan or apply until WFA-002 is approved and the
+state bucket/OIDC role have been provisioned through the approved bootstrap.

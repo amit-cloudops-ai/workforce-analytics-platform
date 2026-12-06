@@ -1,5 +1,10 @@
 # module: compute
 
-Aggregator Lambda + daily EventBridge Scheduler + IAM per docs/02. Issue: WFA-017.
+Terraform interface for the aggregator and shared health-snapshot Lambda
+functions. Resource implementation is WFA-017; the health-snapshot schedule
+and alarm integration are completed by WFA-025/WFA-034.
 
-Inputs/outputs must follow the outputs contract in docs/02-architecture.md. Resource names: `wfa-<env>-<thing>`.
+Inputs: common project/environment/region/tags, `table_names`, `package_dir`.
+Output: `function_names`, the stable aggregator and health-snapshot names.
+
+This WFA-003 interface module creates no AWS resources.
