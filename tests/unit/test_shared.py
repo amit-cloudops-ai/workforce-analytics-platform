@@ -45,10 +45,30 @@ def test_wrong_group_is_403():
     assert result.value.status_code == 403
 
 
-def test_response_shape_decimal_serialisation_and_no_wildcard_cors():
+def test_response_shape_decimal_serialisation_and_explicit_cors(monkeypatch):
+    monkeypatch.setenv("CORS_ALLOW_ORIGIN", "https://app.example")
+    monkeypatch.setenv(
+        "CORS_ALLOWED_ORIGINS",
+        "https://app.example,http://localhost:4321",
+    )
     success = ok({"integer": Decimal("2.0"), "decimal": Decimal("2.5")})
+    assert set(success) == {"statusCode", "headers", "isBase64Encoded", "body"}
     assert success["statusCode"] == 200
+    assert success["isBase64Encoded"] is False
+    assert success["headers"]["Access-Control-Allow-Origin"] == "https://app.example"
+    assert success["headers"]["Access-Control-Allow-Headers"] == "Authorization,Content-Type"
+    assert success["headers"]["Access-Control-Allow-Methods"] == "GET,OPTIONS"
+    assert success["headers"]["Access-Control-Max-Age"] == "600"
+    assert success["headers"]["Cache-Control"] == "no-store"
+    assert success["headers"]["Vary"] == "Origin"
     assert json.loads(success["body"]) == {"integer": 2, "decimal": 2.5}
     failure = error("forbidden", "No access", 403)
     assert json.loads(failure["body"]) == {"error": {"code": "forbidden", "message": "No access"}}
-    assert failure["headers"].get("Access-Control-Allow-Origin") != "*"
+    assert failure["headers"]["Access-Control-Allow-Origin"] == "https://app.example"
+
+
+def test_cors_does_not_emit_unapproved_origin(monkeypatch):
+    monkeypatch.setenv("CORS_ALLOW_ORIGIN", "https://evil.example")
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "https://app.example")
+    result = ok({"ok": True})
+    assert "Access-Control-Allow-Origin" not in result["headers"]
