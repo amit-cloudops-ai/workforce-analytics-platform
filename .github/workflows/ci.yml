@@ -66,6 +66,65 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+
+  deploy-workflow-security:
+    name: Validate deployment workflow security boundary
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Assert immutable pins, job-scoped OIDC and safe deploy guards
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          source = Path(".github/workflows/deploy.yml").read_text()
+          top_permissions = re.search(
+              r"(?m)^permissions:\n((?:^[ ]{2,}[^\n]*\n)*)", source
+          )
+          assert top_permissions, "top-level permissions block is required"
+          assert "id-token:" not in top_permissions.group(1), (
+              "OIDC must not be granted at workflow scope"
+          )
+
+          deploy_job = re.search(
+              r"(?ms)^  deploy:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)", source
+          )
+          assert deploy_job, "deploy job is missing"
+          assert re.search(r"(?m)^      id-token: write$", deploy_job.group(1)), (
+              "OIDC must be scoped to deploy job"
+          )
+          action_lines = [
+              line.strip() for line in source.splitlines()
+              if line.strip().startswith("- uses: ")
+          ]
+          uses = [line.split("uses: ", 1)[1].split()[0] for line in action_lines]
+          assert uses, "expected deployment actions"
+          for action in uses:
+              _, separator, ref = action.rpartition("@")
+              assert separator and re.fullmatch(r"[0-9a-f]{40}", ref), (
+                  f"action must use a full immutable commit SHA: {action}"
+              )
+          assert "refs/tags/v*" in deploy_job.group(1), (
+              "production must remain restricted to v* tags"
+          )
+          assert 'if: env.TARGET == \'prod\'' in deploy_job.group(1), (
+              "production tag guard is missing"
+          )
+          assert 'if: steps.cfg.outputs.ready == \'true\'' in deploy_job.group(1), (
+              "AWS credential setup must require a configured role"
+          )
+          assert 'if [[ -z "$ROLE" ]]' in deploy_job.group(1), (
+              "missing OIDC role must remain a no-op"
+          )
+          assert any(line.strip().startswith("environment:") and "inputs.environment" in line for line in deploy_job.group(1).splitlines()), (
+              "deployment must retain GitHub Environment protection"
+          )
+          print(f"Deployment workflow policy checks passed ({len(uses)} pinned actions).")
+          PY
+
   security-policy:
     runs-on: ubuntu-latest
     steps:
