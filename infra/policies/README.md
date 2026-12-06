@@ -25,15 +25,16 @@ Each Lambda function has its own policy document. Execution roles must carry `Pr
 | `lambda-api-metrics.json` | query analytics | — |
 | `lambda-api-attrition.json` | query attrition_risk and analytics | — |
 | `lambda-api-org.json` | scan employees | — |
+| `scheduler-execution.json` | invoke only the aggregator and health-snapshot Lambdas | — |
 
-All Lambda policies grant only CreateLogStream and PutLogEvents on their own named log group. No Lambda policy grants broad DynamoDB, IAM, S3, Secrets Manager, KMS or network permissions.
+All Lambda policies grant only CreateLogStream and PutLogEvents on their own named log group. The separate `wfa-<env>-scheduler-execution-role` is passed only to `scheduler.amazonaws.com` and can invoke only the aggregator and health-snapshot functions. It is not a Lambda execution role and is intentionally kept in its own policy. No function policy grants broad DynamoDB, IAM, S3, Secrets Manager, KMS or network permissions.
 
 ## Deliberately narrow wildcard cases
 
 - `sts:GetCallerIdentity` uses Resource `*` because STS does not support resource-level scoping for this action; no other STS action is granted.
 - CloudWatch `DescribeAlarms` / `ListMetrics` and the health-snapshot `GetMetricData` use Resource `*` because the APIs do not support resource-level authorization; each is restricted to `ap-south-1` and (for Lambda) the expected principal tags.
 - Cognito `CreateUserPool` and CloudFront `CreateDistribution` use Resource `*` for creation-time authorization; both require the project/environment request tags, and Cognito is region restricted.
-- Every other wildcard in a resource ARN is scoped to the WFA environment/function naming convention. IAM PassRole is limited to the five exact Lambda execution-role ARNs and requires `iam:PassedToService=lambda.amazonaws.com`.
+- Every other wildcard in a resource ARN is scoped to the WFA environment/function naming convention. IAM PassRole is split into two exact-name statements: the five Lambda execution roles require `iam:PassedToService=lambda.amazonaws.com`; the single scheduler execution role requires `iam:PassedToService=scheduler.amazonaws.com`.
 
 ## Important release gate
 
