@@ -189,6 +189,30 @@ class IamPolicyTests(unittest.TestCase):
             self.assertEqual(statement["Condition"]["StringEquals"]["s3:LocationConstraint"], "ap-south-1")
             self.assertIn(f"wfa-{env}-", statement["Resource"])
 
+    def test_supported_resource_creation_requires_project_environment_tags(self):
+        create_sids = {
+            "DynamoDBCreateTable",
+            "LambdaCreateFunction",
+            "SchedulerCreateSchedule",
+            "SchedulerCreateGroup",
+            "SnsCreateTopic",
+            "LogGroupCreate",
+            "ApiGatewayCreate",
+            "CognitoCreatePool",
+            "CloudFrontCreateDistribution",
+            "ExecutionRoleCreate",
+        }
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            by_sid = {item["Sid"]: item for item in statements(document)}
+            for sid in create_sids:
+                condition = by_sid[sid]["Condition"]["StringEquals"]
+                self.assertEqual(
+                    condition["aws:RequestTag/Project"],
+                    "workforce-analytics-platform",
+                )
+                self.assertEqual(condition["aws:RequestTag/Env"], env)
+
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
