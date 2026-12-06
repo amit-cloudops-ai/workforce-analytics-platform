@@ -64,19 +64,19 @@ def test_cycles_are_broken_with_warning():
     assert any("Cycle" in warning for warning in result["warnings"])
 
 
-def test_depth_limit_omits_all_nodes_beyond_fifteen_edges():
+def test_depth_limit_omits_nodes_beyond_six_edges():
     rows = [
         employee(f"E{i:02d}", f"Person {i}", None if i == 0 else f"E{i-1:02d}")
         for i in range(18)
     ]
-    result = build_org_tree(rows, max_depth=15)
+    result = build_org_tree(rows, max_depth=6)
     included = flatten(result["root"])
-    assert len(included) == 16
-    assert "E15" in included
-    assert "E16" not in included
+    assert len(included) == 7
+    assert "E06" in included
+    assert "E07" not in included
     assert "E17" not in included
-    assert result["employee_count"] == 16
-    assert any("Depth limit 15" in warning for warning in result["warnings"])
+    assert result["employee_count"] == 7
+    assert any("Depth limit 6" in warning for warning in result["warnings"])
 
 
 def test_duplicate_ids_and_absent_root_fail_closed():
