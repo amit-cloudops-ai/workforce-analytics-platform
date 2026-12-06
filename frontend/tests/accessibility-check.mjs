@@ -29,7 +29,7 @@ assert.match(app, /id="main-content"/);
 assert.match(app, /aria-current=/);
 assert.match(accessibility, /sidebar\.inert = !open/);
 assert.match(accessibility, /event\.key !== "Escape"/);
-assert.match(accessibility, /setAttribute\\("aria-label", label\\)/);
+assert.match(accessibility, /setAttribute\("aria-label", label\)/);
 assert.match(attrition, /aria-sort=/);
 assert.match(attrition, /<caption/);
 assert.match(org, /attr\("role", "button"\)/);
