@@ -3,6 +3,7 @@ const DEFAULT_CONFIG = Object.freeze({
   cognitoDomain: "",
   clientId: "",
   userPoolId: "",
+  region: "ap-south-1",
   redirectUri: window.location.origin + window.location.pathname,
   logoutUri: window.location.origin + window.location.pathname,
   scopes: ["openid", "email", "profile"],
