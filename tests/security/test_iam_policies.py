@@ -125,6 +125,7 @@ class IamPolicyTests(unittest.TestCase):
         self.assertEqual(len(statement["Resource"]), 2)
         self.assertTrue(all(name in " ".join(statement["Resource"]) for name in ("aggregator", "health-snapshot")))
         self.assertEqual(statement["Condition"]["StringEquals"]["aws:PrincipalTag/Project"], "workforce-analytics-platform")
+        self.assertEqual(statement["Condition"]["StringEquals"]["aws:PrincipalTag/Env"], ["dev", "prod"])
 
     def test_scheduler_passrole_is_separate_and_service_scoped(self):
         for env in ("dev", "prod"):
