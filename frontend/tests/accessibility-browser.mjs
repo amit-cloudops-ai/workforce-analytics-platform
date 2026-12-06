@@ -34,6 +34,24 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#sidebar")?.getAttribute("aria-hidden") === "false"
   );
+  const drawerDiagnostic = await page.evaluate(() => {
+    const sidebar = document.querySelector("#sidebar");
+    const first = sidebar?.querySelector("button[data-tab]");
+    return {
+      viewport: window.innerWidth,
+      mobile: window.matchMedia("(max-width: 760px)").matches,
+      className: sidebar?.className,
+      inert: sidebar?.inert,
+      ariaHidden: sidebar?.getAttribute("aria-hidden"),
+      firstExists: Boolean(first),
+      firstTabIndex: first?.tabIndex,
+      firstVisibility: first ? getComputedStyle(first).visibility : null,
+      firstDisplay: first ? getComputedStyle(first).display : null,
+      firstRect: first ? first.getBoundingClientRect().toJSON() : null,
+      activeElement: document.activeElement?.outerHTML
+    };
+  });
+  console.log("WFA drawer focus diagnostic:", JSON.stringify(drawerDiagnostic));
   await page.waitForFunction(() => document.querySelector("#sidebar")?.contains(document.activeElement));
   assert.equal(await menu.getAttribute("aria-expanded"), "true");
   assert.equal(
