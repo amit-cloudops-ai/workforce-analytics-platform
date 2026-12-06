@@ -38,14 +38,14 @@ These are planning boundaries, not staffing assignments. The project lead owns i
 
 ## Current execution
 
-- **Phase 0 — Repository governance:** blocked. WFA-001 / issue #2 requires an active `protect-main` ruleset, protected `dev`/`prod` environments, security scanning controls and evidence screenshots. Current `main` is not protected.
+- **Phase 0 — Repository governance:** blocked only on owner-side GitHub settings/evidence. WFA-001 / issue #2 records the project-lead-approved single-maintainer exception: Amit is the sole approver; no external reviewer is required. `main` is not protected yet; environments, secret scanning and push protection remain unverified.
 - **Phase 1 — Product specification:** complete per roadmap. Schemas/fixtures (#1), six API mocks (#42), approved Executive Signal direction (#43), and contract clarifications/ADR-0010 (#45) are merged.
 - **Phase 2 — Data layer:** complete per roadmap. WFA-009 seed generator (#52) and WFA-010 schema/integrity/Moto tests (#60) are merged. The deterministic local-only dataset contains 94 employees, 166 leave records and 300 recruitment events; its SHA-256 is `5c8a43ff130332e78bdd3956528b1aab169e0f84162a8cbcc9c89b324084c9b3`.
 - **Phase 3 — Analytics:** complete per roadmap. WFA-011–WFA-016 are merged in PRs #68–#73: headcount, leave utilisation, recruitment funnel, documented attrition scoring, 12-month aggregator, bounded retries, EMF and golden regressions.
 - **Phase 4 — Backend APIs:** complete per roadmap. PR #77 merged the shared auth/HTTP runtime and six read-only API routes with Cognito group-authorization checks and contract tests.
 - **Phase 5 — Frontend/dashboard:** complete per roadmap. PRs #78–#83 merged the Executive Signal SPA, Cognito PKCE client path, charts, attrition review, D3 organisation chart, system-health view and mock mode. Live Cognito/hosting remain infrastructure-dependent.
-- **Phase 6 — Testing/security/reliability:** in review, not closed. PR #86 (WFA-033), #92 (WFA-003), #93 (WFA-035) have successful current-head CI jobs, but remain open and have no formal approval. WFA-001 is still a dependency; PR #92 is interface-only, and no live AWS plan was run.
-- **Phase 7 — GitHub release readiness:** blocked/not approved. WFA-046 / issue #94 prepares the evidence pack. The report cannot be approved until WFA-001 and Phase 6 gates are closed.
-- **Phases 8–11:** deferred in order. AWS account/cost readiness, concrete Terraform resources, OIDC deployment, live smoke tests, game day and v1.0.0 production release have not started.
+- **Phase 6 — Testing/security/reliability:** complete on `main`. PRs #86 (WFA-033), #92 (WFA-003), #93 (WFA-035), #97 (WFA-047), #99 (WFA-048) and #103 (WFA-050) are merged; their issues are closed. Main CI #47621209162 passed 165 tests, 14 IAM policy tests, Checkov, pip-audit, Bandit, Gitleaks, Playwright/Lighthouse and Terraform fmt/validation. Terraform remains interface-only; no AWS plan ran.
+- **Phase 7 — GitHub release readiness:** project-lead approved on 2026-12-06; administrative gate pending. WFA-046 / issue #94 contains the refreshed evidence pack. Only WFA-001 settings, metadata sync and screenshots remain before Phase 7 can be administratively closed.
+- **Phases 8–11:** deferred in order. AWS account/cost readiness, concrete Terraform resources, OIDC roles/deployment, live smoke tests, game day and v1.0.0 production release have not started.
 
 **AWS status:** no AWS resources have been provisioned as part of the GitHub-first Phase 7 work. The production Definition of Done remains unverified.
