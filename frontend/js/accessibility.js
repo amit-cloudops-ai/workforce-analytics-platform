@@ -8,7 +8,10 @@ function focusFirstNavigationItem() {
     if (!mobileViewport.matches || !sidebar?.classList.contains("is-open")) return;
     sidebar.inert = false;
     sidebar.setAttribute("aria-hidden", "false");
-    sidebar.querySelector("button[data-tab]")?.focus({ preventScroll: true });
+    const firstNavigationItem = sidebar.querySelector("button[data-tab]");
+    console.log("WFA mobile focus attempt", { hasTarget: Boolean(firstNavigationItem), inert: sidebar.inert, visibility: getComputedStyle(sidebar).visibility });
+    firstNavigationItem?.focus({ preventScroll: true });
+    console.log("WFA mobile focus result", document.activeElement === firstNavigationItem);
   }, 0);
 }
 
