@@ -7,6 +7,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import boto3
 import pytest
@@ -155,16 +156,22 @@ def event_for(path: str, **query: str) -> dict[str, Any]:
 
 def invoke(path: str, db: Any, *, now: datetime | None = None, **query: str) -> dict[str, Any]:
     event = event_for(path, **query)
+    fixed = now or NOW
     if path.startswith("/metrics/") or path == "/system/health":
-        
         with patch("services.api_metrics.handler.boto3.resource", return_value=db):
-            return metrics_handler(event, None)
+            with patch("services.api_metrics.handler._utc_now", return_value=fixed):
+                return metrics_handler(event, None)
     if path == "/attrition/top10":
         with patch("services.api_attrition.handler.boto3.resource", return_value=db):
-            with patch("services.api_attrition.handler._now_utc", return_value=now or NOW):
+            with patch("services.api_attrition.handler._now_utc", return_value=fixed):
                 with patch("services.api_attrition.handler._response") as response:
                     from services.api_attrition.handler import _response as real_response
-                    response.side_effect = lambda: real_response(dynamodb=db, now=now or NOW, period="2026-11")
+
+                    response.side_effect = lambda: real_response(
+                        dynamodb=db,
+                        now=fixed,
+                        period="2026-11",
+                    )
                     return attrition_handler(event, None)
     with patch("services.api_org.handler.boto3.resource", return_value=db):
         return org_handler(event, None)
@@ -175,6 +182,20 @@ def test_openapi_route_addition_without_route_test_fails_closed():
         path for path, methods in SPEC["paths"].items() if "get" in methods
     }
     assert declared == set(ROUTES)
+
+
+def test_required_phase4_implementation_surfaces_exist():
+    required = [
+        ROOT / "services/shared/auth.py",
+        ROOT / "services/shared/http.py",
+        ROOT / "services/api_metrics/handler.py",
+        ROOT / "services/api_attrition/handler.py",
+        ROOT / "services/api_org/handler.py",
+        ROOT / "tests/unit/test_shared.py",
+        ROOT / "tests/unit/test_org_tree.py",
+        ROOT / "tests/contract/test_api_contract.py",
+    ]
+    assert all(path.is_file() and path.stat().st_size > 0 for path in required)
 
 
 @pytest.mark.parametrize("path,schema_name", ROUTES.items())
@@ -210,7 +231,14 @@ def test_each_lambda_enforces_group_auth(path, claims, expected_status, fixture_
     else:
         target, handler = "services.api_org.handler.boto3.resource", org_handler
     with patch(target, return_value=fixture_tables):
-        result = handler(event, None)
+        with patch(
+            "services.api_metrics.handler._utc_now",
+            return_value=NOW,
+        ) if handler is metrics_handler else patch(
+            "services.api_attrition.handler._now_utc",
+            return_value=NOW,
+        ) if handler is attrition_handler else patch("builtins.id"):
+            result = handler(event, None)
     assert result["statusCode"] == expected_status
 
 
@@ -285,8 +313,6 @@ def test_attrition_ties_sort_by_employee_id_and_limit_to_ten(fixture_tables):
 
 
 def test_unexpected_database_error_returns_generic_500(monkeypatch):
-    from unittest.mock import patch
-
     monkeypatch.setenv("ANALYTICS_TABLE", "wfa-dev-analytics")
     with patch(
         "services.api_metrics.handler.boto3.resource",
