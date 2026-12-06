@@ -205,6 +205,8 @@ function searchEmployee() {
     String(node.employee_id || "").toLocaleLowerCase().includes(query)
   );
   if (!path) {
+    selectedId = null;
+    updateTree();
     if (status) status.textContent = "No employee matched “" + input.value + "”.";
     return;
   }
@@ -220,6 +222,7 @@ function searchEmployee() {
   const match = visibleNodes().find(node => node.data.employee_id === selectedId);
   if (status) status.textContent = "Showing " + match.data.name + " · " + match.data.title + ".";
   focusNode(match);
+  svg.selectAll(".org-node").filter(item => item.data.employee_id === selectedId).node()?.focus({ preventScroll: true });
 }
 
 function mount(data) {
@@ -254,7 +257,7 @@ function mount(data) {
     '</div>' +
     '<p id="org-search-status" class="org-search-status" aria-live="polite">Search by employee name or ID. Select a node to expand or collapse its reports.</p>' +
     '<div id="org-warnings" class="org-warnings" aria-live="polite"></div>' +
-    '<div class="org-canvas-wrap"><svg id="org-svg" role="img" aria-label="Interactive organisation hierarchy. Use the controls to search, expand, collapse, zoom and pan."></svg></div>' +
+    '<div class="org-canvas-wrap"><svg id="org-svg" role="group" aria-label="Interactive organisation hierarchy. Use the controls to search, expand, collapse, zoom and pan."></svg></div>' +
     '<div class="org-legend"><span><i></i> Reporting line</span><span>Click or press Enter on a person to expand or collapse their direct reports</span></div>';
   renderWarnings(data.data.warnings);
   svg = window.d3.select("#org-svg");
