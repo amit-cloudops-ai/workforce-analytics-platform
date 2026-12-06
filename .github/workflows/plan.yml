@@ -1,22 +1,86 @@
 name: terraform-plan
 
-# Read-only plan on pull requests that touch infra, so reviewers can see
-# exactly what will change. Needs the optional plan role (docs/09, step 6).
+# Read-only plan on same-repository pull requests that touch infra.
+# Fork PRs are checked by policy-check but never receive OIDC permissions.
 on:
   pull_request:
-    paths: ["infra/**", "services/**", "scripts/package.sh"]
+    paths: ["infra/**", "services/**", "scripts/package.sh", ".github/workflows/plan.yml"]
 
+# Least privilege for the default event context. OIDC is granted only to
+# the guarded same-repository plan job below.
 permissions:
-  id-token: write
   contents: read
 
+concurrency:
+  group: terraform-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
-  plan:
+  policy-check:
+    name: Validate plan workflow security boundary
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Assert fork guard, OIDC scope and immutable action pins
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          source = Path(".github/workflows/plan.yml").read_text()
+          top_permissions = re.search(
+              r"(?m)^permissions:\n((?:^[ ]{2,}[^\n]*\n)*)", source
+          )
+          assert top_permissions, "top-level permissions block is required"
+          assert "id-token:" not in top_permissions.group(1), (
+              "OIDC permission must not be granted at workflow scope"
+          )
+
+          plan_job = re.search(
+              r"(?ms)^  plan:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)", source
+          )
+          assert plan_job, "plan job is missing"
+          assert "github.event.pull_request.head.repo.full_name == github.repository" in plan_job.group(1), (
+              "plan job must be restricted to same-repository PRs"
+          )
+          assert re.search(r"(?m)^      id-token: write$", plan_job.group(1)), (
+              "OIDC permission must be scoped to the guarded plan job"
+          )
+          assert "if: steps.cfg.outputs.ready == 'true'" in plan_job.group(1), (
+              "credential setup must remain conditional on the configured plan role"
+          )
+          assert 'if: steps.cfg.outputs.ready == \'true\'' in plan_job.group(1)
+
+          action_lines = [line.strip() for line in source.splitlines() if line.strip().startswith("- uses: ")]
+          uses = [line.split("uses: ", 1)[1].split()[0] for line in action_lines]
+          assert uses, "expected pinned actions"
+          for action in uses:
+              name, separator, ref = action.rpartition("@")
+              assert separator and re.fullmatch(r"[0-9a-f]{40}", ref), (
+                  f"action must use a full immutable commit SHA: {action}"
+              )
+          assert "if [[ -z \"$ROLE\"" in plan_job.group(1), (
+              "missing plan role must remain a safe no-op"
+          )
+          print(f"Plan workflow policy checks passed ({len(uses)} pinned actions).")
+          PY
+
+  plan:
+    # pull_request (not pull_request_target) plus this guard ensures fork code
+    # cannot enter a job with id-token: write.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     env:
       ROLE: ${{ vars.AWS_ROLE_ARN_PLAN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check configuration
         id: cfg
         run: |
@@ -26,12 +90,12 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         if: steps.cfg.outputs.ready == 'true'
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN_PLAN }}
           aws-region: ap-south-1
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         if: steps.cfg.outputs.ready == 'true'
         with:
           terraform_version: "1.10.5"

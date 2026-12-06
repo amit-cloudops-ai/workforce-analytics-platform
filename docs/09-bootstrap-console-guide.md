@@ -90,3 +90,13 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 8. WFA-043 and WFA-044 are merged. Run the WFA-043 sync script in dry-run mode, review the proposed 12 milestones/required labels, then apply it. The labels endpoint currently exposes only GitHub's default labels; no custom WFA labels are present.
 
 **Status: BLOCKED / NOT COMPLETE.** The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
+## WFA-047 — Terraform plan workflow fork boundary (Phase 6)
+
+The plan workflow now has two separate jobs:
+
+- `policy-check` runs with `contents: read` only. It checks the fork guard, permission placement, missing-role no-op and full immutable commit pins. It can run for fork PRs because it does not receive OIDC permissions.
+- `plan` is guarded by `github.event.pull_request.head.repo.full_name == github.repository`. Only that same-repository job receives `id-token: write`, at job scope. It skips credential setup and Terraform plan while `AWS_ROLE_ARN_PLAN` is unset.
+
+All third-party actions in `.github/workflows/plan.yml` are pinned to full commit SHAs. The plan role remains optional and is not configured in Phase 6. Do not create roles, set role variables, initialise remote state or run a plan until the Phase 8/9 gates permit it.
+
+**Verification boundary:** CI's workflow-policy job proves the static guard and pinning contract. It does not prove the live AWS OIDC trust policy; that is verified when the optional role is created in Phase 8.
