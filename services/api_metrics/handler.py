@@ -36,9 +36,37 @@ def _iso(value: datetime) -> str:
     return value.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def _query_all(table: Any, metric_name: str, *, descending: bool = False) -> list[dict[str, Any]]:
+def _month_index(value: str) -> int:
+    if not isinstance(value, str) or MONTH_RE.fullmatch(value) is None:
+        raise ValueError("month must be a valid YYYY-MM calendar month")
+    year, month = (int(part) for part in value.split("-"))
+    return year * 12 + month - 1
+
+
+def _month_key(index: int) -> str:
+    return f"{index // 12:04d}-{(index % 12) + 1:02d}"
+
+
+def _query_series(
+    table: Any,
+    metric_name: str,
+    *,
+    start: str | None = None,
+    end: str | None = None,
+    descending: bool = False,
+) -> list[dict[str, Any]]:
+    condition = Key("metric_name").eq(metric_name)
+    if start is not None and end is not None:
+        condition = condition & Key("date").between(start, end)
+    elif start is not None:
+        condition = condition & Key("date").gte(start)
+    elif end is not None:
+        condition = condition & Key("date").lte(end)
     rows: list[dict[str, Any]] = []
-    request: dict[str, Any] = {"KeyConditionExpression": Key("metric_name").eq(metric_name), "ScanIndexForward": not descending}
+    request: dict[str, Any] = {
+        "KeyConditionExpression": condition,
+        "ScanIndexForward": not descending,
+    }
     while True:
         result = table.query(**request)
         rows.extend(result.get("Items", []))
@@ -51,56 +79,79 @@ def _query_all(table: Any, metric_name: str, *, descending: bool = False) -> lis
 def _latest_month(table: Any) -> str:
     candidates: list[str] = []
     for slug, _ in DEPARTMENTS:
-        rows = _query_all(table, f"headcount_{slug}", descending=True)
+        rows = _query_series(table, f"headcount_{slug}", descending=True)
         if rows:
-            candidates.append(str(rows[0]["date"]))
+            candidates.append(str(rows[-1 if rows[0].get("date") > rows[-1].get("date") else 0]["date"]))
     if candidates:
         return max(candidates)
-    rows = _query_all(table, "funnel_received", descending=True)
-    return str(rows[0]["date"]) if rows else datetime.now(UTC).strftime("%Y-%m")
+    rows = _query_series(table, "funnel_received", descending=True)
+    if rows:
+        return max(str(row["date"]) for row in rows)
+    raise ValueError("No analytics month is available")
 
 
 def _month_param(params: dict[str, Any]) -> tuple[str | None, dict[str, Any] | None]:
     value = params.get("month")
     if value is None or value == "":
         return None, None
-    if not isinstance(value, str) or MONTH_RE.fullmatch(value) is None:
+    try:
+        _month_index(value)
+    except (TypeError, ValueError):
         return None, error("bad_request", "month must be a valid YYYY-MM calendar month", 400)
     return value, None
 
 
-def _metrics_handler(event: dict[str, Any], *, dynamodb: Any | None = None, now: datetime | None = None) -> dict[str, Any]:
+def _months_param(params: dict[str, Any]) -> tuple[int | None, dict[str, Any] | None]:
+    raw = params.get("months", "12")
+    if isinstance(raw, bool):
+        return None, error("bad_request", "months must be an integer between 1 and 12", 400)
+    try:
+        count = int(raw)
+    except (TypeError, ValueError):
+        return None, error("bad_request", "months must be an integer between 1 and 12", 400)
+    if str(count) != str(raw) or not 1 <= count <= 12:
+        return None, error("bad_request", "months must be an integer between 1 and 12", 400)
+    return count, None
+
+
+def _metrics_handler(
+    event: dict[str, Any],
+    *,
+    dynamodb: Any | None = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
     params = event.get("queryStringParameters") or {}
     if not isinstance(params, dict):
-        params = {}
+        return error("bad_request", "Query parameters must be an object", 400)
     path = str(event.get("rawPath") or event.get("path") or "").rstrip("/")
+    current = now or _utc_now()
+    if current.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    generated = _iso(current)
     resource = dynamodb if dynamodb is not None else boto3.resource("dynamodb")
     table = resource.Table(os.environ.get("ANALYTICS_TABLE", "wfa-dev-analytics"))
-    current = now or _utc_now()
-    generated = _iso(current)
 
     if path.endswith("/metrics/headcount"):
-        raw_count = params.get("months", "12")
-        try:
-            count = int(raw_count)
-        except (TypeError, ValueError):
-            return error("bad_request", "months must be an integer between 1 and 12", 400)
-        if str(count) != str(raw_count) or not 1 <= count <= 12:
-            return error("bad_request", "months must be an integer between 1 and 12", 400)
+        count, invalid = _months_param(params)
+        if invalid:
+            return invalid
         latest = _latest_month(table)
-        year, month = (int(part) for part in latest.split("-"))
-        index = year * 12 + month - 1
-        months = [f"{(index - offset) // 12:04d}-{((index - offset) % 12) + 1:02d}" for offset in range(count - 1, -1, -1)]
+        end_index = _month_index(latest)
+        months = [_month_key(index) for index in range(end_index - count + 1, end_index + 1)]
+        start, end = months[0], months[-1]
         series: dict[str, dict[str, int]] = {}
         for slug, _ in DEPARTMENTS:
             for metric in (f"headcount_{slug}", f"hires_{slug}", f"departures_{slug}"):
-                series[metric] = {str(row["date"]): int(row.get("value", 0)) for row in _query_all(table, metric)}
-        totals = {}
+                values = _query_series(table, metric, start=start, end=end)
+                series[metric] = {str(row["date"]): int(row.get("value", 0)) for row in values}
+        totals: dict[str, list[int]] = {}
         for metric in ("headcount_total", "hires_total", "departures_total"):
-            values = {str(row["date"]): int(row.get("value", 0)) for row in _query_all(table, metric)}
-            totals[metric.removesuffix("_total")] = [values.get(key, 0) for key in months]
+            values = _query_series(table, metric, start=start, end=end)
+            by_month = {str(row["date"]): int(row.get("value", 0)) for row in values}
+            totals[metric.removesuffix("_total")] = [by_month.get(key, 0) for key in months]
         departments = [{
-            "slug": slug, "name": label,
+            "slug": slug,
+            "name": label,
             "headcount": [series[f"headcount_{slug}"].get(key, 0) for key in months],
             "hires": [series[f"hires_{slug}"].get(key, 0) for key in months],
             "departures": [series[f"departures_{slug}"].get(key, 0) for key in months],
@@ -114,11 +165,14 @@ def _metrics_handler(event: dict[str, Any], *, dynamodb: Any | None = None, now:
         selected = selected or _latest_month(table)
         departments = []
         for slug, label in DEPARTMENTS:
-            current_rows = _query_all(table, f"leave_util_{slug}")
-            average_rows = _query_all(table, f"leave_util_3mo_avg_{slug}")
-            current_values = {str(row["date"]): float(row.get("value", 0)) for row in current_rows}
-            average_values = {str(row["date"]): float(row.get("value", 0)) for row in average_rows}
-            departments.append({"slug": slug, "name": label, "utilisation_pct": current_values.get(selected, 0.0), "three_month_avg_pct": average_values.get(selected, 0.0)})
+            current_rows = _query_series(table, f"leave_util_{slug}", start=selected, end=selected)
+            average_rows = _query_series(table, f"leave_util_3mo_avg_{slug}", start=selected, end=selected)
+            departments.append({
+                "slug": slug,
+                "name": label,
+                "utilisation_pct": float(current_rows[0].get("value", 0)) if current_rows else 0.0,
+                "three_month_avg_pct": float(average_rows[0].get("value", 0)) if average_rows else 0.0,
+            })
         return ok({"month": selected, "departments": departments, "generated_at": generated})
 
     if path.endswith("/metrics/funnel"):
@@ -129,18 +183,26 @@ def _metrics_handler(event: dict[str, Any], *, dynamodb: Any | None = None, now:
         stages = []
         previous: int | None = None
         for stage in STAGES:
-            rows = _query_all(table, f"funnel_{stage}")
-            value = next((int(row.get("value", 0)) for row in rows if row.get("date") == selected), 0)
-            conversion = 100.0 if previous is None else (round(value * 100 / previous, 1) if previous else 0.0)
-            stages.append({"stage": stage, "count": value, "conversion_from_previous_pct": conversion})
+            rows = _query_series(table, f"funnel_{stage}", start=selected, end=selected)
+            value = int(rows[0].get("value", 0)) if rows else 0
+            conversion = 100.0 if previous is None else (
+                round(value * 100 / previous, 1) if previous else 0.0
+            )
+            stages.append({
+                "stage": stage,
+                "count": value,
+                "conversion_from_previous_pct": conversion,
+            })
             previous = value
         return ok({"month": selected, "stages": stages, "generated_at": generated})
 
     if path.endswith("/system/health"):
         cutoff = current - timedelta(minutes=60)
         series: dict[str, dict[str, Any]] = {}
+        start = cutoff.strftime("%Y-%m-%dT%H:%MZ")
+        end = current.strftime("%Y-%m-%dT%H:%MZ")
         for metric in ("sys_api_requests", "sys_api_5xx", "sys_lambda_errors"):
-            rows = _query_all(table, metric)
+            rows = _query_series(table, metric, start=start, end=end)
             points = []
             for row in rows:
                 try:
@@ -151,15 +213,28 @@ def _metrics_handler(event: dict[str, Any], *, dynamodb: Any | None = None, now:
                     points.append({"ts": _iso(timestamp), "value": float(row.get("value", 0))})
             points.sort(key=lambda point: point["ts"])
             series[metric] = {"points": points, "total": sum(point["value"] for point in points)}
-        success_rows = _query_all(table, "sys_aggregator_last_success", descending=True)
+        success_rows = _query_series(
+            table, "sys_aggregator_last_success", descending=True
+        )
         if success_rows:
-            epoch = int(success_rows[0].get("value", 0))
+            latest_success = max(success_rows, key=lambda row: str(row.get("date", "")))
+            epoch = int(latest_success.get("value", 0))
             last_success = datetime.fromtimestamp(epoch, UTC)
             age = (current - last_success).total_seconds()
-            aggregator = {"status": "ok" if 0 <= age < 26 * 3600 else "stale", "last_success_at": _iso(last_success)}
+            aggregator = {
+                "status": "ok" if 0 <= age < 26 * 3600 else "stale",
+                "last_success_at": _iso(last_success),
+            }
         else:
             aggregator = {"status": "unknown"}
-        return ok({"window_minutes": 60, "api_requests": series["sys_api_requests"], "api_5xx": series["sys_api_5xx"], "lambda_errors": series["sys_lambda_errors"], "aggregator": aggregator, "generated_at": generated})
+        return ok({
+            "window_minutes": 60,
+            "api_requests": series["sys_api_requests"],
+            "api_5xx": series["sys_api_5xx"],
+            "lambda_errors": series["sys_lambda_errors"],
+            "aggregator": aggregator,
+            "generated_at": generated,
+        })
     return error("not_found", "Route not found", 404)
 
 
