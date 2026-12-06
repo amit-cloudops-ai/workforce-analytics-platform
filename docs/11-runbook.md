@@ -1,8 +1,9 @@
 # 11. Runbook
 
-Console-first steps (region **ap-south-1** unless stated). Fill/extend as the system is built; Workstream A owns this file.
+Operational reference for the intended AWS deployment in **ap-south-1**. The console paths and procedures below describe the target environment; they are not evidence that AWS resources have been provisioned or that production operations have been tested. Phase 11 must execute the game day and attach evidence before this runbook is considered operationally verified.
 
 ## Where to look
+
 | Need | Console path |
 |---|---|
 | Is the aggregator running? | CloudWatch → Log groups → `/aws/lambda/wfa-prod-aggregator` |
@@ -14,19 +15,22 @@ Console-first steps (region **ap-south-1** unless stated). Fill/extend as the sy
 | Users and groups | Cognito → User pools → `wfa-prod-users` |
 
 ## Alerts and first response
+
 | Alarm | Meaning | First steps |
 |---|---|---|
-| `aggregator-no-success-26h` | Daily job missed | Check EventBridge Scheduler target, Lambda logs; run Lambda manually with test event `{}`; check DynamoDB throttling |
-| `lambda-errors-<fn>` | A function errored | Open its log group, read stack trace, roll back via previous tag if caused by a deploy |
-| `api-5xx` | Server errors | Check the same Lambda's logs; check DynamoDB `ThrottledRequests` |
-| Budget alert | Spend appeared | Billing → Cost Explorer → group by service; delete the offender; see doc 08 |
+| `aggregator-no-success-26h` | Daily job missed | Check EventBridge Scheduler target and Lambda logs; inspect DynamoDB throttling; use the approved recovery procedure once Phase 11 has validated it |
+| `lambda-errors-<fn>` | A function errored | Open its log group and inspect the stack trace; if caused by a release, roll back using the previous approved version tag |
+| `api-5xx` | Server errors | Check the API Lambda logs and DynamoDB throttling metrics |
+| Budget alert | Spend appeared | Pause further deployment changes; use Billing/Cost Explorer to identify the service and follow the reviewed cleanup procedure. Do not delete stateful resources as an ad hoc response |
 
 ## Common tasks
-- **Re-run aggregation now:** Lambda → `wfa-<env>-aggregator` → Test → event `{}` (or `{"as_of":"2026-11-27"}`).
-- **Add a dashboard user:** Cognito → user pool → Users → Create user → then Groups → add to `HR_Admin` or `Leadership`.
-- **Re-seed data:** run `make seed ENV=dev` (idempotent).
-- **Roll back prod:** Actions → deploy → Run workflow → env `prod`, ref = previous tag.
-- **Stop paying attention to dev:** `terraform -chdir=infra/envs/dev destroy` (state bucket and OIDC provider stay).
 
-## Disaster notes
-All data is derived from seeded source tables and can be recreated by `make seed` + running the aggregator. There are no backups to restore, by design (dummy data, free tier).
+- **Generate the deterministic synthetic dataset locally:** run `make seed`. This invokes `python data/seed.py --dry-run`, prints a local summary and checksum, and makes no AWS calls or DynamoDB writes. It is not a deployed reseed operation.
+- **Re-run aggregation after deployment:** Lambda → `wfa-<env>-aggregator` → Test → event `{}` (or an approved `as_of` date). Use only after the deployed handler and environment have been verified.
+- **Add a dashboard user after Cognito deployment:** Cognito → user pool → Users → Create user; then Groups → add the user to `HR_Admin` or `Leadership`.
+- **Roll back production after deployment:** Actions → deploy → Run workflow → choose `prod`; select a previously approved `v*` tag in “Use workflow from”. The `prod` GitHub Environment must require the project lead's manual approval. This procedure is not executable until Phase 8–10 OIDC and environment setup is complete.
+- **Clean up dev:** do not run `terraform destroy` ad hoc. Use only a reviewed Phase 9 cleanup plan and an approved Terraform plan. Preserve the Terraform state bucket/state and do not delete stateful resources without explicit, resource-specific approval.
+
+## Disaster recovery and reseeding
+
+The source dataset is synthetic and deterministic. `make seed` regenerates a local dataset only; it does not restore deployed DynamoDB tables. The deployed reseed, aggregation replay and recovery procedure must be implemented with the Phase 9 resources and exercised in the Phase 11 game day. There are no backups/PITR in the v1 cost design, so recovery depends on the approved deterministic reseed and aggregation process. Until that process is implemented and tested, recovery is **not verified** and this runbook must not be represented as production-tested.
