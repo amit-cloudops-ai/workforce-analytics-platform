@@ -22,7 +22,7 @@ Use one execution policy per Lambda function. The aggregator reads the source ta
 
 EventBridge Scheduler requires a distinct target execution role. It is named `wfa-<env>-scheduler-execution-role`, trusted by `scheduler.amazonaws.com`, and can invoke only the aggregator and health-snapshot functions. Its PassRole statement is separate from the five Lambda execution-role PassRole statement.
 
-## IAM PassRole boundaries
+CloudFront distribution creation is limited by Project/Env request tags. Create permissions for Origin Access Controls, cache policies and response-headers policies are intentionally deferred until WFA-032 defines the tagging/ownership contract for those global resources. The policy set is therefore not a claim that the future frontend Terraform module can deploy without a reviewed follow-up permission change.\n\n## IAM PassRole boundaries
 
 - The Lambda PassRole statement lists exactly the five named function execution-role ARNs and requires `iam:PassedToService=lambda.amazonaws.com`.
 - The Scheduler PassRole statement lists exactly one scheduler execution-role ARN and requires `iam:PassedToService=scheduler.amazonaws.com`.
