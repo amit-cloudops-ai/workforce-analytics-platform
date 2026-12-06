@@ -179,7 +179,7 @@ def _metrics_handler(
         selected, invalid = _month_param(params)
         if invalid:
             return invalid
-        selected = selected or _latest_month(table)
+        selected = selected or _latest_month(table, current.strftime("%Y-%m"))
         stages = []
         previous: int | None = None
         for stage in STAGES:
