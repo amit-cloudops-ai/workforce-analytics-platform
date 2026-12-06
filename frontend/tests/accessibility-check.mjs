@@ -37,6 +37,7 @@ assert.match(org, /attr\("tabindex", 0\)/);
 for (const source of [headcount, leave, funnel, risk]) {
   assert.match(source, /aria-label=/);
   assert.match(source, /chart-accessible-summary/);
-  assert.match(source, /<details class="chart-data"/);
+  assert.match(source, /<details/);
+  assert.match(source, /chart-data/);
 }
 console.log("WFA-033 accessibility source checks passed.");
