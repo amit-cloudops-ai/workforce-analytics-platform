@@ -17,7 +17,7 @@ except ImportError:  # Lambda zip layout
     from shared.http import error, ok
 
 LOGGER = logging.getLogger(__name__)
-MAX_DEPTH = 15
+MAX_DEPTH = 6
 
 
 def _scan_all(table: Any) -> list[dict[str, Any]]:
@@ -33,7 +33,7 @@ def _scan_all(table: Any) -> list[dict[str, Any]]:
 
 
 def build_org_tree(employees: list[dict[str, Any]], max_depth: int = MAX_DEPTH) -> dict[str, Any]:
-    """Return a stable single-root tree; repair bad parents and report omissions."""
+    """Return a stable single-root tree within the six-edge data-model limit."""
     if max_depth < 0:
         raise ValueError("max_depth cannot be negative")
     active = [dict(row) for row in employees if row.get("status") == "ACTIVE"]
