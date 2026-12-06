@@ -133,7 +133,7 @@ export class CognitoAuth {
     return {
       name: claims.name || claims.email || "Workforce user",
       email: claims.email || "",
-      groups: Array.isArray(claims["cognito:groups"]) ? claims["cognito:groups"] : []
+      groups: Array.isArray(claims["cognito:groups"]) ? claims["cognito:groups"] : String(claims["cognito:groups"] || "").split(/[ ,]+/).filter(Boolean)
     };
   }
 
