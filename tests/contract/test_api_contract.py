@@ -257,13 +257,13 @@ def test_each_lambda_enforces_group_auth(path, claims, expected_status, fixture_
     else:
         target, handler = "services.api_org.handler.boto3.resource", org_handler
     with patch(target, return_value=fixture_tables):
-        with patch(
-            "services.api_metrics.handler._utc_now",
-            return_value=NOW,
-        ) if handler is metrics_handler else patch(
-            "services.api_attrition.handler._now_utc",
-            return_value=NOW,
-        ) if handler is attrition_handler else patch("builtins.id"):
+        if handler is metrics_handler:
+            with patch("services.api_metrics.handler._utc_now", return_value=NOW):
+                result = handler(event, None)
+        elif handler is attrition_handler:
+            with patch("services.api_attrition.handler._now_utc", return_value=NOW):
+                result = handler(event, None)
+        else:
             result = handler(event, None)
     assert result["statusCode"] == expected_status
 
