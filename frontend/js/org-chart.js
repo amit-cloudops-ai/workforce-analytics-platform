@@ -286,7 +286,9 @@ function mount(data) {
     const container = document.querySelector(".org-canvas-wrap");
     svg.transition().duration(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250).call(zoom.transform, window.d3.zoomIdentity);
     container.scrollTo({ left: 0, top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  });
+  });  const transitionDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+  document.getElementById("org-zoom-in").addEventListener("click", () => svg.transition().duration(transitionDuration).call(zoom.scaleBy, 1.2));
+  document.getElementById("org-zoom-out").addEventListener("click", () => svg.transition().duration(transitionDuration).call(zoom.scaleBy, 0.8));
 }
 
 function onData(event) {
