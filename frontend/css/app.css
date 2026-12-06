@@ -265,8 +265,8 @@ button:disabled { cursor: not-allowed; opacity: .62; }
   .chart-data-scroll,
   .org-canvas-wrap { width: 100%; }
   .mobile-nav .nav-item { min-height: 56px; font-size: 12px; }
-  .sidebar:not(.is-open) { visibility: hidden; pointer-events: none; }
-  .sidebar.is-open { visibility: visible; pointer-events: auto; }
+  .sidebar:not(.is-open) { pointer-events: none; }
+  .sidebar.is-open { pointer-events: auto; }
 }
 @media (max-width: 390px) {
   .topbar { padding-inline: 12px; }
