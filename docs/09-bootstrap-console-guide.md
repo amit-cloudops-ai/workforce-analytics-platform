@@ -109,3 +109,15 @@ The deployment workflow has no pull-request trigger. OIDC permission is now job-
 The deployment job retains its existing controls: GitHub Environment selection, a `v*` tag guard for production, and a fail-closed no-op when the target environment's `AWS_ROLE_ARN_*` variable is absent. The CI regression job checks those properties without receiving OIDC permissions and without calling AWS.
 
 This change does not create roles or set role variables. Live trust-policy and environment-rule verification remain Phase 8/Phase 0 prerequisites.
+
+
+## WFA-050 — Python dependency and SAST checks (Phase 6)
+
+CI runs two additional no-AWS security jobs:
+
+- `dependency-audit` installs pinned `pip-audit==2.10.1` and audits `requirements-dev.txt` for known Python dependency vulnerabilities.
+- `python-sast` installs pinned `bandit==1.9.4` and scans `services/`, `data/` and `scripts/` for medium/high Python security findings.
+
+Both jobs run on pull requests and pushes to `main` with `contents: read` only. They do not receive OIDC permissions or AWS credentials.
+
+**Scope limits:** the repository has no npm package manifest/lockfile; frontend libraries are loaded from CDN with pinned versions and SRI hashes. This scan does not audit those remote CDN assets or replace Phase 9 plan-based IAM review.
