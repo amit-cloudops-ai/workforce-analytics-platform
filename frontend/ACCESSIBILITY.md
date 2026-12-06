@@ -12,6 +12,17 @@ node frontend/tests/accessibility-check.mjs
 
 The check verifies document language and viewport metadata, a skip target, keyboard-visible focus, reduced-motion support, scrollable data regions, labelled chart alternatives, a keyboard-operable organisation tree, and an inert mobile navigation drawer while it is closed. This is a structural regression check, not a substitute for assistive-technology testing.
 
+## Automated browser smoke test
+
+With the mock server running and Google Chrome installed, install the pinned Playwright runner and execute the browser checks:
+
+```bash
+npm install --no-save --package-lock=false playwright@1.65.2
+node frontend/tests/accessibility-browser.mjs
+```
+
+The test exercises mobile drawer state, Escape handling, focus restoration, keyboard exclusion of the closed drawer, navigation focus, the labelled attrition scroll region, and page-level overflow at 360, 390, 768 and 1440 pixels.
+
 ## Manual verification matrix
 
 Run the static mock dashboard:
