@@ -215,6 +215,7 @@ async function boot() {
     config = await loadConfig();
     auth = new CognitoAuth(config);
     api = new ApiClient(config, auth);
+    window.WFA = Object.freeze({ api, config });
     if (config.mock) {
       mountApp({ name: "Demo workspace", groups: ["HR_Admin"] });
       return;
