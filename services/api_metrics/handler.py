@@ -25,7 +25,7 @@ DEPARTMENTS = (
     ("hr", "HR"), ("finance", "Finance"), ("operations", "Operations"),
 )
 STAGES = ("received", "shortlisted", "interviewed", "offered", "joined")
-MONTH_RE = re.compile(r"^\\d{4}-(?:0[1-9]|1[0-2])$")
+MONTH_RE = re.compile("^[0-9]{4}-(?:0[1-9]|1[0-2])$")
 
 
 def _utc_now() -> datetime:
