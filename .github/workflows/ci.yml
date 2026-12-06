@@ -86,6 +86,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Run frontend accessibility source checks
         run: node frontend/tests/accessibility-check.mjs
+      - name: Install pinned Playwright
+        run: npm install --no-save --package-lock=false playwright@1.65.2
       - name: Run Lighthouse accessibility audit at 360px
         shell: bash
         run: |
@@ -97,6 +99,7 @@ jobs:
             sleep 1
           done
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          node frontend/tests/accessibility-browser.mjs
           npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/?mock=1 \
             --only-categories=accessibility --output=json \
             --output-path=/tmp/wfa-lighthouse-accessibility.json \
