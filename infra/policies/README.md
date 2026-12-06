@@ -1,0 +1,41 @@
+# IAM policy set
+
+This directory contains customer-managed permission-policy documents for the Workforce Analytics platform. These are not attached to AWS roles by this change. WFA-002 remains the only point at which the owner may create the OIDC provider/roles and attach the reviewed policies, after Phase 7 approval and account/cost readiness.
+
+## OIDC roles
+
+| Role | Policy | State access | Application permissions |
+|---|---|---|---|
+| `wfa-github-plan` | `github-oidc-plan.json` | dev state read; dev lockfile read/write/delete | read-only metadata; no application writes |
+| `wfa-github-deploy-dev` | `github-oidc-dev.json` | dev state + lockfile | dev resources only |
+| `wfa-github-deploy-prod` | `github-oidc-prod.json` | prod state + lockfile | prod resources only |
+
+The plan workflow currently plans only `infra/envs/dev`, so the plan role cannot access the prod state key. Native S3 lockfile operations require PutObject and DeleteObject on the exact `*.tflock` object; those permissions do not grant writes to the Terraform state object or application resources.
+
+The account ID is resolved in resource ARNs using the IAM global policy variable `${aws:PrincipalAccount}`. This avoids embedding an account ID in source control.
+
+## Lambda execution policies
+
+Each Lambda function has its own policy document. Execution roles must carry `Project=workforce-analytics-platform` and `Env=dev|prod` principal tags. Resource ARNs use `${aws:PrincipalTag/Env}` so a dev function cannot address prod tables or log groups. Role names are fixed as `wfa-<env>-<function>-execution-role`.
+
+| Policy | DynamoDB | CloudWatch |
+|---|---|---|
+| `lambda-aggregator.json` | read employees, leave_records, recruitment_events; write analytics and attrition_risk | EMF via logs only |
+| `lambda-health-snapshot.json` | write analytics | GetMetricData only |
+| `lambda-api-metrics.json` | query analytics | — |
+| `lambda-api-attrition.json` | query attrition_risk and analytics | — |
+| `lambda-api-org.json` | scan employees | — |
+| `scheduler-execution.json` | invoke only the aggregator and health-snapshot Lambdas | — |
+
+All Lambda policies grant only CreateLogStream and PutLogEvents on their own named log group. The separate `wfa-<env>-scheduler-execution-role` is passed only to `scheduler.amazonaws.com` and can invoke only the aggregator and health-snapshot functions. It is not a Lambda execution role and is intentionally kept in its own policy. No function policy grants broad DynamoDB, IAM, S3, Secrets Manager, KMS or network permissions.
+
+## Deliberately narrow wildcard cases
+
+- `sts:GetCallerIdentity` uses Resource `*` because STS does not support resource-level scoping for this action; no other STS action is granted.
+- CloudWatch `DescribeAlarms` / `ListMetrics` and the health-snapshot `GetMetricData` use Resource `*` because the APIs do not support resource-level authorization; each is restricted to `ap-south-1` and (for Lambda) the expected principal tags.
+- Cognito `CreateUserPool` and CloudFront `CreateDistribution` use Resource `*` for creation-time authorization; both require the project/environment request tags, and Cognito is region restricted.
+- Every other wildcard in a resource ARN is scoped to the WFA environment/function naming convention. IAM PassRole is split into two exact-name statements: the five Lambda execution roles require `iam:PassedToService=lambda.amazonaws.com`; the single scheduler execution role requires `iam:PassedToService=scheduler.amazonaws.com`.
+
+CloudFront distribution creation is condition-scoped by Project/Env request tags. Creation of Origin Access Controls, cache policies and response-headers policies is deliberately not granted yet: those APIs do not provide the same reliable create-time WFA tag boundary in the current design. Add those create actions only when the WFA-032 frontend module defines a deterministic tagging/ownership contract and a reviewed IAM validation confirms the condition model. Existing tagged objects can be read/updated/deleted through the resource-tag-scoped statements.\n\n## Important release gate
+
+The Terraform module implementations are not yet present in the repository. These policies intentionally cover only the documented WFA services and names. Before attaching them, compare the final Terraform plan and provider-required actions against this policy set; any additional action must be justified in a separate reviewed change. Do not broaden these policies to AdministratorAccess or AWS-managed ReadOnlyAccess. No AWS resources are created by policy validation.
