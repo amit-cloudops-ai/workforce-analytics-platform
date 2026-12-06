@@ -34,6 +34,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#sidebar")?.getAttribute("aria-hidden") === "false"
   );
+  await page.waitForFunction(() => document.querySelector("#sidebar")?.contains(document.activeElement));
   assert.equal(await menu.getAttribute("aria-expanded"), "true");
   assert.equal(
     await sidebar.evaluate(element => element.contains(document.activeElement)),
@@ -64,6 +65,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#main-content h1")?.textContent.includes("Attrition risk review")
   );
+  await page.waitForFunction(() => document.activeElement?.matches("#main-content h1"));
   assert.equal(
     await page.evaluate(() => document.activeElement?.textContent?.trim()),
     "Attrition risk review",
