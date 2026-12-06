@@ -9,9 +9,7 @@ function focusFirstNavigationItem() {
     sidebar.inert = false;
     sidebar.setAttribute("aria-hidden", "false");
     const firstNavigationItem = sidebar.querySelector("button[data-tab]");
-    console.log("WFA mobile focus attempt", { hasTarget: Boolean(firstNavigationItem), inert: sidebar.inert, visibility: getComputedStyle(sidebar).visibility });
     firstNavigationItem?.focus({ preventScroll: true });
-    console.log("WFA mobile focus result", document.activeElement === firstNavigationItem);
   }, 0);
 }
 
