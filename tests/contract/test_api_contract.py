@@ -20,7 +20,7 @@ from services.api_attrition.handler import _response as attrition_response  # no
 from services.api_metrics.handler import _metrics_handler  # noqa: E402
 from services.api_org.handler import build_org_tree  # noqa: E402
 from services.shared.auth import AuthorizationError, require_group  # noqa: E402
-from services.shared.http import error  # noqa: E402
+from services.shared.http import error, ok  # noqa: E402
 
 SPEC = yaml.safe_load((ROOT / "docs" / "openapi.yaml").read_text(encoding="utf-8"))
 ROUTES = {
