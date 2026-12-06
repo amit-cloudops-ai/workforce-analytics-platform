@@ -32,7 +32,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--canvas)
 button, input, select { font: inherit; }
 button { color: inherit; }
 a { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #416B95; outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #416B95; outline-offset: 3px; }
 .skip-link { position: fixed; z-index: 100; top: 12px; left: 12px; transform: translateY(-160%); background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 8px; }
 .skip-link:focus { transform: translateY(0); }
 .boot-screen { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); font-size: 16px; }
@@ -202,4 +202,85 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .chart-plot { height:260px; }
   .chart-data table { min-width:440px; }
   .chart-toolbar { justify-content:flex-start; }
+}
+
+
+/* WFA-033 — accessible focus, contrast and narrow-screen behaviour */
+:where(button, a, input, select, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid #174F82;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+.nav-label,
+.sidebar-note p,
+.sidebar-footer,
+.data-note,
+.kpi-foot,
+.panel-meta,
+.employee-id,
+.org-node .node-department {
+  color: #4B5563;
+}
+.eyebrow { font-size: 12px; }
+.sidebar-note p,
+.kpi-foot,
+.data-note,
+.panel-meta,
+.employee-meta,
+.employee-id,
+.risk-band,
+.health-refresh-meta,
+.org-meta,
+.org-legend,
+.chart-data th {
+  font-size: 13px;
+}
+.attrition-scroll,
+.chart-data-scroll,
+.org-canvas-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+}
+.attrition-table { min-width: 760px; }
+.chart-data-scroll table { min-width: 440px; }
+.org-canvas-wrap svg { max-width: none; }
+.org-node:focus-visible rect { stroke: #174F82; stroke-width: 3; }
+button:disabled { cursor: not-allowed; opacity: .62; }
+@media (max-width: 760px) {
+  .topbar { gap: 8px; padding-inline: 14px; }
+  .topbar-left { gap: 8px; }
+  .topbar-title { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-actions { gap: 7px; }
+  .page-wrap { min-width: 0; }
+  .page-actions { flex-wrap: wrap; align-items: center; }
+  .panel-header { flex-wrap: wrap; }
+  .analytics-grid,
+  .analytics-grid.equal,
+  .kpi-grid { min-width: 0; }
+  .chart-frame,
+  .chart-plot { min-width: 0; }
+  .attrition-scroll,
+  .chart-data-scroll,
+  .org-canvas-wrap { width: 100%; }
+  .mobile-nav .nav-item { min-height: 56px; font-size: 12px; }
+  .sidebar:not(.is-open) { pointer-events: none; }
+  .sidebar.is-open { pointer-events: auto; }
+}
+@media (max-width: 390px) {
+  .topbar { padding-inline: 12px; }
+  .topbar-title { max-width: 40vw; font-size: 15px; }
+  .topbar-actions { gap: 6px; }
+  .user-chip { display: none; }
+  .page-wrap { padding-inline: 14px; }
+  .page-actions { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .period-select { width: 100%; max-width: none; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-card { padding: 13px 11px; }
+  .kpi-top { align-items: flex-start; font-size: 12px; }
+  .kpi-value { font-size: 24px; overflow-wrap: anywhere; }
+  .panel { padding: 15px; }
+  .chart-plot { height: 250px; }
+  .mobile-nav { left: 8px; right: 8px; }
 }
