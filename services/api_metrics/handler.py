@@ -76,18 +76,18 @@ def _query_series(
         request["ExclusiveStartKey"] = last_key
 
 
-def _latest_month(table: Any) -> str:
+def _latest_month(table: Any, fallback: str) -> str:
     candidates: list[str] = []
     for slug, _ in DEPARTMENTS:
         rows = _query_series(table, f"headcount_{slug}", descending=True)
         if rows:
-            candidates.append(str(rows[-1 if rows[0].get("date") > rows[-1].get("date") else 0]["date"]))
+            candidates.append(max(str(row["date"]) for row in rows))
     if candidates:
         return max(candidates)
     rows = _query_series(table, "funnel_received", descending=True)
     if rows:
         return max(str(row["date"]) for row in rows)
-    raise ValueError("No analytics month is available")
+    return fallback
 
 
 def _month_param(params: dict[str, Any]) -> tuple[str | None, dict[str, Any] | None]:
@@ -135,7 +135,7 @@ def _metrics_handler(
         count, invalid = _months_param(params)
         if invalid:
             return invalid
-        latest = _latest_month(table)
+        latest = _latest_month(table, current.strftime("%Y-%m"))
         end_index = _month_index(latest)
         months = [_month_key(index) for index in range(end_index - count + 1, end_index + 1)]
         start, end = months[0], months[-1]
@@ -162,7 +162,7 @@ def _metrics_handler(
         selected, invalid = _month_param(params)
         if invalid:
             return invalid
-        selected = selected or _latest_month(table)
+        selected = selected or _latest_month(table, current.strftime("%Y-%m"))
         departments = []
         for slug, label in DEPARTMENTS:
             current_rows = _query_series(table, f"leave_util_{slug}", start=selected, end=selected)
