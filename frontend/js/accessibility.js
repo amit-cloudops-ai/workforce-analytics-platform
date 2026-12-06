@@ -22,7 +22,11 @@ function syncMobileNavigation() {
   menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
 
   if (open && !drawerWasOpen) {
-    sidebar.querySelector("[data-tab]")?.focus();
+    window.requestAnimationFrame(() => {
+      if (sidebar.classList.contains("is-open")) {
+        sidebar.querySelector(".primary-nav [data-tab]")?.focus({ preventScroll: true });
+      }
+    });
   } else if (!open && drawerWasOpen) {
     menu.focus();
   }
