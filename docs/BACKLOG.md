@@ -382,10 +382,10 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `tests/unit/test_shared.py`
 
 **Acceptance criteria:**
-- [ ] `require_group(event)` allows only `HR_Admin`/`Leadership`, returns 403 JSON error otherwise, 401 if claims missing
-- [ ] `ok(body)` and `error(code, msg, status)` produce the exact shapes from OpenAPI incl. CORS headers
-- [ ] Decimal-safe JSON serialisation
-- [ ] Fully unit-tested
+- [x] `require_group(event)` allows only `HR_Admin`/`Leadership`, returns 403 JSON error otherwise, 401 if claims missing
+- [x] `ok(body)` and `error(code, msg, status)` produce the exact shapes from OpenAPI incl. CORS headers
+- [x] Decimal-safe JSON serialisation
+- [x] Fully unit-tested
 
 ## WFA-020: API Lambda: `api_metrics` (headcount, leave, funnel, system health)
 
@@ -398,11 +398,11 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `tests/contract/test_api_metrics.py`
 
 **Acceptance criteria:**
-- [ ] Responses validate against OpenAPI schemas
-- [ ] Months ascending; arrays aligned; missing data yields zeros not errors
-- [ ] `months` and `month` query params validated (400 on bad input; add to OpenAPI only via lead)
-- [ ] `/system/health` returns series for the last 60 min and aggregator status (ok if last success < 26 h, stale otherwise, unknown if never)
-- [ ] Handler uses only `Query` on analytics
+- [x] Responses validate against OpenAPI schemas
+- [x] Months ascending; arrays aligned; missing data yields zeros not errors
+- [x] `months` and `month` query params validated (400 on bad input; add to OpenAPI only via lead)
+- [x] `/system/health` returns series for the last 60 min and aggregator status (ok if last success < 26 h, stale otherwise, unknown if never)
+- [x] Handler uses only `Query` on analytics
 
 ## WFA-021: API Lambda: `api_attrition` (top 10)
 
@@ -415,10 +415,10 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `tests/contract/test_api_attrition.py`
 
 **Acceptance criteria:**
-- [ ] Exactly 10 (or fewer if fewer active) sorted by score desc, tie-break employee_id asc
-- [ ] Each row has 3 factors with raw input and weighted points
-- [ ] Distribution counts match `risk_band_*`
-- [ ] Validates against OpenAPI
+- [x] Exactly 10 (or fewer if fewer active) sorted by score desc, tie-break employee_id asc
+- [x] Each row has 3 factors with raw input and weighted points
+- [x] Distribution counts match `risk_band_*`
+- [x] Validates against OpenAPI
 
 ## WFA-022: API Lambda: `api_org` (recursive org tree)
 
@@ -432,10 +432,10 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `tests/contract/test_api_org.py`
 
 **Acceptance criteria:**
-- [ ] Single root; children sorted by name
-- [ ] Cycle detected and broken with a warning; orphans attached to root with a warning; maximum depth 6 (root depth 0) enforced with a warning
-- [ ] Only ACTIVE employees included
-- [ ] Validates against OpenAPI; tested with fixtures from WFA-005
+- [x] Single root; children sorted by name
+- [x] Cycle detected and broken with a warning; orphans attached to root with a warning; maximum depth 6 (root depth 0) enforced with a warning
+- [x] Only ACTIVE employees included
+- [x] Validates against OpenAPI; tested with fixtures from WFA-005
 
 ## WFA-023: Terraform module `api`: HTTP API, JWT authorizer, routes
 
@@ -464,9 +464,9 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `tests/contract/**`
 
 **Acceptance criteria:**
-- [ ] Every route: 200 shape valid, 401 without claims, 403 without group
-- [ ] Suite fails if a route is added to OpenAPI without a test
-- [ ] Runs in `make verify`
+- [x] Every route: 200 shape valid, 401 without claims, 403 without group
+- [x] Suite fails if a route is added to OpenAPI without a test
+- [x] Runs in `make verify`
 
 ## WFA-025: health_snapshot Lambda + 15-minute schedule
 
