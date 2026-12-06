@@ -13,12 +13,12 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 
 | | |
 |---|---|
-| **Status** | Pre-production. GitHub-first implementation and review are in progress; no production deployment has been verified. See [`docs/13-phase-0-audit.md`](docs/13-phase-0-audit.md) and [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md). |
+| **Status** | Pre-production. Phases 1–5 implementation is merged on `main`; production deployment has not been verified. Phase 6 testing/security and Phase 7 release readiness remain before AWS provisioning. See [`docs/13-phase-0-audit.md`](docs/13-phase-0-audit.md) and [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md). |
 | **Region** | `ap-south-1` (Mumbai) |
 | **Cost objective** | Target $0 where account eligibility and current service allowances permit; not a guaranteed bill. See [`docs/08-free-tier-guardrails.md`](docs/08-free-tier-guardrails.md). |
 | **Maintainer** | [@amit-cloudops-ai](https://github.com/amit-cloudops-ai); external contributors and reviews are optional |
 
-## Planned dashboard capabilities
+## Dashboard capabilities
 
 - **Headcount trend:** monthly hires vs departures per department
 - **Leave utilisation:** % of leave quota used per department, current month vs 3-month average
@@ -29,7 +29,7 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 
 ## Delivery status
 
-**Phases 1–4 are complete on `main`.** Phase 4 (WFA-019, WFA-020, WFA-021, WFA-022 and WFA-024; PR #77, merge commit `600e4a4`) delivers the shared Lambda auth/HTTP library, all six read-only API routes, Cognito group enforcement, metrics/health, attrition ranking/distribution and the organisation tree. The current CI and contract suite validate the implementation; the org tree enforces root depth 0 and maximum depth 6. **Phase 5 frontend/dashboard work has not started.** Phase 0 still has a GitHub-administration gate; Phase 6 and Phase 7 remain ahead of AWS. No AWS infrastructure has been provisioned.
+**Phases 1–5 are implemented and merged on `main`.** Phase 4 (PR #77, `600e4a4`) delivers the shared Lambda auth/HTTP library and six read-only API routes. Phase 5 (WFA-026–WFA-031, PRs #78–#83) delivers the responsive Executive Signal SPA, Cognito PKCE client path, six read-only API routes, with visualisations for headcount, leave, recruitment funnel and attrition risk, sortable attrition review with factor details, interactive D3 organisation chart, and guarded 60-second system-health widget. The six existing mock payloads power `?mock=1`; live Cognito sign-in and hosted-site smoke tests await WFA-018 and WFA-032 infrastructure. Phase 0 still has a GitHub-administration gate. Phase 6 accessibility/security and Phase 7 release readiness remain before AWS. No AWS infrastructure has been provisioned.
 
 ## Architecture
 
@@ -66,10 +66,10 @@ Full detail: [`docs/02-architecture.md`](docs/02-architecture.md)
 | `docs/` | The full plan: charter, requirements, architecture, data model, scoring, API contract, roadmap, runbook |
 | `docs/adr/` | Architecture Decision Records |
 | `infra/` | Terraform scaffolding and module placeholders; deployment implementation is pending |
-| `services/` | Aggregator is implemented (`services/aggregator`: headcount, leave, funnel, risk, DynamoDB IO and handler); API and health-snapshot handlers remain pending |
+| `services/` | Aggregator and read-only API handlers are implemented (`services/aggregator`, `services/api_metrics`, `services/api_attrition`, `services/api_org`, `services/shared`); the scheduled health-snapshot Lambda remains pending |
 | `data/` | Schemas/fixtures (#1), deterministic synthetic seed generator (#52) and seed integrity/moto tests (#60) are merged; Phase 2 complete |
-| `frontend/` | Frontend scaffold; six OpenAPI-aligned mock responses are in WFA-006 PR #42, merged |
-| `tests/` | 86 tests pass; includes Phase 3 analytics, aggregator moto/idempotency and golden-output fingerprints (`tests/golden/`) |
+| `frontend/` | Static SPA shell, Cognito PKCE client, six-route API client, Chart.js views, sortable attrition table, D3 org chart and system-health widget; six OpenAPI-aligned mock responses support `?mock=1` |
+| `tests/` | Python unit/contract/golden suite covers the backend, OpenAPI contracts, Moto-backed handlers and analytics outputs; latest main CI is the source of truth for pass status |
 | `scripts/` | `verify.sh`, `package.sh`, `create_github_issues.py` |
 | `AGENTS.md` | **Rules every AI/human contributor must follow** |
 

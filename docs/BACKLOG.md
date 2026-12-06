@@ -54,6 +54,9 @@ Workstreams: **A** Platform & SRE · **B** Data & Aggregation · **C** API & Fro
 | WFA-031 | C | System health widget | WFA-026, WFA-020 |
 | WFA-032 | A | Terraform module `frontend`: private S3 + CloudFront (OAC) | WFA-002, WFA-003 |
 
+
+**Phase 5 frontend delivery: COMPLETE on `main`.** WFA-026 through WFA-031 are merged in PRs #78–#83. The SPA, Cognito PKCE client path, six API views, charts, sortable attrition review, D3 organisation chart and guarded system-health widget are implemented. WFA-018 (Cognito infrastructure), WFA-023 (API Gateway Terraform) and WFA-032 (S3/CloudFront hosting) remain infrastructure work and are not prerequisites for mock-mode frontend development; live sign-in/hosting smoke tests remain deferred until those dependencies are configured. WFA-033 is the next Phase 6 accessibility/responsive audit and remains open.
+
 ## M4 Operate, Harden & Release (Wk4)
 
 | ID | WS | Title | Depends on |
@@ -496,12 +499,14 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `frontend/js/**`
 
 **Acceptance criteria:**
-- [ ] Follows the approved design direction (WFA-007)
-- [ ] Loads `config.json`; `?mock=1` uses `frontend/mock`
-- [ ] PKCE auth-code flow, tokens kept in memory/sessionStorage, logout works
-- [ ] Denied screen for users without group
-- [ ] Chart.js and D3 from CDN pinned with SRI hashes
+- [x] Follows the approved design direction (WFA-007)
+- [x] Loads `config.json`; `?mock=1` uses `frontend/mock`
+- [x] PKCE auth-code flow, tokens kept in memory/sessionStorage, logout works
+- [x] Denied screen for users without group
+- [x] Chart.js and D3 from CDN pinned with SRI hashes
 
+
+**Completion evidence:** PR #78 merged as `02b0e2c`. Executive Signal SPA shell, config loader, `?mock=1` fixture mode, Cognito Hosted UI authorization-code + PKCE S256, state validation, sessionStorage token lifecycle/refresh/logout, HR_Admin/Leadership gate, and pinned Chart.js/D3 CDN scripts with SRI. CI run `47611393959` passed. Live Hosted UI smoke test remains dependent on WFA-018 Cognito configuration; no AWS resources were created.
 ## WFA-027: Charts: headcount trend and leave utilisation
 
 **Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
@@ -514,10 +519,12 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `frontend/css/**`
 
 **Acceptance criteria:**
-- [ ] Department filter for headcount chart
-- [ ] Both charts keyboard/tooltips accessible, colour-blind-safe
-- [ ] Work in mock mode and live mode
+- [x] Department filter for headcount chart
+- [x] Both charts keyboard/tooltips accessible, colour-blind-safe
+- [x] Work in mock mode and live mode
 
+
+**Completion evidence:** PR #79 merged as `c855257`. Department-filtered grouped hires/departures chart and horizontal current-vs-three-month leave utilisation chart, with Chart.js tooltips, accessible data tables, responsive sizing and reduced-motion support. CI run `47611598463` passed.
 ## WFA-028: Charts: recruitment funnel and risk distribution
 
 **Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
@@ -529,10 +536,12 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `frontend/js/charts/risk.js`
 
 **Acceptance criteria:**
-- [ ] Funnel shows 5 ordered stages with counts and conversion
-- [ ] Doughnut uses thresholds from API response
-- [ ] Empty-state handling
+- [x] Funnel shows 5 ordered stages with counts and conversion
+- [x] Doughnut uses thresholds from API response
+- [x] Empty-state handling
 
+
+**Completion evidence:** PR #80 merged as `cec4ae4`. Five ordered recruitment stages with counts/conversion and low/medium/high risk doughnut using API-provided thresholds, plus accessible data tables and empty/error states. CI run `47611731471` passed.
 ## WFA-029: Attrition table with sortable columns and factor breakdown
 
 **Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
@@ -543,11 +552,13 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `frontend/js/attrition-table.js`
 
 **Acceptance criteria:**
-- [ ] Sortable by rank, name, department, score, band (asc/desc, indicated visually)
-- [ ] Contributing factors visible per row (inputs and weighted points)
-- [ ] Band shown with text + colour (not colour only)
-- [ ] Keyboard accessible
+- [x] Sortable by rank, name, department, score, band (asc/desc, indicated visually)
+- [x] Contributing factors visible per row (inputs and weighted points)
+- [x] Band shown with text + colour (not colour only)
+- [x] Keyboard accessible
 
+
+**Completion evidence:** PR #81 merged as `7a38942`. Sortable rank/name/department/score/band columns in both directions, expandable factor inputs and weighted points, text-plus-colour risk labels, and keyboard-operable table controls. CI run `47612050958` passed.
 ## WFA-030: Org chart tab (D3)
 
 **Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026
@@ -558,11 +569,13 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `frontend/js/org-chart.js`
 
 **Acceptance criteria:**
-- [ ] Expand/collapse nodes, zoom/pan, search by name highlights and focuses node
-- [ ] Renders all ~80 active employees smoothly
-- [ ] Shows API warnings if present
-- [ ] Works in mock and live modes
+- [x] Expand/collapse nodes, zoom/pan, search by name highlights and focuses node
+- [x] Renders all ~80 active employees smoothly
+- [x] Shows API warnings if present
+- [x] Works in mock and live modes
 
+
+**Completion evidence:** PR #82 merged as `1477a67`. D3 hierarchy with node expand/collapse, expand/collapse all, zoom in/out, pan/reset, name/ID search with ancestor expansion/highlight/focus, and API warning display. CI run `47612333336` passed.
 ## WFA-031: System health widget
 
 **Workstream:** C (API & Frontend) · **Milestone:** Phase 5 — Frontend and Dashboard · **Depends on:** WFA-026, WFA-020
@@ -573,10 +586,12 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 - `frontend/js/health-widget.js`
 
 **Acceptance criteria:**
-- [ ] Sparkline or small chart + totals
-- [ ] Aggregator status badge (ok/stale/unknown) with last success time
-- [ ] Auto-refreshes every 60 s without piling up requests
+- [x] Sparkline or small chart + totals
+- [x] Aggregator status badge (ok/stale/unknown) with last success time
+- [x] Auto-refreshes every 60 s without piling up requests
 
+
+**Completion evidence:** PR #83 merged as `c79d0ad`. 60-minute API request/5xx/Lambda-error totals and SVG sparklines, aggregator ok/stale/unknown badge and last-success time. A single guarded 60-second interval runs only on Overview and prevents overlapping refreshes. CI run `47612471300` passed.
 ## WFA-032: Terraform module `frontend`: private S3 + CloudFront (OAC)
 
 **Workstream:** A (Platform & SRE) · **Milestone:** Phase 9 — AWS Infrastructure as Code · **Depends on:** WFA-002 and WFA-003
