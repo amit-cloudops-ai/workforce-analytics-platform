@@ -20,10 +20,8 @@ from moto import mock_aws
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from services.api_attrition.handler import (  # noqa: E402
-    _response as attrition_response,
-    lambda_handler as attrition_handler,
-)
+from services.api_attrition.handler import _response as attrition_response  # noqa: E402
+from services.api_attrition.handler import lambda_handler as attrition_handler  # noqa: E402
 from services.api_metrics.handler import lambda_handler as metrics_handler  # noqa: E402
 from services.api_org.handler import lambda_handler as org_handler  # noqa: E402
 from services.shared.http import error  # noqa: E402
