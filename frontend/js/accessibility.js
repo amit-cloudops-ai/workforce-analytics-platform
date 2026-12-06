@@ -2,6 +2,16 @@ const appRoot = document.getElementById("app");
 const mobileViewport = window.matchMedia("(max-width: 760px)");
 let drawerWasOpen = false;
 
+function focusFirstNavigationItem() {
+  window.setTimeout(() => {
+    const sidebar = document.getElementById("sidebar");
+    if (!mobileViewport.matches || !sidebar?.classList.contains("is-open")) return;
+    sidebar.inert = false;
+    sidebar.setAttribute("aria-hidden", "false");
+    sidebar.querySelector("button[data-tab]")?.focus({ preventScroll: true });
+  }, 0);
+}
+
 function syncMobileNavigation() {
   const sidebar = document.getElementById("sidebar");
   const menu = document.getElementById("menu-button");
@@ -22,11 +32,7 @@ function syncMobileNavigation() {
   menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
 
   if (open && !drawerWasOpen) {
-    window.requestAnimationFrame(() => {
-      if (sidebar.classList.contains("is-open")) {
-        sidebar.querySelector("button[data-tab]")?.focus({ preventScroll: true });
-      }
-    });
+    focusFirstNavigationItem();
   } else if (!open && drawerWasOpen) {
     menu.focus();
   }
@@ -66,15 +72,15 @@ function enhanceDynamicContent() {
 }
 
 document.addEventListener("click", event => {
-  const menuButton = event.target.closest?.("#menu-button");
-  if (!menuButton) return;
-  window.requestAnimationFrame(() => {
-    const sidebar = document.getElementById("sidebar");
-    if (!mobileViewport.matches || !sidebar?.classList.contains("is-open")) return;
-    sidebar.inert = false;
-    sidebar.setAttribute("aria-hidden", "false");
-    sidebar.querySelector("button[data-tab]")?.focus({ preventScroll: true });
-  });
+  if (event.target.closest?.("#menu-button")) {
+    focusFirstNavigationItem();
+    return;
+  }
+  if (event.target.closest?.("[data-tab]")) {
+    window.setTimeout(() => {
+      document.querySelector("#main-content h1")?.focus({ preventScroll: true });
+    }, 0);
+  }
 });
 
 document.addEventListener("keydown", event => {
@@ -86,21 +92,18 @@ document.addEventListener("keydown", event => {
   document.getElementById("menu-button")?.focus();
 });
 
-document.addEventListener("click", event => {
-  const tabButton = event.target.closest?.("[data-tab]");
-  if (!tabButton) return;
-  window.requestAnimationFrame(() => {
-    document.querySelector("#main-content h1")?.focus({ preventScroll: true });
-  });
-});
-
 function observeApp() {
   if (!appRoot) return;
   const observer = new MutationObserver(() => {
     syncMobileNavigation();
     enhanceDynamicContent();
   });
-  observer.observe(appRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  observer.observe(appRoot, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
   syncMobileNavigation();
   enhanceDynamicContent();
 }
