@@ -29,7 +29,7 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 
 ## Delivery status
 
-**Phases 1–3 are complete on `main`.** Phase 3 (WFA-011–WFA-016, PRs #68–#73) implements headcount, leave utilisation, recruitment funnel, attrition-risk scoring and the idempotent 12-month aggregator. The golden suite pins 580 analytics rows and 80 risk rows; latest main CI passed with 86 tests. **Phase 4 implementation is now present on branch `wfa-19-phase4-backend-api` but is not yet CI-verified or merged**: the shared Lambda library, three API handlers, six endpoint routes and Moto/OpenAPI contract tests are implemented on that branch. Phase 5 frontend/dashboard work has not started. The project remains pre-production; AWS provisioning is prohibited until the Phase 7 release-readiness gate.
+**Phases 1–4 are complete on `main`.** Phase 4 (WFA-019, WFA-020, WFA-021, WFA-022 and WFA-024; PR #77, merge commit `600e4a4`) delivers the shared Lambda auth/HTTP library, all six read-only API routes, Cognito group enforcement, metrics/health, attrition ranking/distribution and the organisation tree. The current CI and contract suite validate the implementation; the org tree enforces root depth 0 and maximum depth 6. **Phase 5 frontend/dashboard work has not started.** Phase 0 still has a GitHub-administration gate; Phase 6 and Phase 7 remain ahead of AWS. No AWS infrastructure has been provisioned.
 
 ## Architecture
 
