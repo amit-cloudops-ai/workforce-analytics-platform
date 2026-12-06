@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 ALLOWED_GROUPS = frozenset({"HR_Admin", "Leadership"})
@@ -32,7 +33,15 @@ def _claims(event: dict[str, Any]) -> dict[str, Any] | None:
 
 def _group_values(value: Any) -> set[str]:
     if isinstance(value, str):
-        return {part.strip() for part in value.replace(",", " ").split() if part.strip()}
+        raw = value.strip()
+        if raw.startswith("[") and raw.endswith("]"):
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError:
+                parsed = None
+            if isinstance(parsed, list):
+                return {str(part).strip() for part in parsed if str(part).strip()}
+        return {part.strip() for part in raw.replace(",", " ").split() if part.strip()}
     if isinstance(value, (list, tuple, set)):
         return {str(part).strip() for part in value if str(part).strip()}
     return set()
