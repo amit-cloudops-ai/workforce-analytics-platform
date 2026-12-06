@@ -1,6 +1,6 @@
 const ICONS = Object.freeze({
   overview: "https://useanimations.com/icons/grid/grid.svg",
-  attrition: "https://useanimations.com/icons/users/users.svg",
+  attrition: "https://useanimations.com/icons/alert-circle/alert-circle.svg",
   org: "https://useanimations.com/icons/users/users.svg",
   refresh: "https://useanimations.com/icons/refresh/refresh.svg",
   menu: "https://useanimations.com/icons/menu/menu.svg",
