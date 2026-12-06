@@ -29,7 +29,7 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 
 ## Delivery status
 
-**Phases 1–3 are complete on `main`.** Phase 3 (WFA-011–WFA-016, PRs #68–#73) implements headcount, leave utilisation, recruitment funnel, attrition-risk scoring and the idempotent 12-month aggregator. The golden suite pins 580 analytics rows and 80 risk rows; latest CI passed with 86 tests. **Phases 4–5 remain unimplemented**: the API contract/mocks and approved UI direction exist, but the API handlers and production dashboard are still to be built. The project remains pre-production; AWS provisioning is prohibited until the Phase 7 release-readiness gate.
+**Phases 1–3 are complete on `main`.** Phase 3 (WFA-011–WFA-016, PRs #68–#73) implements headcount, leave utilisation, recruitment funnel, attrition-risk scoring and the idempotent 12-month aggregator. The golden suite pins 580 analytics rows and 80 risk rows; latest main CI passed with 86 tests. **Phase 4 implementation is now present on branch `wfa-19-phase4-backend-api` but is not yet CI-verified or merged**: the shared Lambda library, three API handlers, six endpoint routes and Moto/OpenAPI contract tests are implemented on that branch. Phase 5 frontend/dashboard work has not started. The project remains pre-production; AWS provisioning is prohibited until the Phase 7 release-readiness gate.
 
 ## Architecture
 

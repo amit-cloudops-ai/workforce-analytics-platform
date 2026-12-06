@@ -433,7 +433,7 @@ AWS role ARNs and `AWS_ROLE_ARN_*` Actions variables are excluded from WFA-001. 
 
 **Acceptance criteria:**
 - [ ] Single root; children sorted by name
-- [ ] Cycle detected and broken with a warning; orphans attached to root with a warning; depth limit 15 with a warning
+- [ ] Cycle detected and broken with a warning; orphans attached to root with a warning; maximum depth 6 (root depth 0) enforced with a warning
 - [ ] Only ACTIVE employees included
 - [ ] Validates against OpenAPI; tested with fixtures from WFA-005
 

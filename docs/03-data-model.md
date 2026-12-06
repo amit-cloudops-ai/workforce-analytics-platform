@@ -73,7 +73,8 @@ Top-10 = Query by `period`, sort by `risk_score` desc then `employee_id` asc, ta
 |---|---|---|
 | Metric series for dept over months | analytics | `Query` PK=`headcount_engineering`, SK between months |
 | Latest funnel / leave snapshot | analytics | `Query` per metric, latest SK |
-| Top-10 risk | attrition_risk | `Query` PK=period |
+| Top-10 risk rows | attrition_risk | `Query` PK=period |
+| Risk-band distribution | analytics | `Query` PK=`risk_band_<band>`, SK=period |
 | Org tree | employees | `Scan` (≤100 items) then build tree in Lambda |
 | Health series | analytics | `Query` PK=`sys_api_requests`, SK >= now-60min |
 

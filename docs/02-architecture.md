@@ -70,7 +70,7 @@ Runtime `python3.12`, arch `arm64`, memory 256 MB (aggregator 512 MB), timeout 1
 | aggregator | `dynamodb:Scan/Query/GetItem` on source tables; `PutItem/BatchWriteItem` on `analytics`, `attrition_risk`; logs; `cloudwatch:PutMetricData` is **not** needed (EMF via logs) |
 | health_snapshot | `cloudwatch:GetMetricData`; `dynamodb:PutItem` on `analytics`; logs |
 | api_metrics | `dynamodb:Query` on `analytics`; logs |
-| api_attrition | `dynamodb:Query` on `attrition_risk`; logs |
+| api_attrition | `dynamodb:Query` on `attrition_risk` and `analytics` (risk-band distribution only); logs |
 | api_org | `dynamodb:Scan` on `employees`; logs |
 
 ## Security controls
