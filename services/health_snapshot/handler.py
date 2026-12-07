@@ -169,7 +169,13 @@ def run_snapshot(
 
 def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     """AWS Lambda entrypoint."""
-    del event, context
+    del context
+    scheduled_time = event.get("scheduled_time")
+    snapshot_time = (
+        datetime.fromisoformat(scheduled_time.replace("Z", "+00:00"))
+        if scheduled_time
+        else datetime.now(UTC)
+    )
     function_names = os.environ.get("LAMBDA_FUNCTION_NAMES", "").split(",")
     return run_snapshot(
         cloudwatch=boto3.client("cloudwatch"),
@@ -178,4 +184,5 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         api_id=os.environ["API_ID"],
         api_stage=os.environ.get("API_STAGE", "$default"),
         lambda_function_names=function_names,
+        now=snapshot_time,
     )
