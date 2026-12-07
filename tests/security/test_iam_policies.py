@@ -365,6 +365,14 @@ class IamPolicyTests(unittest.TestCase):
             as_list(plan["FrontendBucketReadMetadata"]["Action"]),
         )
 
+    def test_plan_role_can_read_frontend_bucket_website_configuration(self):
+        document = load("github-oidc-plan.json")
+        bucket = next(
+            item for item in statements(document)
+            if item["Sid"] == "FrontendBucketReadMetadata"
+        )
+        self.assertIn("s3:GetBucketWebsite", as_list(bucket["Action"]))
+
     def test_plan_role_can_read_log_group_tags_and_bucket_cors(self):
         document = load("github-oidc-plan.json")
         by_sid = {item["Sid"]: item for item in statements(document)}
