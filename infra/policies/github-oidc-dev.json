@@ -63,7 +63,8 @@
         "dynamodb:UpdateTable",
         "dynamodb:ListTagsOfResource",
         "dynamodb:TagResource",
-        "dynamodb:UntagResource"
+        "dynamodb:UntagResource",
+        "dynamodb:UpdateTimeToLive"
       ],
       "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-dev-*",
       "Condition": {
@@ -235,7 +236,8 @@
         "cognito-idp:GetGroup",
         "cognito-idp:UpdateGroup",
         "cognito-idp:DeleteGroup",
-        "cognito-idp:ListGroups"
+        "cognito-idp:ListGroups",
+        "cognito-idp:GetUserPoolMfaConfig"
       ],
       "Resource": "arn:aws:cognito-idp:ap-south-1:__ACCOUNT_ID__:userpool/*",
       "Condition": {
@@ -279,7 +281,8 @@
         "s3:PutBucketCORS",
         "s3:ListBucket",
         "s3:GetLifecycleConfiguration",
-        "s3:PutLifecycleConfiguration"
+        "s3:PutLifecycleConfiguration",
+        "s3:GetBucketAcl"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*"
     },
@@ -500,7 +503,8 @@
         "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
-        "iam:ListRoleTags"
+        "iam:ListRoleTags",
+        "iam:ListAttachedRolePolicies"
       ],
       "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-*-execution-role",
       "Condition": {
@@ -576,7 +580,8 @@
         "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
-        "iam:ListRoleTags"
+        "iam:ListRoleTags",
+        "iam:ListAttachedRolePolicies"
       ],
       "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-health-snapshot-scheduler",
       "Condition": {
@@ -594,6 +599,23 @@
       "Condition": {
         "StringEquals": {
           "iam:PassedToService": "scheduler.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ApiGatewayTagging",
+      "Effect": "Allow",
+      "Action": "apigateway:POST",
+      "Resource": "arn:aws:apigateway:ap-south-1::/tags/*"
+    },
+    {
+      "Sid": "LogGroupDescribeAll",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
         }
       }
     }
