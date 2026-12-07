@@ -1,0 +1,28 @@
+"""Deployment workflow regression tests for CloudFront-bound auth and CORS."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_deploy_binds_cognito_and_api_cors_to_cloudfront_origin() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "Bind Cognito and API CORS to CloudFront" in workflow
+    assert 'output -raw cloudfront_domain' in workflow
+    assert "TF_VAR_auth_callback_urls" in workflow
+    assert "TF_VAR_auth_logout_urls" in workflow
+    assert "TF_VAR_api_cors_origins" in workflow
+    assert 'plan -input=false -out=site-config.tfplan' in workflow
+    assert 'apply -input=false site-config.tfplan' in workflow
+
+
+def test_prod_does_not_allow_localhost_as_a_default_auth_origin() -> None:
+    variables = (ROOT / "infra" / "envs" / "prod" / "variables.tf").read_text(
+        encoding="utf-8"
+    )
+    assert 'default     = ["http://localhost:8080"]' not in variables
+    assert 'variable "auth_callback_urls"' in variables
+    assert 'variable "auth_logout_urls"' in variables
+    assert 'variable "api_cors_origins"' in variables
