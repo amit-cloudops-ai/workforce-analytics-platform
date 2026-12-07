@@ -205,9 +205,9 @@ def test_package_script_builds_all_required_lambda_bundles():
         capture_output=True,
         text=True,
     )
-    assert "packaged 4 function(s)" in result.stdout
+    assert "packaged 5 function(s)" in result.stdout
 
-    for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org"):
+    for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org", "health_snapshot"):
         archive_path = ROOT / "build" / f"{function_name}.zip"
         assert archive_path.is_file()
         with ZipFile(archive_path) as archive:
@@ -224,6 +224,7 @@ def test_required_phase4_implementation_surfaces_exist():
         ROOT / "services/api_metrics/handler.py",
         ROOT / "services/api_attrition/handler.py",
         ROOT / "services/api_org/handler.py",
+        ROOT / "services/health_snapshot/handler.py",
         ROOT / "tests/unit/test_shared.py",
         ROOT / "tests/unit/test_org_tree.py",
         ROOT / "tests/contract/test_api_contract.py",
