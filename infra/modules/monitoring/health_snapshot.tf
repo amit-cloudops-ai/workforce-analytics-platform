@@ -36,12 +36,19 @@ resource "aws_iam_role_policy" "health_snapshot" {
 }
 
 resource "aws_cloudwatch_log_group" "health_snapshot" {
+  #checkov:skip=CKV_AWS_158:CloudWatch Logs uses AWS-owned encryption at rest; a CMK adds cost for non-secret operational logs.
+  #checkov:skip=CKV_AWS_338:14-day retention is the approved low-cost operational window.
   name              = "/aws/lambda/${local.health_snapshot_function_name}"
   retention_in_days = 14
   tags              = var.tags
 }
 
 resource "aws_lambda_function" "health_snapshot" {
+  #checkov:skip=CKV_AWS_50:X-Ray tracing is deferred; structured logs and CloudWatch metrics provide v1 observability without tracing charges.
+  #checkov:skip=CKV_AWS_173:Only non-secret table/API identifiers are environment variables; Lambda encrypts environment data at rest with an AWS-owned key.
+  #checkov:skip=CKV_AWS_117:This function calls public AWS service endpoints only; VPC/NAT would add recurring cost without private resources.
+  #checkov:skip=CKV_AWS_116:EventBridge Scheduler invokes this function with bounded retries; Lambda asynchronous DLQ semantics are not used.
+  #checkov:skip=CKV_AWS_272:Code signing is deferred; CI packages the function from reviewed repository source and pinned build dependencies.
   function_name    = local.health_snapshot_function_name
   description      = "Persist a 15-minute API Gateway and Lambda health snapshot."
   role             = aws_iam_role.health_snapshot.arn
@@ -49,8 +56,9 @@ resource "aws_lambda_function" "health_snapshot" {
   handler          = "handler.lambda_handler"
   architectures    = ["arm64"]
   memory_size      = 256
-  timeout          = 30
-  filename         = "${var.package_dir}/health_snapshot.zip"
+  timeout                         = 30
+  reserved_concurrent_executions = 1
+  filename                        = "${var.package_dir}/health_snapshot.zip"
   source_code_hash = filebase64sha256("${var.package_dir}/health_snapshot.zip")
 
   environment {
