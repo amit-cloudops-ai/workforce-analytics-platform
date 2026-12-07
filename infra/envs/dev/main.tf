@@ -41,7 +41,7 @@ module "api" {
   region              = var.region
   tags                = local.common_tags
   table_names         = module.data.table_names
-  package_dir         = var.lambda_package_dir
+  package_dir         = abspath("${path.root}/${var.lambda_package_dir}")
   user_pool_id        = module.auth.user_pool_id
   user_pool_client_id = module.auth.client_id
   cors_origins        = var.api_cors_origins
