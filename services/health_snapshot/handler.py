@@ -87,6 +87,7 @@ def _sum_metric_results(
     query_map: dict[str, tuple[str, str | None]],
 ) -> dict[str, Decimal]:
     totals = {name: Decimal("0") for name in METRIC_NAMES}
+    seen_ids: set[str] = set()
     for result in results:
         query_id = result.get("Id")
         if query_id not in query_map:
@@ -97,10 +98,16 @@ def _sum_metric_results(
             raise RuntimeError(
                 f"CloudWatch metric query {query_id} returned status {status}"
             )
+        seen_ids.add(query_id)
         metric_name, _function_name = query_map[query_id]
         totals[metric_name] += sum(
             (Decimal(str(value)) for value in result.get("Values", [])),
             start=Decimal("0"),
+        )
+    missing_ids = set(query_map) - seen_ids
+    if missing_ids:
+        raise RuntimeError(
+            f"CloudWatch response omitted metric query results: {sorted(missing_ids)}"
         )
     return totals
 
