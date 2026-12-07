@@ -72,10 +72,7 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
     assert request["EndTime"] == datetime(2026, 12, 7, 8, 17, tzinfo=UTC)
     assert len(request["MetricDataQueries"]) == 6
 
-    rows = {
-        row["metric_name"]: row
-        for row in table.scan()["Items"]
-    }
+    rows = {row["metric_name"]: row for row in table.scan()["Items"]}
     assert set(rows) == {
         "sys_api_requests",
         "sys_api_5xx",
@@ -86,7 +83,10 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
     assert rows["sys_api_5xx"]["value"] == Decimal("1")
     assert rows["sys_lambda_errors"]["value"] == Decimal("2")
     assert rows["sys_lambda_invocations"]["value"] == Decimal("60")
-    expected_ttl = (int(datetime(2026, 12, 7, 8, 17, tzinfo=UTC).timestamp()) + 7 * 24 * 60 * 60)
+    expected_ttl = (
+        int(datetime(2026, 12, 7, 8, 17, tzinfo=UTC).timestamp())
+        + 7 * 24 * 60 * 60
+    )
     assert all(row["ttl"] == expected_ttl for row in rows.values())
 
 
@@ -126,14 +126,14 @@ def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> N
         def get_metric_data(self, **kwargs: Any) -> dict[str, Any]:
             self.calls.append(kwargs)
             return {
-        "MetricDataResults": [
-            {"Id": "api_requests", "Values": [5]},
-            {"Id": "api_5xx", "Values": []},
-            {"Id": "lambda_errors_0", "Values": [1]},
-            {"Id": "lambda_invocations_0", "Values": [4]},
-        ]
-    }
-    # Exercise query construction without a DynamoDB dependency.
+                "MetricDataResults": [
+                    {"Id": "api_requests", "Values": [5]},
+                    {"Id": "api_5xx", "Values": []},
+                    {"Id": "lambda_errors_0", "Values": [1]},
+                    {"Id": "lambda_invocations_0", "Values": [4]},
+                ]
+            }
+
     class FakeTable:
         def __init__(self) -> None:
             self.items: list[dict[str, Any]] = []
@@ -149,6 +149,7 @@ def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> N
             assert name == "analytics"
             return self.table
 
+    cloudwatch = SingleMetricCloudWatch()
     db = FakeDynamoDB()
     run_snapshot(
         cloudwatch=cloudwatch,
@@ -159,6 +160,7 @@ def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> N
         lambda_function_names=["wfa-dev-api-metrics", "wfa-dev-api-metrics"],
         now=datetime(2026, 12, 7, 8, 17, tzinfo=UTC),
     )
-    assert len(cloudwatch.calls) == 0  # replaced by the focused single-function stub
+    assert len(cloudwatch.calls) == 1
+    assert len(cloudwatch.calls[0]["MetricDataQueries"]) == 4
     assert len(db.table.items) == 4
     assert db.table.items[0]["value"] == Decimal("5")
