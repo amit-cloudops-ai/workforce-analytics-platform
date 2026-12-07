@@ -248,7 +248,11 @@ class IamPolicyTests(unittest.TestCase):
                 self.assertNotIn("Condition", by_sid[sid])
             self.assertEqual(
                 set(as_list(by_sid["CloudFrontOacLifecycle"]["Action"])),
-                {"cloudfront:GetOriginAccessControl", "cloudfront:UpdateOriginAccessControl", "cloudfront:DeleteOriginAccessControl"},
+                {
+                    "cloudfront:GetOriginAccessControl",
+                    "cloudfront:UpdateOriginAccessControl",
+                    "cloudfront:DeleteOriginAccessControl",
+                },
             )
             self.assertEqual(
                 by_sid["CloudFrontOacLifecycle"]["Resource"],
@@ -257,7 +261,11 @@ class IamPolicyTests(unittest.TestCase):
             self.assertNotIn("Condition", by_sid["CloudFrontOacLifecycle"])
             self.assertEqual(
                 set(as_list(by_sid["CloudFrontHeadersPolicyLifecycle"]["Action"])),
-                {"cloudfront:GetResponseHeadersPolicy", "cloudfront:UpdateResponseHeadersPolicy", "cloudfront:DeleteResponseHeadersPolicy"},
+                {
+                    "cloudfront:GetResponseHeadersPolicy",
+                    "cloudfront:UpdateResponseHeadersPolicy",
+                    "cloudfront:DeleteResponseHeadersPolicy",
+                },
             )
             self.assertEqual(
                 by_sid["CloudFrontHeadersPolicyLifecycle"]["Resource"],
