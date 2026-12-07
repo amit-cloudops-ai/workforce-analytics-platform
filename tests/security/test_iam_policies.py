@@ -329,6 +329,17 @@ class IamPolicyTests(unittest.TestCase):
             },
         )
 
+    def test_bootstrap_uses_github_immutable_subject_claims(self):
+        bootstrap = (ROOT / "infra" / "bootstrap" / "phase8-bootstrap.sh").read_text(encoding="utf-8")
+        for token in ("owner.login", "owner.id", "repository['name']", "repository['id']"):
+            self.assertIn(token, bootstrap)
+        self.assertIn('"token.actions.githubusercontent.com:sub": "$subject"', bootstrap)
+        self.assertIn('"${GITHUB_SUBJECT_PREFIX}:environment:dev"', bootstrap)
+        self.assertIn('"${GITHUB_SUBJECT_PREFIX}:environment:prod"', bootstrap)
+        self.assertIn('"${GITHUB_SUBJECT_PREFIX}:pull_request"', bootstrap)
+        self.assertNotIn('"repo:$REPO:environment:dev"', bootstrap)
+        self.assertNotIn('"repo:$REPO:environment:prod"', bootstrap)
+        self.assertNotIn('"repo:$REPO:pull_request"', bootstrap)
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
