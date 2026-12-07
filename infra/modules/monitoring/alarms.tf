@@ -46,7 +46,7 @@ resource "aws_sns_topic_policy" "alerts" {
 }
 
 resource "aws_sns_topic_subscription" "email" {
-  count     = var.alert_email == null || trimspace(var.alert_email) == "" ? 0 : 1
+  count     = var.alert_email == null ? 0 : (trimspace(var.alert_email) == "" ? 0 : 1)
   topic_arn = aws_sns_topic.alerts.arn
   protocol  = "email"
   endpoint  = var.alert_email
@@ -100,7 +100,7 @@ resource "aws_cloudwatch_metric_alarm" "api_5xx" {
   alarm_name          = "wfa-${var.environment}-api-5xx"
   alarm_description   = "Five or more API Gateway 5xx responses in five minutes."
   namespace           = "AWS/ApiGateway"
-  metric_name         = "5XXError"
+  metric_name         = "5xx"
   statistic           = "Sum"
   period              = 300
   evaluation_periods  = 1
