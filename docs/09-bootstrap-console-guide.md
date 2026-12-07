@@ -4,6 +4,20 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 
 > **Execution gate:** Parts 1–3 are WFA-002 / Phase 8 and must not be executed before the Phase 7 release-readiness approval and completion of WFA-035's Phase 6 least-privilege policy design. Part 4 is WFA-001 / Phase 0 GitHub governance only. Part 5 applies only after a later approved dev deployment. Do not create AWS resources, IAM roles, state buckets, credentials or Actions role variables during Phase 0 or Phase 1. The repository is already public; do not change its visibility as part of this checklist.
 
+## Phase 8 execution decision — 2026-12-07
+
+This section is the approved fast path and supersedes the older full-account-inventory prerequisite below.
+
+- **Scope:** Mumbai only. Do not wait for an 18-region inventory and do not delete unrelated account resources. No cleanup is required to create the project backend or OIDC trust.
+- **Capacity guardrail for Phase 9:** keep dev and prod available concurrently with **11 RCU / 11 WCU per environment**, for an account-wide project total of **22 RCU / 22 WCU**. This leaves 3 units of headroom against the 25/25 DynamoDB free-tier throughput allowance. PR #108 must be updated to this allocation before merge. Eligibility and other account usage still affect the bill.
+- **Cost alert:** create a **$15/month soft budget alert**, with 50% actual, 100% actual and 100% forecast notifications. This is an alert, not a spending cap. Compute, API requests, data transfer, CloudFront and storage remain usage-dependent.
+- **Bootstrap:** after confirming the authenticated CLI session is the intended target, run from the repository root:
+  `ALERT_EMAIL='your-billing-email@example.com' bash infra/bootstrap/phase8-bootstrap.sh`
+  The script provisions the versioned/encrypted/private S3 state bucket, GitHub OIDC provider, three narrowly scoped roles using the reviewed policy files, the budget alert, and repository Actions variables when GitHub CLI authentication is available. It fails on AWS API errors; it does not deploy application resources.
+- **Root MFA:** the script reports the account-level root MFA state. If it is not enabled, enable MFA from the AWS root-user Security credentials page; the IAM user session cannot enable root MFA.
+- **Backend verification:** run `terraform -chdir=infra/envs/dev init -reconfigure` and `terraform -chdir=infra/envs/prod init -reconfigure` only after the bucket is created. Confirm both initialize successfully before marking the backend complete.
+- **GitHub variables:** if GitHub CLI is unavailable, add `AWS_ROLE_ARN_DEV`, `AWS_ROLE_ARN_PROD` and `AWS_ROLE_ARN_PLAN` under repository Settings → Secrets and variables → Actions → Variables. These are role ARNs, not secrets.
+
 ## AWS account evidence — refresh required before execution
 
 - Do not select, identify or assume an AWS account in this repository. The project owner must choose the target account outside source control and verify it with an authenticated AWS identity check immediately before any AWS operation.
