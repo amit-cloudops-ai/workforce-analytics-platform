@@ -8,7 +8,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-${aws:PrincipalTag/Env}-aggregator:*",
+      "Resource": "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-${aws:PrincipalTag/Env}-aggregator:*",
       "Condition": {
         "StringEquals": {
           "aws:PrincipalTag/Project": "workforce-analytics-platform",
@@ -28,9 +28,9 @@
         "dynamodb:GetItem"
       ],
       "Resource": [
-        "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-employees",
-        "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-leave_records",
-        "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-recruitment_events"
+        "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-${aws:PrincipalTag/Env}-employees",
+        "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-${aws:PrincipalTag/Env}-leave-records",
+        "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-${aws:PrincipalTag/Env}-recruitment-events"
       ],
       "Condition": {
         "StringEquals": {
@@ -50,8 +50,8 @@
         "dynamodb:BatchWriteItem"
       ],
       "Resource": [
-        "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-analytics",
-        "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-attrition_risk"
+        "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-${aws:PrincipalTag/Env}-analytics",
+        "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-${aws:PrincipalTag/Env}-attrition-risk"
       ],
       "Condition": {
         "StringEquals": {
