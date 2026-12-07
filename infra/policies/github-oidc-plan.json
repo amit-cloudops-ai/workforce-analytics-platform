@@ -47,6 +47,8 @@
       "Effect": "Allow",
       "Action": [
         "dynamodb:DescribeTable",
+        "dynamodb:DescribeContinuousBackups",
+        "dynamodb:DescribeTimeToLive",
         "dynamodb:ListTagsOfResource"
       ],
       "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-dev-*"

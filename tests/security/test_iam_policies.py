@@ -103,6 +103,20 @@ class IamPolicyTests(unittest.TestCase):
                         "cloudfront:CreateResponseHeadersPolicy"
                     ])
 
+    def test_dynamodb_provider_refresh_permissions_are_read_only(self):
+        for filename, sid in (
+            ("github-oidc-plan.json", "DynamoDBReadMetadata"),
+            ("github-oidc-dev.json", "DynamoDBTableLifecycle"),
+            ("github-oidc-prod.json", "DynamoDBTableLifecycle"),
+        ):
+            document = load(filename)
+            statement = next(
+                item for item in statements(document) if item["Sid"] == sid
+            )
+            actions = set(as_list(statement["Action"]))
+            self.assertIn("dynamodb:DescribeContinuousBackups", actions)
+            self.assertIn("dynamodb:DescribeTimeToLive", actions)
+
     def test_plan_role_cannot_write_application_resources(self):
         document = load("github-oidc-plan.json")
         for statement in statements(document):

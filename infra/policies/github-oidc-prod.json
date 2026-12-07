@@ -58,6 +58,8 @@
       "Action": [
         "dynamodb:DeleteTable",
         "dynamodb:DescribeTable",
+        "dynamodb:DescribeContinuousBackups",
+        "dynamodb:DescribeTimeToLive",
         "dynamodb:UpdateTable",
         "dynamodb:ListTagsOfResource",
         "dynamodb:TagResource",
