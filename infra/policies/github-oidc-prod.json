@@ -275,7 +275,9 @@
         "s3:PutBucketTagging",
         "s3:GetBucketCORS",
         "s3:PutBucketCORS",
-        "s3:ListBucket"
+        "s3:ListBucket",
+        "s3:GetLifecycleConfiguration",
+        "s3:PutLifecycleConfiguration"
       ],
       "Resource": "arn:aws:s3:::wfa-prod-*"
     },
