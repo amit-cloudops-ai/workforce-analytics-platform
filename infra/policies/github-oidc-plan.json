@@ -183,6 +183,18 @@
       }
     },
     {
+      "Sid": "CloudWatchAlarmTagReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudwatch:ListTagsForResource",
+      "Resource": "arn:aws:cloudwatch:ap-south-1:__ACCOUNT_ID__:alarm:wfa-dev-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
       "Sid": "SnsReadMetadata",
       "Effect": "Allow",
       "Action": [
