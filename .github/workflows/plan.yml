@@ -79,6 +79,7 @@ jobs:
       id-token: write
     env:
       ROLE: ${{ vars.AWS_ROLE_ARN_PLAN }}
+      WFA_ALERT_EMAIL: ${{ secrets.WFA_ALERT_EMAIL }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check configuration
@@ -131,6 +132,9 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         run: |
           terraform -chdir=infra/envs/dev init -input=false
+          if [[ -n "${WFA_ALERT_EMAIL:-}" ]]; then
+            export TF_VAR_alert_email="$WFA_ALERT_EMAIL"
+          fi
           terraform -chdir=infra/envs/dev plan -input=false -lock=false -no-color -out=tfplan
           {
             echo '### terraform plan (dev)'
