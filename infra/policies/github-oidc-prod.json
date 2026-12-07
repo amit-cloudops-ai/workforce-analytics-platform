@@ -361,7 +361,10 @@
       "Sid": "LogGroupCreate",
       "Effect": "Allow",
       "Action": "logs:CreateLogGroup",
-      "Resource": "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-prod-*",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-prod-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-prod-*"
+      ],
       "Condition": {
         "StringEquals": {
           "aws:RequestTag/Project": "workforce-analytics-platform",
@@ -380,7 +383,10 @@
         "logs:UntagResource",
         "logs:ListTagsForResource"
       ],
-      "Resource": "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-prod-*",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-prod-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-prod-*"
+      ],
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/Project": "workforce-analytics-platform",
@@ -392,7 +398,10 @@
       "Sid": "LogGroupDescribe",
       "Effect": "Allow",
       "Action": "logs:DescribeLogGroups",
-      "Resource": "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-prod-*",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-prod-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-prod-*"
+      ],
       "Condition": {
         "StringEquals": {
           "aws:RequestedRegion": "ap-south-1"
