@@ -18,7 +18,12 @@ for dir in services/*/; do
   if [[ -f "$dir/requirements.txt" ]]; then
     pip install -q -r "$dir/requirements.txt" -t "$tmp"
   fi
-  (cd "$tmp" && zip -qr "$ROOT/build/$name.zip" . -x '*/__pycache__/*' -x '*.pyc' -x 'tests/*')
+  # Fixed order, timestamps and permissions: identical source gives an identical zip.
+  find "$tmp" -type d -name __pycache__ -prune -exec rm -rf {} +
+  find "$tmp" -type d -exec chmod 755 {} +
+  find "$tmp" -type f -exec chmod 644 {} +
+  find "$tmp" -exec env TZ=UTC touch -t 198001010000 {} +
+  (cd "$tmp" && find . -type f ! -name '*.pyc' ! -path './tests/*' | LC_ALL=C sort | TZ=UTC zip -X -q "$ROOT/build/$name.zip" -@)
   rm -rf "$tmp"
   echo "built build/$name.zip"
   count=$((count + 1))

@@ -33,6 +33,9 @@ def test_missing_claims_are_401(payload):
         ('["HR_Admin"]', "HR_Admin"),
         ('["Leadership","HR_Admin"]', "HR_Admin"),
         ("HR_Admin,Leadership", "HR_Admin"),
+        ("[HR_Admin]", "HR_Admin"),
+        ("[Leadership]", "Leadership"),
+        ("[Leadership HR_Admin]", "HR_Admin"),
     ],
 )
 def test_string_encoded_group_claims_are_parsed(group_claim, expected):
