@@ -1,7 +1,7 @@
 data "aws_caller_identity" "current" {}
 
 locals {
-  aggregator_name       = "wfa-${var.environment}-aggregator"
+  aggregator_name      = "wfa-${var.environment}-aggregator"
   health_snapshot_name = "wfa-${var.environment}-health-snapshot"
   aggregator_schedule  = "wfa-${var.environment}-aggregator"
   health_schedule      = "wfa-${var.environment}-health-snapshot"
