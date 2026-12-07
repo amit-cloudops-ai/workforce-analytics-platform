@@ -51,13 +51,13 @@ This section is the approved fast path and supersedes the older full-account-inv
   - **WFA-035 is a Phase 6 prerequisite and must be complete before WFA-002. Do not attach `AdministratorAccess` or the AWS-managed `ReadOnlyAccess` policy.** The five Lambda execution roles are the only roles passed to `lambda.amazonaws.com`; the separate Scheduler execution role is passed only to `scheduler.amazonaws.com`. Resource-level wildcards are WFA-prefix scoped; each `Resource: "*"` exception is documented and condition-scoped where AWS supports it.
 - [ ] For each role: IAM → Roles → open role → *Trust relationships* → *Edit trust policy* → in the `Condition`, set the `token.actions.githubusercontent.com:sub` value (and keep `:aud` = `sts.amazonaws.com`):
 
-| Role | `sub` value |
+| Role | Immutable `sub` pattern |
 |---|---|
-| `wfa-github-deploy-dev` | `repo:amit-cloudops-ai/workforce-analytics-platform:environment:dev` |
-| `wfa-github-deploy-prod` | `repo:amit-cloudops-ai/workforce-analytics-platform:environment:prod` |
-| `wfa-github-plan` | `repo:amit-cloudops-ai/workforce-analytics-platform:pull_request` |
+| `wfa-github-deploy-dev` | `repo:<owner-login>@<owner-id>/<repo-name>@<repo-id>:environment:dev` |
+| `wfa-github-deploy-prod` | `repo:<owner-login>@<owner-id>/<repo-name>@<repo-id>:environment:prod` |
+| `wfa-github-plan` | `repo:<owner-login>@<owner-id>/<repo-name>@<repo-id>:pull_request` |
 
-  Use `StringEquals` for `aud` and `sub`. Do **not** use wildcards for `sub`.
+  GitHub Actions now emits immutable owner/repository IDs in the OIDC `sub` claim. The bootstrap resolves those IDs from the GitHub repository API at runtime; do not copy the old name-only subject format. Use `StringEquals` for `aud` and `sub`. Do **not** use wildcards for `sub`.
 - [ ] Copy each role's ARN (role page → ARN).
 - [ ] **WFA-002 only, after Phase 7 approval and after the OIDC roles exist:** Settings → Secrets and variables → Actions → **Variables** tab (not Secrets):
   - `AWS_ROLE_ARN_DEV` = ARN of `wfa-github-deploy-dev`
