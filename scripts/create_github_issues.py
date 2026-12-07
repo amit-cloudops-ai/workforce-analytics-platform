@@ -62,15 +62,14 @@ def issue_body(issue: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def index_work_items(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    indexed: dict[str, dict[str, Any]] = {}
+def index_work_items(items: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Index every matching GitHub record; historical duplicates are valid audit history."""
+    indexed: dict[str, list[dict[str, Any]]] = {}
     for item in items:
         item_id = work_item_id(item["title"])
         if item_id is None:
             continue
-        if item_id in indexed:
-            raise ValueError(f"Duplicate GitHub work item {item_id}")
-        indexed[item_id] = item
+        indexed.setdefault(item_id, []).append(item)
     return indexed
 
 
@@ -94,26 +93,25 @@ def build_plan(
     for item in data["issues"]:
         item_id = item["id"]
         labels = ["task", data["workstream_labels"][item["workstream"]]]
-        found_existing = False
-        if item_id in issue_index:
-            found_existing = True
+        existing_issue_records = issue_index.get(item_id, [])
+        existing_pr_records = pr_index.get(item_id, [])
+        for existing in existing_issue_records:
             plan.append({
                 "action": "update_issue",
-                "number": issue_index[item_id]["number"],
+                "number": existing["number"],
                 "id": item_id,
                 "labels": labels,
                 "milestone": item["milestone"],
             })
-        if item_id in pr_index:
-            found_existing = True
+        for existing in existing_pr_records:
             plan.append({
                 "action": "update_pr",
-                "number": pr_index[item_id]["number"],
+                "number": existing["number"],
                 "id": item_id,
                 "labels": labels,
                 "milestone": item["milestone"],
             })
-        if not found_existing:
+        if not existing_issue_records and not existing_pr_records:
             plan.append({
                 "action": "create_issue",
                 "id": item_id,
