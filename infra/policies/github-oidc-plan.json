@@ -60,7 +60,9 @@
         "lambda:GetFunction",
         "lambda:GetFunctionConfiguration",
         "lambda:GetPolicy",
-        "lambda:ListTags"
+        "lambda:ListTags",
+        "lambda:ListVersionsByFunction",
+        "lambda:GetFunctionCodeSigningConfig"
       ],
       "Resource": "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-dev-*"
     },
@@ -92,7 +94,9 @@
         "cognito-idp:DescribeUserPool",
         "cognito-idp:DescribeUserPoolClient",
         "cognito-idp:DescribeUserPoolDomain",
-        "cognito-idp:ListTagsForResource"
+        "cognito-idp:ListTagsForResource",
+        "cognito-idp:GetUserPoolMfaConfig",
+        "cognito-idp:GetGroup"
       ],
       "Resource": "arn:aws:cognito-idp:ap-south-1:__ACCOUNT_ID__:userpool/*",
       "Condition": {
@@ -113,7 +117,15 @@
         "s3:GetBucketPublicAccessBlock",
         "s3:GetBucketTagging",
         "s3:ListBucket",
-        "s3:GetLifecycleConfiguration"
+        "s3:GetLifecycleConfiguration",
+        "s3:GetBucketAcl",
+        "s3:GetBucketCORS",
+        "s3:GetBucketWebsite",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetBucketRequestPayment",
+        "s3:GetBucketLogging",
+        "s3:GetReplicationConfiguration",
+        "s3:GetBucketObjectLockConfiguration"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*"
     },
@@ -161,10 +173,7 @@
       "Sid": "LogGroupDescribe",
       "Effect": "Allow",
       "Action": "logs:DescribeLogGroups",
-      "Resource": [
-        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
-        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
-      ],
+      "Resource": "*",
       "Condition": {
         "StringEquals": {
           "aws:RequestedRegion": "ap-south-1"
@@ -215,13 +224,42 @@
         "iam:GetRole",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
-        "iam:ListRoleTags"
+        "iam:ListRoleTags",
+        "iam:ListAttachedRolePolicies"
       ],
       "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-*-execution-role",
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/Project": "workforce-analytics-platform",
           "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "LogGroupTagReadMetadata",
+      "Effect": "Allow",
+      "Action": "logs:ListTagsForResource",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
+      ]
+    },
+    {
+      "Sid": "ApiGatewayChildReadMetadata",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": "arn:aws:apigateway:ap-south-1::/apis/*/*"
+    },
+    {
+      "Sid": "CognitoDomainRead",
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:DescribeUserPoolDomain"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
         }
       }
     }

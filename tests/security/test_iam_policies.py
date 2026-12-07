@@ -26,6 +26,9 @@ ALLOWED_STAR_SIDS = {
     "CloudFrontCreateOriginAccessControl",
     "CloudFrontCreateResponseHeadersPolicy",
     "ReadCloudWatchMetrics",
+    "LogGroupDescribe",
+    "ApiAccessLogDelivery",
+    "CognitoDomainRead",
 }
 EXPECTED_LAMBDA_ROLES = {
     (
@@ -228,7 +231,6 @@ class IamPolicyTests(unittest.TestCase):
         create_sids = {
             "DynamoDBCreateTable",
             "LambdaCreateFunction",
-            "SchedulerCreateSchedule",
             "SchedulerCreateGroup",
             "SnsCreateTopic",
             "LogGroupCreate",
@@ -295,16 +297,89 @@ class IamPolicyTests(unittest.TestCase):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
             by_sid = {item["Sid"]: item for item in statements(document)}
-            for sid in ("LogGroupCreate", "LogGroupLifecycle", "LogGroupDescribe"):
+            for sid in ("LogGroupCreate", "LogGroupLifecycle"):
                 self.assertEqual(set(as_list(by_sid[sid]["Resource"])), {
                     value.format(env=env) for value in expected_paths
                 })
+            log_read = by_sid["LogGroupDescribe"]
+            self.assertEqual(log_read["Resource"], "*")
+            self.assertEqual(
+                log_read["Condition"]["StringEquals"]["aws:RequestedRegion"],
+                "ap-south-1",
+            )
         plan = load("github-oidc-plan.json")
         log_read = next(item for item in statements(plan) if item["Sid"] == "LogGroupDescribe")
-        self.assertIn(
-            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*",
-            as_list(log_read["Resource"]),
+        self.assertEqual(log_read["Resource"], "*")
+        self.assertEqual(
+            log_read["Condition"]["StringEquals"]["aws:RequestedRegion"],
+            "ap-south-1",
         )
+
+
+    def test_terraform_provider_refresh_and_apply_permissions_are_scoped(self):
+        expected = {
+            "dev": {
+                "DynamoDBTableLifecycle": {"dynamodb:UpdateTimeToLive"},
+                "CognitoPoolLifecycle": {"cognito-idp:GetUserPoolMfaConfig"},
+                "S3BucketLifecycle": {"s3:GetBucketAcl"},
+                "ExecutionRoleLifecycle": {"iam:ListAttachedRolePolicies"},
+                "HealthSnapshotSchedulerRoleLifecycle": {"iam:ListAttachedRolePolicies"},
+            },
+            "prod": {
+                "DynamoDBTableLifecycle": {"dynamodb:UpdateTimeToLive"},
+                "CognitoPoolLifecycle": {"cognito-idp:GetUserPoolMfaConfig"},
+                "S3BucketLifecycle": {"s3:GetBucketAcl"},
+                "ExecutionRoleLifecycle": {"iam:ListAttachedRolePolicies"},
+                "HealthSnapshotSchedulerRoleLifecycle": {"iam:ListAttachedRolePolicies"},
+            },
+        }
+        for env, required_by_sid in expected.items():
+            by_sid = {
+                item["Sid"]: item
+                for item in statements(load(f"github-oidc-{env}.json"))
+            }
+            for sid, required in required_by_sid.items():
+                self.assertTrue(required.issubset(set(as_list(by_sid[sid]["Action"]))))
+        api_tag = next(
+            item for item in statements(load("github-oidc-dev.json"))
+            if item["Sid"] == "ApiGatewayTagging"
+        )
+        self.assertEqual(api_tag["Action"], "apigateway:POST")
+        self.assertEqual(
+            api_tag["Resource"],
+            "arn:aws:apigateway:ap-south-1::/tags/*",
+        )
+        plan = {
+            item["Sid"]: item
+            for item in statements(load("github-oidc-plan.json"))
+        }
+        self.assertIn(
+            "cognito-idp:GetUserPoolMfaConfig",
+            as_list(plan["CognitoReadMetadata"]["Action"]),
+        )
+        self.assertIn(
+            "iam:ListAttachedRolePolicies",
+            as_list(plan["ExecutionRoleReadMetadata"]["Action"]),
+        )
+        self.assertIn(
+            "s3:GetBucketAcl",
+            as_list(plan["FrontendBucketReadMetadata"]["Action"]),
+        )
+
+    def test_plan_role_can_read_log_group_tags_and_bucket_cors(self):
+        document = load("github-oidc-plan.json")
+        by_sid = {item["Sid"]: item for item in statements(document)}
+        log_tags = by_sid["LogGroupTagReadMetadata"]
+        self.assertEqual(log_tags["Action"], "logs:ListTagsForResource")
+        self.assertEqual(
+            set(log_tags["Resource"]),
+            {
+                "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+                "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*",
+            },
+        )
+        bucket = by_sid["FrontendBucketReadMetadata"]
+        self.assertIn("s3:GetBucketCORS", as_list(bucket["Action"]))
 
     def test_plan_cloudfront_reads_do_not_require_unsupported_resource_tags(self):
         document = load("github-oidc-plan.json")
@@ -380,6 +455,30 @@ class IamPolicyTests(unittest.TestCase):
         self.assertNotIn('"repo:$REPO:environment:dev"', bootstrap)
         self.assertNotIn('"repo:$REPO:environment:prod"', bootstrap)
         self.assertNotIn('"repo:$REPO:pull_request"', bootstrap)
+    def test_schedule_permissions_do_not_depend_on_tags(self):
+        # Schedules cannot be tagged, so a tag condition would always deny.
+        for env in ("dev", "prod"):
+            by_sid = {s["Sid"]: s for s in statements(load(f"github-oidc-{env}.json"))}
+            for sid in ("SchedulerCreateSchedule", "SchedulerLifecycle"):
+                self.assertNotIn("Condition", by_sid[sid])
+                self.assertIn(f"schedule/*/wfa-{env}-*", by_sid[sid]["Resource"])
+
+    def test_roles_cover_terraform_provider_reads(self):
+        required = {
+            "s3:GetBucketWebsite",
+            "s3:GetBucketObjectLockConfiguration",
+            "lambda:ListVersionsByFunction",
+            "lambda:GetFunctionCodeSigningConfig",
+            "cognito-idp:DescribeUserPoolDomain",
+        }
+        for name in ("dev", "prod", "plan"):
+            actions = {
+                action
+                for s in statements(load(f"github-oidc-{name}.json"))
+                for action in as_list(s["Action"])
+            }
+            self.assertEqual(required - actions, set(), name)
+
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")

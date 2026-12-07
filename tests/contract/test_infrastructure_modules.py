@@ -42,7 +42,6 @@ def test_compute_module_deploys_aggregator_and_shared_scheduler_role() -> None:
     assert 'name               = "wfa-${var.environment}-scheduler-execution-role"' in source
     assert 'cron(30 19 * * ? *)' in source
     assert 'maximum_retry_attempts       = 2' in source
-    assert "reserved_concurrent_executions = 1" in source
 
 
 def test_auth_module_uses_lowest_cognito_tier_and_admin_managed_users() -> None:
@@ -73,7 +72,6 @@ def test_api_module_has_six_jwt_protected_routes_and_bounded_throttling() -> Non
     assert "throttling_burst_limit = 20" in source
     assert "throttling_rate_limit  = 10" in source
     assert 'resource "aws_lambda_permission" "api_gateway"' in source
-    assert "reserved_concurrent_executions = 2" in source
 
 
 def test_frontend_is_private_and_cloudfront_only() -> None:
@@ -101,7 +99,6 @@ def test_monitoring_has_snapshot_schedule_sns_and_http_api_alarms() -> None:
     snapshot = read("infra/modules/monitoring/health_snapshot.tf")
     alarms = read("infra/modules/monitoring/alarms.tf")
     assert 'resource "aws_lambda_function" "health_snapshot"' in snapshot
-    assert "reserved_concurrent_executions = 1" in snapshot
     assert 'schedule_expression = "rate(15 minutes)"' in snapshot
     assert "role_arn = var.scheduler_role_arn" in snapshot
     assert 'resource "aws_sns_topic" "alerts"' in alarms
@@ -135,3 +132,9 @@ def test_all_five_lambda_packages_are_produced_by_packaging_contract() -> None:
     assert 'zip -qr "$ROOT/build/$name.zip"' in script
     for name in ("aggregator", "health_snapshot", "api_metrics", "api_attrition", "api_org"):
         assert (ROOT / "services" / name / "handler.py").is_file()
+
+
+def test_no_lambda_reserves_concurrency() -> None:
+    # The account limit is 10, so AWS rejects any reservation.
+    for module in (INFRA / "modules").glob("*/*.tf"):
+        assert "reserved_concurrent_executions" not in module.read_text(encoding="utf-8"), module

@@ -44,22 +44,22 @@ resource "aws_cloudwatch_log_group" "health_snapshot" {
 }
 
 resource "aws_lambda_function" "health_snapshot" {
+  #checkov:skip=CKV_AWS_115:The account concurrency limit leaves no room to reserve; API throttling bounds invocation volume.
   #checkov:skip=CKV_AWS_50:X-Ray tracing is deferred; structured logs and CloudWatch metrics provide v1 observability without tracing charges.
   #checkov:skip=CKV_AWS_173:Only non-secret table/API identifiers are environment variables; Lambda encrypts environment data at rest with an AWS-owned key.
   #checkov:skip=CKV_AWS_117:This function calls public AWS service endpoints only; VPC/NAT would add recurring cost without private resources.
   #checkov:skip=CKV_AWS_116:EventBridge Scheduler invokes this function with bounded retries; Lambda asynchronous DLQ semantics are not used.
   #checkov:skip=CKV_AWS_272:Code signing is deferred; CI packages the function from reviewed repository source and pinned build dependencies.
-  function_name                  = local.health_snapshot_function_name
-  description                    = "Persist a 15-minute API Gateway and Lambda health snapshot."
-  role                           = aws_iam_role.health_snapshot.arn
-  runtime                        = "python3.12"
-  handler                        = "handler.lambda_handler"
-  architectures                  = ["arm64"]
-  memory_size                    = 256
-  timeout                        = 30
-  reserved_concurrent_executions = 1
-  filename                       = "${var.package_dir}/health_snapshot.zip"
-  source_code_hash               = filebase64sha256("${var.package_dir}/health_snapshot.zip")
+  function_name    = local.health_snapshot_function_name
+  description      = "Persist a 15-minute API Gateway and Lambda health snapshot."
+  role             = aws_iam_role.health_snapshot.arn
+  runtime          = "python3.12"
+  handler          = "handler.lambda_handler"
+  architectures    = ["arm64"]
+  memory_size      = 256
+  timeout          = 30
+  filename         = "${var.package_dir}/health_snapshot.zip"
+  source_code_hash = filebase64sha256("${var.package_dir}/health_snapshot.zip")
 
   environment {
     variables = {

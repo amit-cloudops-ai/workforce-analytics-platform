@@ -84,7 +84,9 @@ jobs:
           # On repeat deployments, seed the plan with the existing CloudFront origin.
           # On first deployment there is no output yet; create the stack with safe
           # localhost/empty defaults, then bind Cognito and API CORS to CloudFront.
-          if SITE_DOMAIN="$(terraform -chdir="$ENV_DIR" output -raw cloudfront_domain 2>/dev/null)"; then
+          SITE_DOMAIN="$(terraform -chdir="$ENV_DIR" output -raw cloudfront_domain 2>/dev/null || true)"
+          # With an empty state, `output -raw` prints a warning and still exits 0.
+          if [[ "$SITE_DOMAIN" =~ ^[a-z0-9]+\.cloudfront\.net$ ]]; then
             SITE_ORIGIN="https://$SITE_DOMAIN"
             if [[ "$TARGET" == "dev" ]]; then
               CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" --arg local "http://localhost:8080" '[$site, $local]')"
@@ -103,7 +105,7 @@ jobs:
           fi
 
           terraform -chdir="$ENV_DIR" plan -input=false -out=tfplan -no-color | tee plan.txt
-          if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\\.' plan.txt; then
+          if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\.' plan.txt; then
             echo "::error::Refusing to apply a Terraform plan that destroys resources. Resolve state drift and review the plan first."
             exit 1
           fi
@@ -133,7 +135,7 @@ jobs:
           fi
 
           terraform -chdir="$ENV_DIR" plan -input=false -out=site-config.tfplan -no-color | tee site-config-plan.txt
-          if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\\.' site-config-plan.txt; then
+          if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\.' site-config-plan.txt; then
             echo "::error::Refusing to apply a site-configuration plan that destroys resources."
             exit 1
           fi
@@ -157,5 +159,5 @@ jobs:
             "logoutUri": "https://$($T cloudfront_domain)/"
           }
           JSON
-          aws s3 sync frontend/ "s3://$BUCKET/" --delete --exclude "mock/*" --exclude "README.md"
+          aws s3 sync frontend/ "s3://$BUCKET/" --delete --exclude "mock/*" --exclude "tests/*" --exclude "*.md"
           aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*"

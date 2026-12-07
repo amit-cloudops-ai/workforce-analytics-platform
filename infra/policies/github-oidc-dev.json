@@ -63,20 +63,18 @@
         "dynamodb:UpdateTable",
         "dynamodb:ListTagsOfResource",
         "dynamodb:TagResource",
-        "dynamodb:UntagResource"
+        "dynamodb:UntagResource",
+        "dynamodb:UpdateTimeToLive"
       ],
-      "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-dev-*",
-      "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Project": "workforce-analytics-platform",
-          "aws:ResourceTag/Env": "dev"
-        }
-      }
+      "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-dev-*"
     },
     {
       "Sid": "LambdaCreateFunction",
       "Effect": "Allow",
-      "Action": "lambda:CreateFunction",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:TagResource"
+      ],
       "Resource": "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-dev-*",
       "Condition": {
         "StringEquals": {
@@ -99,7 +97,9 @@
         "lambda:GetPolicy",
         "lambda:ListTags",
         "lambda:TagResource",
-        "lambda:UntagResource"
+        "lambda:UntagResource",
+        "lambda:ListVersionsByFunction",
+        "lambda:GetFunctionCodeSigningConfig"
       ],
       "Resource": "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-dev-*",
       "Condition": {
@@ -113,13 +113,7 @@
       "Sid": "SchedulerCreateSchedule",
       "Effect": "Allow",
       "Action": "scheduler:CreateSchedule",
-      "Resource": "arn:aws:scheduler:ap-south-1:__ACCOUNT_ID__:schedule/*/wfa-dev-*",
-      "Condition": {
-        "StringEquals": {
-          "aws:RequestTag/Project": "workforce-analytics-platform",
-          "aws:RequestTag/Env": "dev"
-        }
-      }
+      "Resource": "arn:aws:scheduler:ap-south-1:__ACCOUNT_ID__:schedule/*/wfa-dev-*"
     },
     {
       "Sid": "SchedulerLifecycle",
@@ -132,13 +126,7 @@
         "scheduler:TagResource",
         "scheduler:UntagResource"
       ],
-      "Resource": "arn:aws:scheduler:ap-south-1:__ACCOUNT_ID__:schedule/*/wfa-dev-*",
-      "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Project": "workforce-analytics-platform",
-          "aws:ResourceTag/Env": "dev"
-        }
-      }
+      "Resource": "arn:aws:scheduler:ap-south-1:__ACCOUNT_ID__:schedule/*/wfa-dev-*"
     },
     {
       "Sid": "SchedulerCreateGroup",
@@ -202,6 +190,17 @@
       }
     },
     {
+      "Sid": "ApiGatewayChildResources",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:GET",
+        "apigateway:POST",
+        "apigateway:PATCH",
+        "apigateway:DELETE"
+      ],
+      "Resource": "arn:aws:apigateway:ap-south-1::/apis/*/*"
+    },
+    {
       "Sid": "CognitoCreatePool",
       "Effect": "Allow",
       "Action": "cognito-idp:CreateUserPool",
@@ -235,7 +234,8 @@
         "cognito-idp:GetGroup",
         "cognito-idp:UpdateGroup",
         "cognito-idp:DeleteGroup",
-        "cognito-idp:ListGroups"
+        "cognito-idp:ListGroups",
+        "cognito-idp:GetUserPoolMfaConfig"
       ],
       "Resource": "arn:aws:cognito-idp:ap-south-1:__ACCOUNT_ID__:userpool/*",
       "Condition": {
@@ -279,7 +279,15 @@
         "s3:PutBucketCORS",
         "s3:ListBucket",
         "s3:GetLifecycleConfiguration",
-        "s3:PutLifecycleConfiguration"
+        "s3:PutLifecycleConfiguration",
+        "s3:GetBucketAcl",
+        "s3:GetBucketWebsite",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetBucketRequestPayment",
+        "s3:GetBucketLogging",
+        "s3:GetReplicationConfiguration",
+        "s3:GetBucketObjectLockConfiguration",
+        "s3:ListBucketVersions"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*"
     },
@@ -291,14 +299,18 @@
         "s3:PutObject",
         "s3:DeleteObject",
         "s3:AbortMultipartUpload",
-        "s3:ListMultipartUploadParts"
+        "s3:ListMultipartUploadParts",
+        "s3:DeleteObjectVersion"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*/*"
     },
     {
       "Sid": "CloudFrontCreateDistribution",
       "Effect": "Allow",
-      "Action": "cloudfront:CreateDistribution",
+      "Action": [
+        "cloudfront:CreateDistribution",
+        "cloudfront:TagResource"
+      ],
       "Resource": "*",
       "Condition": {
         "StringEquals": {
@@ -402,10 +414,7 @@
       "Sid": "LogGroupDescribe",
       "Effect": "Allow",
       "Action": "logs:DescribeLogGroups",
-      "Resource": [
-        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
-        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
-      ],
+      "Resource": "*",
       "Condition": {
         "StringEquals": {
           "aws:RequestedRegion": "ap-south-1"
@@ -461,9 +470,7 @@
         "sns:TagResource",
         "sns:UntagResource",
         "sns:Subscribe",
-        "sns:Unsubscribe",
-        "sns:ListSubscriptionsByTopic",
-        "sns:GetSubscriptionAttributes"
+        "sns:ListSubscriptionsByTopic"
       ],
       "Resource": "arn:aws:sns:ap-south-1:__ACCOUNT_ID__:wfa-dev-*",
       "Condition": {
@@ -472,6 +479,15 @@
           "aws:ResourceTag/Env": "dev"
         }
       }
+    },
+    {
+      "Sid": "SnsSubscriptionLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Unsubscribe",
+        "sns:GetSubscriptionAttributes"
+      ],
+      "Resource": "arn:aws:sns:ap-south-1:__ACCOUNT_ID__:wfa-dev-*"
     },
     {
       "Sid": "ExecutionRoleCreate",
@@ -500,7 +516,9 @@
         "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
-        "iam:ListRoleTags"
+        "iam:ListRoleTags",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListInstanceProfilesForRole"
       ],
       "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-*-execution-role",
       "Condition": {
@@ -576,7 +594,8 @@
         "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
-        "iam:ListRoleTags"
+        "iam:ListRoleTags",
+        "iam:ListAttachedRolePolicies"
       ],
       "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-health-snapshot-scheduler",
       "Condition": {
@@ -594,6 +613,44 @@
       "Condition": {
         "StringEquals": {
           "iam:PassedToService": "scheduler.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ApiGatewayTagging",
+      "Effect": "Allow",
+      "Action": "apigateway:POST",
+      "Resource": "arn:aws:apigateway:ap-south-1::/tags/*"
+    },
+    {
+      "Sid": "ApiAccessLogDelivery",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogDelivery",
+        "logs:GetLogDelivery",
+        "logs:UpdateLogDelivery",
+        "logs:DeleteLogDelivery",
+        "logs:ListLogDeliveries",
+        "logs:PutResourcePolicy",
+        "logs:DescribeResourcePolicies"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
+        }
+      }
+    },
+    {
+      "Sid": "CognitoDomainRead",
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:DescribeUserPoolDomain"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
         }
       }
     }
