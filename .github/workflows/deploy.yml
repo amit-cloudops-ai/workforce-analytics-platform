@@ -72,18 +72,58 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         run: bash scripts/package.sh
 
-      - name: Terraform plan
+      - name: Terraform plan and apply
         if: steps.cfg.outputs.ready == 'true'
         run: |
-          terraform -chdir=infra/envs/$TARGET init -input=false
-          terraform -chdir=infra/envs/$TARGET plan -input=false -out=tfplan -no-color | tee plan.txt
+          set -euo pipefail
+          ENV_DIR="infra/envs/$TARGET"
+          terraform -chdir="$ENV_DIR" init -input=false
+
+          # On repeat deployments, seed the plan with the existing CloudFront origin.
+          # On first deployment there is no output yet; create the stack with safe
+          # localhost/empty defaults, then bind Cognito and API CORS to CloudFront.
+          if SITE_DOMAIN="$(terraform -chdir="$ENV_DIR" output -raw cloudfront_domain 2>/dev/null)"; then
+            SITE_ORIGIN="https://$SITE_DOMAIN"
+            if [[ "$TARGET" == "dev" ]]; then
+              CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" --arg local "http://localhost:8080" '[$site, $local]')"
+              CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" --arg local "http://localhost:8080" '[$site, $local]')"
+            else
+              CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" '[$site]')"
+              CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" '[$site]')"
+            fi
+            export TF_VAR_auth_callback_urls="$CALLBACKS"
+            export TF_VAR_auth_logout_urls="$CALLBACKS"
+            export TF_VAR_api_cors_origins="$CORS_ORIGINS"
+          fi
+
+          terraform -chdir="$ENV_DIR" plan -input=false -out=tfplan -no-color | tee plan.txt
           if grep -Eq "[0-9]+ to destroy" plan.txt && ! grep -q " 0 to destroy" plan.txt; then
             echo "::warning::Plan contains destroys. Review before approving."
           fi
+          terraform -chdir="$ENV_DIR" apply -input=false tfplan
 
-      - name: Terraform apply
+      - name: Bind Cognito and API CORS to CloudFront
         if: steps.cfg.outputs.ready == 'true'
-        run: terraform -chdir=infra/envs/$TARGET apply -input=false tfplan
+        run: |
+          set -euo pipefail
+          ENV_DIR="infra/envs/$TARGET"
+          SITE_DOMAIN="$(terraform -chdir="$ENV_DIR" output -raw cloudfront_domain)"
+          SITE_ORIGIN="https://$SITE_DOMAIN"
+
+          if [[ "$TARGET" == "dev" ]]; then
+            CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" --arg local "http://localhost:8080" '[$site, $local]')"
+            CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" --arg local "http://localhost:8080" '[$site, $local]')"
+          else
+            CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" '[$site]')"
+            CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" '[$site]')"
+          fi
+
+          export TF_VAR_auth_callback_urls="$CALLBACKS"
+          export TF_VAR_auth_logout_urls="$CALLBACKS"
+          export TF_VAR_api_cors_origins="$CORS_ORIGINS"
+
+          terraform -chdir="$ENV_DIR" plan -input=false -out=site-config.tfplan -no-color
+          terraform -chdir="$ENV_DIR" apply -input=false site-config.tfplan
 
       - name: Publish frontend
         if: steps.cfg.outputs.ready == 'true'
