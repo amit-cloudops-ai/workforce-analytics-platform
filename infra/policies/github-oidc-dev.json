@@ -304,6 +304,18 @@
       }
     },
     {
+      "Sid": "CloudFrontCreateOriginAccessControl",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateOriginAccessControl",
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudFrontCreateResponseHeadersPolicy",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateResponseHeadersPolicy",
+      "Resource": "*"
+    },
+    {
       "Sid": "CloudFrontDistributionLifecycle",
       "Effect": "Allow",
       "Action": [
@@ -331,18 +343,9 @@
       "Action": [
         "cloudfront:GetOriginAccessControl",
         "cloudfront:UpdateOriginAccessControl",
-        "cloudfront:DeleteOriginAccessControl",
-        "cloudfront:ListTagsForResource",
-        "cloudfront:TagResource",
-        "cloudfront:UntagResource"
+        "cloudfront:DeleteOriginAccessControl"
       ],
-      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*",
-      "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Project": "workforce-analytics-platform",
-          "aws:ResourceTag/Env": "dev"
-        }
-      }
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*"
     },
     {
       "Sid": "CloudFrontHeadersPolicyLifecycle",
@@ -350,37 +353,9 @@
       "Action": [
         "cloudfront:GetResponseHeadersPolicy",
         "cloudfront:UpdateResponseHeadersPolicy",
-        "cloudfront:DeleteResponseHeadersPolicy",
-        "cloudfront:ListTagsForResource",
-        "cloudfront:TagResource",
-        "cloudfront:UntagResource"
+        "cloudfront:DeleteResponseHeadersPolicy"
       ],
-      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*",
-      "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Project": "workforce-analytics-platform",
-          "aws:ResourceTag/Env": "dev"
-        }
-      }
-    },
-    {
-      "Sid": "CloudFrontCachePolicyLifecycle",
-      "Effect": "Allow",
-      "Action": [
-        "cloudfront:GetCachePolicy",
-        "cloudfront:UpdateCachePolicy",
-        "cloudfront:DeleteCachePolicy",
-        "cloudfront:ListTagsForResource",
-        "cloudfront:TagResource",
-        "cloudfront:UntagResource"
-      ],
-      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:cache-policy/*",
-      "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Project": "workforce-analytics-platform",
-          "aws:ResourceTag/Env": "dev"
-        }
-      }
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*"
     },
     {
       "Sid": "LogGroupCreate",
