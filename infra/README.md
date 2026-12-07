@@ -1,12 +1,13 @@
 # infra/
 
-Terraform for everything in AWS. Never click-create resources that Terraform should own.
+Terraform for all AWS application infrastructure. Never click-create resources that Terraform should own.
 
 ```
 infra/
-  bootstrap/        # manual one-time steps (docs/09), nothing applied by CI
-  envs/dev|prod/    # root modules: backend, provider, module calls, outputs (contract)
-  modules/          # data, compute, api, auth, frontend, monitoring
+  bootstrap/        # one-time S3 state backend and GitHub OIDC bootstrap
+  envs/dev|prod/    # isolated root modules, backends, providers and outputs
+  modules/          # data, compute, auth, api, frontend, monitoring
+  policies/         # reviewed GitHub OIDC and per-function IAM policy JSON
 ```
 
-Rules: `terraform fmt`, pinned provider range, tags via provider `default_tags`, least-privilege IAM per function, free-tier guardrails (docs/08), outputs contract (docs/02). Module changes must show a clean `terraform plan` with no unexpected destroy/replace.
+Rules: Terraform/provider versions are pinned; all resources receive Project/Env/ManagedBy tags; each Lambda has a dedicated least-privilege execution role; the shared Scheduler role is trusted only by the two exact project schedules; DynamoDB is fixed at 11 RCU/WCU per environment; all public web access is through CloudFront OAC. Review a full plan for IAM scope, cost, replacement and destroy actions before any apply.
