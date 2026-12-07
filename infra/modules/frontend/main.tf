@@ -20,8 +20,40 @@ locals {
 }
 
 resource "aws_s3_bucket" "frontend" {
+  #checkov:skip=CKV_AWS_144:Cross-region replication is excluded by the approved single-region Mumbai design and would add storage/transfer cost.
+  #checkov:skip=CKV_AWS_145:Static frontend assets use SSE-S3; customer-managed KMS encryption is not required for public build artifacts.
+  #checkov:skip=CKV_AWS_18:Direct public bucket access is blocked; CloudFront access logs are intentionally disabled to avoid a second log bucket and recurring storage cost.
+  #checkov:skip=CKV2_AWS_62:This bucket contains only static build assets deployed by GitHub Actions; no S3 event consumer exists.
   bucket = local.bucket_name
   tags   = var.tags
+}
+
+resource "aws_s3_bucket_versioning" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+
+  rule {
+    id     = "expire-old-frontend-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days           = 30
+      newer_noncurrent_versions = 2
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "frontend" {
@@ -91,6 +123,13 @@ resource "aws_cloudfront_response_headers_policy" "security" {
 }
 
 resource "aws_cloudfront_distribution" "frontend" {
+  #checkov:skip=CKV_AWS_310:Static SPA has one private S3 origin; a failover origin would duplicate assets and increase cost without improving the v1 failure domain.
+  #checkov:skip=CKV_AWS_86:CloudFront access logs require additional storage; API access logs and CloudWatch metrics provide the approved v1 telemetry.
+  #checkov:skip=CKV_AWS_174:CloudFront default certificate is configured with minimum_protocol_version TLSv1.2_2021; Checkov does not recognize this default-certificate combination.
+  #checkov:skip=CKV_AWS_68:WAF is not included in the approved low-cost v1 architecture; authenticated API access and throttling are enabled.
+  #checkov:skip=CKV_AWS_374:Global access is retained; authentication is enforced by Cognito rather than IP geolocation.
+  #checkov:skip=CKV2_AWS_42:No custom domain is configured; the CloudFront default certificate is used with TLSv1.2_2021.
+  #checkov:skip=CKV2_AWS_47:No WAF WebACL is configured in v1; adding WAF and managed rules would introduce recurring cost.
   enabled             = true
   comment             = "Workforce Analytics ${var.environment} SPA"
   default_root_object = "index.html"
@@ -141,7 +180,9 @@ resource "aws_cloudfront_distribution" "frontend" {
   depends_on = [
     aws_s3_bucket_public_access_block.frontend,
     aws_s3_bucket_ownership_controls.frontend,
-    aws_s3_bucket_server_side_encryption_configuration.frontend
+    aws_s3_bucket_server_side_encryption_configuration.frontend,
+    aws_s3_bucket_versioning.frontend,
+    aws_s3_bucket_lifecycle_configuration.frontend
   ]
 }
 
