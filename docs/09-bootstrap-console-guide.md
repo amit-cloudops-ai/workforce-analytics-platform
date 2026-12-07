@@ -32,8 +32,7 @@ This section is the approved fast path and supersedes the older full-account-inv
 - [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
 - [ ] **Root user:** IAM → *Security credentials* → enable MFA on root. Stop using root after this.
 - [ ] **Admin identity:** Prefer IAM Identity Center with MFA and a time-bound administrator permission set for the bootstrap session. If Identity Center is unavailable, use an existing MFA-protected administrative role. Do not create a long-lived IAM user with permanent `AdministratorAccess`; use temporary elevated access only when required and remove/reduce it after bootstrap.
-- [ ] **Budgets:** Billing → Budgets → Create budget → *Customize (advanced)* → *Cost budget* → name `wfa-monthly-1usd`, monthly, **$1** → alerts at 50% actual, 100% actual, 100% forecast → your email.
-- [ ] **Budgets (2nd, if available):** If the account offers the *Zero spend budget* template, create it and route alerts to your email. If unavailable, record the account limitation; retain the $1 actual/forecast budget alerts. Budgets are alerts, not hard spending caps.
+- [ ] **Budget alert:** The Phase 8 bootstrap creates a **$15/month** project budget alert with 50% actual, 100% actual and 100% forecast notifications. Do not create a second project budget manually unless the existing budget configuration has been reviewed. Budgets are alerts, not hard spending caps.
 - [ ] **Billing preferences:** enable *Free Tier usage alerts* and *CloudWatch billing alerts* to your email.
 
 ## Part 2: Terraform state bucket
