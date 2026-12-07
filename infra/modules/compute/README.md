@@ -1,6 +1,6 @@
 # module: compute
 
-Creates the daily aggregator Lambda and the shared EventBridge Scheduler execution role. The role trust policy is limited to the exact aggregator and health-snapshot schedule ARNs; its inline policy can invoke only those two named functions.
+Creates the daily aggregator Lambda and the shared EventBridge Scheduler execution role. The role trust policy accepts only EventBridge Scheduler calls from this account's default schedule group, which is the source ARN Scheduler sends.
 
 The aggregator uses the five table names from the data module, emits EMF success metrics, and runs daily at 01:00 Asia/Kolkata. The health-snapshot Lambda and 15-minute schedule are owned by the monitoring module to avoid a dependency cycle with API Gateway.
 

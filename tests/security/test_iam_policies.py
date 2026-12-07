@@ -380,6 +380,7 @@ class IamPolicyTests(unittest.TestCase):
         )
         bucket = by_sid["FrontendBucketReadMetadata"]
         self.assertIn("s3:GetBucketCORS", as_list(bucket["Action"]))
+        self.assertIn("s3:GetBucketOwnershipControls", as_list(bucket["Action"]))
 
     def test_plan_cloudfront_reads_do_not_require_unsupported_resource_tags(self):
         document = load("github-oidc-plan.json")
