@@ -118,6 +118,33 @@ def test_snapshot_rejects_empty_lambda_list_before_calling_cloudwatch() -> None:
     assert cloudwatch.calls == []
 
 
+
+def test_snapshot_rejects_partial_cloudwatch_results_without_writing() -> None:
+    class PartialCloudWatch:
+        def get_metric_data(self, **kwargs: Any) -> dict[str, Any]:
+            del kwargs
+            return {
+                "MetricDataResults": [
+                    {"Id": "api_requests", "StatusCode": "PartialData", "Values": [5]}
+                ]
+            }
+
+    class FakeDynamoDB:
+        def Table(self, name: str) -> Any:
+            raise AssertionError(f"DynamoDB must not be accessed for partial data: {name}")
+
+    with pytest.raises(RuntimeError, match="returned status PartialData"):
+        run_snapshot(
+            cloudwatch=PartialCloudWatch(),
+            dynamodb=FakeDynamoDB(),
+            analytics_table_name="analytics",
+            api_id="abc123",
+            api_stage="$default",
+            lambda_function_names=["wfa-dev-api-metrics"],
+            now=datetime(2026, 12, 7, 8, 17, tzinfo=UTC),
+        )
+
+
 def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> None:
     class SingleMetricCloudWatch:
         def __init__(self) -> None:
