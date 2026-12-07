@@ -5,7 +5,7 @@
       "Sid": "StateBucketList",
       "Effect": "Allow",
       "Action": "s3:ListBucket",
-      "Resource": "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1",
+      "Resource": "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1",
       "Condition": {
         "StringLike": {
           "s3:prefix": [
@@ -22,7 +22,7 @@
         "s3:GetObject",
         "s3:PutObject"
       ],
-      "Resource": "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/prod/terraform.tfstate"
+      "Resource": "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1/prod/terraform.tfstate"
     },
     {
       "Sid": "StateLockfile",
@@ -32,7 +32,7 @@
         "s3:PutObject",
         "s3:DeleteObject"
       ],
-      "Resource": "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/prod/terraform.tfstate.tflock"
+      "Resource": "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1/prod/terraform.tfstate.tflock"
     },
     {
       "Sid": "CallerIdentity",
