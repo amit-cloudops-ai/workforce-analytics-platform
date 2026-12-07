@@ -62,14 +62,14 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
 
     assert result == {
         "status": "ok",
-        "window_minutes": 60,
-        "timestamp": "2026-12-07T08:17Z",
+        "window_minutes": 15,
+        "timestamp": "2026-12-07T08:15Z",
         "metrics_written": 4,
     }
     assert len(cloudwatch.calls) == 1
     request = cloudwatch.calls[0]
-    assert request["StartTime"] == datetime(2026, 12, 7, 7, 17, tzinfo=UTC)
-    assert request["EndTime"] == datetime(2026, 12, 7, 8, 17, tzinfo=UTC)
+    assert request["StartTime"] == datetime(2026, 12, 7, 8, 0, tzinfo=UTC)
+    assert request["EndTime"] == datetime(2026, 12, 7, 8, 15, tzinfo=UTC)
     assert len(request["MetricDataQueries"]) == 6
 
     rows = {row["metric_name"]: row for row in table.scan()["Items"]}
