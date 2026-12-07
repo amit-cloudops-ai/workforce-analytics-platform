@@ -48,14 +48,14 @@ module "api" {
 }
 
 module "frontend" {
-  source        = "../../modules/frontend"
-  project       = var.project
-  environment   = var.environment
-  region        = var.region
-  tags          = local.common_tags
-  api_url       = module.api.url
+  source         = "../../modules/frontend"
+  project        = var.project
+  environment    = var.environment
+  region         = var.region
+  tags           = local.common_tags
+  api_url        = module.api.url
   cognito_domain = module.auth.domain
-  site_url      = var.site_url
+  site_url       = var.site_url
 }
 
 module "monitoring" {
