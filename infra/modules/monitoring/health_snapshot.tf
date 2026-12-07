@@ -52,8 +52,8 @@ resource "aws_iam_role_policy" "health_snapshot_scheduler" {
   policy = data.aws_iam_policy_document.invoke_health_snapshot.json
 }
 
-#checkov:skip=CKV_AWS_297:Schedule input is an empty object with no sensitive data; a customer-managed key adds recurring KMS cost.
 resource "aws_scheduler_schedule" "health_snapshot" {
+  #checkov:skip=CKV_AWS_297:Schedule input is an empty object with no sensitive data; a customer-managed key adds recurring KMS cost.
   name                         = local.health_snapshot_schedule_name
   description                  = "Capture API Gateway and Lambda metrics every 15 minutes."
   schedule_expression          = "rate(15 minutes)"
