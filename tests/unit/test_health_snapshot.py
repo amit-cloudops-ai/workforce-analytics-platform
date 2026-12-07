@@ -1,0 +1,159 @@
+"""Unit and Moto tests for the scheduled health snapshot Lambda."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any
+
+import boto3
+import pytest
+from moto import mock_aws
+
+from services.health_snapshot.handler import run_snapshot
+
+
+class StubCloudWatch:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+
+    def get_metric_data(self, **kwargs: Any) -> dict[str, Any]:
+        self.calls.append(kwargs)
+        return {
+            "MetricDataResults": [
+                {"Id": "api_requests", "Values": [12, 8]},
+                {"Id": "api_5xx", "Values": [1]},
+                {"Id": "lambda_errors_0", "Values": [2]},
+                {"Id": "lambda_invocations_0", "Values": [20, 30]},
+                {"Id": "lambda_errors_1", "Values": [0]},
+                {"Id": "lambda_invocations_1", "Values": [10]},
+            ]
+        }
+
+
+@mock_aws
+def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
+    dynamodb = boto3.resource("dynamodb", region_name="ap-south-1")
+    table = dynamodb.create_table(
+        TableName="analytics",
+        KeySchema=[
+            {"AttributeName": "metric_name", "KeyType": "HASH"},
+            {"AttributeName": "date", "KeyType": "RANGE"},
+        ],
+        AttributeDefinitions=[
+            {"AttributeName": "metric_name", "AttributeType": "S"},
+            {"AttributeName": "date", "AttributeType": "S"},
+        ],
+        BillingMode="PAY_PER_REQUEST",
+    )
+    table.wait_until_exists()
+    cloudwatch = StubCloudWatch()
+    now = datetime(2026, 12, 7, 8, 17, 42, tzinfo=UTC)
+
+    result = run_snapshot(
+        cloudwatch=cloudwatch,
+        dynamodb=dynamodb,
+        analytics_table_name="analytics",
+        api_id="abc123",
+        api_stage="$default",
+        lambda_function_names=["wfa-dev-api-metrics", "wfa-dev-aggregator"],
+        now=now,
+    )
+
+    assert result == {
+        "status": "ok",
+        "window_minutes": 60,
+        "timestamp": "2026-12-07T08:17Z",
+        "metrics_written": 4,
+    }
+    assert len(cloudwatch.calls) == 1
+    request = cloudwatch.calls[0]
+    assert request["StartTime"] == datetime(2026, 12, 7, 7, 17, tzinfo=UTC)
+    assert request["EndTime"] == datetime(2026, 12, 7, 8, 17, tzinfo=UTC)
+    assert len(request["MetricDataQueries"]) == 6
+
+    rows = {
+        row["metric_name"]: row
+        for row in table.scan()["Items"]
+    }
+    assert set(rows) == {
+        "sys_api_requests",
+        "sys_api_5xx",
+        "sys_lambda_errors",
+        "sys_lambda_invocations",
+    }
+    assert rows["sys_api_requests"]["value"] == Decimal("20")
+    assert rows["sys_api_5xx"]["value"] == Decimal("1")
+    assert rows["sys_lambda_errors"]["value"] == Decimal("2")
+    assert rows["sys_lambda_invocations"]["value"] == Decimal("60")
+    expected_ttl = int(datetime(2026, 12, 7, 8, 17, tzinfo=UTC).timestamp()) + 7 * 24 * 60 * 60
+    assert all(row["ttl"] == expected_ttl for row in rows.values())
+
+
+def test_snapshot_rejects_missing_api_dimensions_before_calling_cloudwatch() -> None:
+    cloudwatch = StubCloudWatch()
+    with pytest.raises(ValueError, match="API_ID and API_STAGE"):
+        run_snapshot(
+            cloudwatch=cloudwatch,
+            dynamodb=object(),
+            analytics_table_name="analytics",
+            api_id="",
+            api_stage="$default",
+            lambda_function_names=["wfa-dev-api-metrics"],
+        )
+    assert cloudwatch.calls == []
+
+
+def test_snapshot_rejects_empty_lambda_list_before_calling_cloudwatch() -> None:
+    cloudwatch = StubCloudWatch()
+    with pytest.raises(ValueError, match="LAMBDA_FUNCTION_NAMES"):
+        run_snapshot(
+            cloudwatch=cloudwatch,
+            dynamodb=object(),
+            analytics_table_name="analytics",
+            api_id="abc123",
+            api_stage="$default",
+            lambda_function_names=[],
+        )
+    assert cloudwatch.calls == []
+
+
+def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> None:
+    cloudwatch = StubCloudWatch()
+    cloudwatch.get_metric_data = lambda **kwargs: {
+        "MetricDataResults": [
+            {"Id": "api_requests", "Values": [5]},
+            {"Id": "api_5xx", "Values": []},
+            {"Id": "lambda_errors_0", "Values": [1]},
+            {"Id": "lambda_invocations_0", "Values": [4]},
+        ]
+    }
+    # Exercise query construction without a DynamoDB dependency.
+    class FakeTable:
+        def __init__(self) -> None:
+            self.items: list[dict[str, Any]] = []
+
+        def put_item(self, *, Item: dict[str, Any]) -> None:
+            self.items.append(Item)
+
+    class FakeDynamoDB:
+        def __init__(self) -> None:
+            self.table = FakeTable()
+
+        def Table(self, name: str) -> FakeTable:
+            assert name == "analytics"
+            return self.table
+
+    db = FakeDynamoDB()
+    run_snapshot(
+        cloudwatch=cloudwatch,
+        dynamodb=db,
+        analytics_table_name="analytics",
+        api_id="abc123",
+        api_stage="$default",
+        lambda_function_names=["wfa-dev-api-metrics", "wfa-dev-api-metrics"],
+        now=datetime(2026, 12, 7, 8, 17, tzinfo=UTC),
+    )
+    assert len(cloudwatch.calls) == 0  # the stub was replaced above
+    assert len(db.table.items) == 4
+    assert db.table.items[0]["value"] == Decimal("5")
