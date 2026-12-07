@@ -26,7 +26,7 @@ This is a point-in-time audit of repository metadata, merged commits and GitHub 
 | Frontend | Executive Signal SPA, PKCE client path, charts, attrition review, D3 org chart, health widget and mock mode | No live hosted site |
 | Terraform | Dev/prod root interfaces, six child-module interfaces, eight outputs, provider pin and S3 backend contracts | Interface-only; no concrete resources, remote init or plan |
 | IAM/security | OIDC and Lambda policy documents, static policy tests, Gitleaks, Checkov, pip-audit, Bandit and immutable workflow pins | Policies not attached to live AWS roles; Checkov scans only interface skeleton |
-| Workflow security | Fork-safe plan OIDC, deploy job-level OIDC, v* production guard, no-role no-op | OIDC roles and GitHub environment protections not configured |
+| Workflow security | Fork-safe plan OIDC, deploy job-level OIDC, v* production guard, no-role no-op | AWS OIDC roles and live trust policies remain unconfigured; GitHub dev/prod environment protections are verified in the Phase 7 report |
 
 ## Phase ledger
 
@@ -40,9 +40,9 @@ This is a point-in-time audit of repository metadata, merged commits and GitHub 
 | 5 — Frontend/dashboard | Complete | PRs #78–#83 merged; Executive Signal SPA and dashboard views. |
 | 6 — Testing/security/reliability | Complete — 2026-12-06 | PRs #86/#92/#93/#97/#99/#103 merged; issues WFA-033/WFA-003/WFA-035/WFA-047/WFA-048/WFA-050 closed. Main CI green. |
 | 7 — GitHub release readiness | Governance verified; documentation reconciliation in PR #105 | WFA-001/#2 closed; WFA-046/#94 tracks the final report and closes after PR #105 merges. No AWS infrastructure is implied. |
-| 8 — AWS account/cost readiness | Deferred — Phase 7 gate | No account setup, credits, budgets, MFA, roles or state bucket work started. |
+| 8 — AWS account/cost readiness | In progress — WFA-002 | Older account and Mumbai target verified; root MFA and existing budget reviewed. Obsolete attendance alarms still require cleanup; state bucket and GitHub OIDC roles remain pending. |
 | 9 — Concrete infrastructure | Deferred | DynamoDB/Lambda/Cognito/API/S3/CloudFront/monitoring resources remain unimplemented. |
-| 10 — CI/CD deployment | Deferred | Workflows hardened but no OIDC roles or environment controls configured; no deployment. |
+| 10 — CI/CD deployment | Deferred | Workflows hardened; GitHub dev/prod environments and production protection are configured. AWS OIDC roles and role variables remain pending; no deployment. |
 | 11 — Production verification/release | Deferred | No live smoke tests, game day, recovery exercise or v1.0.0 evidence. |
 
 ## Phase 6 merged PR evidence
