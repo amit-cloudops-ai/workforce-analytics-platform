@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -44,7 +44,7 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
             {"AttributeName": "metric_name", "AttributeType": "S"},
             {"AttributeName": "date", "AttributeType": "S"},
         ],
-        BillingMode="PAY_PER_REQUEST",
+        ProvisionedThroughput={"ReadCapacityUnits": 1, "WriteCapacityUnits": 1},
     )
     table.wait_until_exists()
     cloudwatch = StubCloudWatch()
@@ -86,7 +86,7 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
     assert rows["sys_api_5xx"]["value"] == Decimal("1")
     assert rows["sys_lambda_errors"]["value"] == Decimal("2")
     assert rows["sys_lambda_invocations"]["value"] == Decimal("60")
-    expected_ttl = int(datetime(2026, 12, 7, 8, 17, tzinfo=UTC).timestamp()) + 7 * 24 * 60 * 60
+    expected_ttl = (int(datetime(2026, 12, 7, 8, 17, tzinfo=UTC).timestamp()) + 7 * 24 * 60 * 60)
     assert all(row["ttl"] == expected_ttl for row in rows.values())
 
 
@@ -154,6 +154,6 @@ def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> N
         lambda_function_names=["wfa-dev-api-metrics", "wfa-dev-api-metrics"],
         now=datetime(2026, 12, 7, 8, 17, tzinfo=UTC),
     )
-    assert len(cloudwatch.calls) == 0  # the stub was replaced above
+    assert len(cloudwatch.calls) == 0  # replaced by the focused single-function stub
     assert len(db.table.items) == 4
     assert db.table.items[0]["value"] == Decimal("5")
