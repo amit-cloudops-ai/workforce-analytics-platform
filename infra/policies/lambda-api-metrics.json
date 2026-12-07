@@ -8,7 +8,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-${aws:PrincipalTag/Env}-api-metrics:*",
+      "Resource": "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-${aws:PrincipalTag/Env}-api-metrics:*",
       "Condition": {
         "StringEquals": {
           "aws:PrincipalTag/Project": "workforce-analytics-platform",
@@ -23,7 +23,7 @@
       "Sid": "ReadAnalytics",
       "Effect": "Allow",
       "Action": "dynamodb:Query",
-      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-${aws:PrincipalTag/Env}-analytics",
+      "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-${aws:PrincipalTag/Env}-analytics",
       "Condition": {
         "StringEquals": {
           "aws:PrincipalTag/Project": "workforce-analytics-platform",
