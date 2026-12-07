@@ -10,6 +10,7 @@ import boto3
 import pytest
 from moto import mock_aws
 
+from services.health_snapshot import handler
 from services.health_snapshot.handler import run_snapshot
 
 
@@ -88,6 +89,30 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
         + 7 * 24 * 60 * 60
     )
     assert all(row["ttl"] == expected_ttl for row in rows.values())
+
+
+
+def test_lambda_handler_uses_scheduler_time_for_idempotent_retries(monkeypatch) -> None:
+    monkeypatch.setenv("ANALYTICS_TABLE", "analytics")
+    monkeypatch.setenv("API_ID", "abc123")
+    monkeypatch.setenv("API_STAGE", "$default")
+    monkeypatch.setenv("LAMBDA_FUNCTION_NAMES", "wfa-dev-aggregator")
+    monkeypatch.setattr(handler.boto3, "client", lambda service: object())
+    monkeypatch.setattr(handler.boto3, "resource", lambda service: object())
+    captured: dict[str, Any] = {}
+
+    def fake_run_snapshot(**kwargs: Any) -> dict[str, Any]:
+        captured.update(kwargs)
+        return {"status": "ok"}
+
+    monkeypatch.setattr(handler, "run_snapshot", fake_run_snapshot)
+    result = handler.lambda_handler(
+        {"scheduled_time": "2026-12-07T08:17:00Z"},
+        None,
+    )
+
+    assert result == {"status": "ok"}
+    assert captured["now"] == datetime(2026, 12, 7, 8, 17, tzinfo=UTC)
 
 
 def test_snapshot_rejects_missing_api_dimensions_before_calling_cloudwatch() -> None:
