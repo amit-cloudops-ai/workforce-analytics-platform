@@ -74,14 +74,14 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
     for resource_name, contract in TABLES.items():
         block = resource_block(resource_name)
         assert f'wfa-${{var.environment}}-{contract["name"]}' in block
-        assert f'hash_key     = "{contract["hash_key"]}"' in block
+        assert re.search(r'hash_key\s*=\s*"' + re.escape(contract["hash_key"]) + r'"', block)
         if contract["range_key"]:
-            assert f'range_key    = "{contract["range_key"]}"' in block
+            assert re.search(r'range_key\s*=\s*"' + re.escape(contract["range_key"]) + r'"', block)
         else:
             assert "range_key" not in block
         assert 'billing_mode = "PROVISIONED"' in block
-        assert f'read_capacity  = {contract["read"]}' in block
-        assert f'write_capacity = {contract["write"]}' in block
+        assert re.search(r'read_capacity\s*=\s*' + str(contract["read"]), block)
+        assert re.search(r'write_capacity\s*=\s*' + str(contract["write"]), block)
         attributes = set(re.findall(r'name\s*=\s*"([^"]+)"', "\n".join(
             re.findall(r'attribute\s*\{(.*?)\}', block, re.DOTALL)
         )))
