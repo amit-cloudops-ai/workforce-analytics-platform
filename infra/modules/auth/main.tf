@@ -61,6 +61,12 @@ resource "aws_cognito_user_pool_client" "spa" {
   callback_urls                        = var.callback_urls
   logout_urls                          = var.logout_urls
 
+  # Dev only: lets scripts/smoke.sh sign in the demo users with AWS admin credentials.
+  explicit_auth_flows = concat(
+    ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
+    var.environment == "dev" ? ["ALLOW_ADMIN_USER_PASSWORD_AUTH"] : []
+  )
+
   access_token_validity  = 60
   id_token_validity      = 60
   refresh_token_validity = 7

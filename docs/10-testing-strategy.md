@@ -17,3 +17,7 @@ Only when the formula or seed intentionally changes: run the generator documente
 
 ## Rule
 A bug fix includes a test that fails before the fix and passes after.
+
+## Deployed smoke test
+
+`scripts/smoke.sh <dev|prod>` checks a deployed environment; see `docs/16-dev-operations.md`.
