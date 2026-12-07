@@ -73,8 +73,7 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
 
     for resource_name, contract in TABLES.items():
         block = resource_block(resource_name)
-        assert f'name         = "wfa-4{{var.environment}}-{contract["name"]}"' not in block
-        assert f'wfa-4{{var.environment}}-{contract["name"]}' in block
+        assert f'wfa-${{var.environment}}-{contract["name"]}' in block
         assert f'hash_key     = "{contract["hash_key"]}"' in block
         if contract["range_key"]:
             assert f'range_key    = "{contract["range_key"]}"' in block
