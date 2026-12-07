@@ -5,10 +5,8 @@ locals {
   health_snapshot_name = "wfa-${var.environment}-health-snapshot"
   aggregator_schedule  = "wfa-${var.environment}-aggregator"
   health_schedule      = "wfa-${var.environment}-health-snapshot"
-  schedule_arns = [
-    "arn:aws:scheduler:${var.region}:${data.aws_caller_identity.current.account_id}:schedule/default/${local.aggregator_schedule}",
-    "arn:aws:scheduler:${var.region}:${data.aws_caller_identity.current.account_id}:schedule/default/${local.health_schedule}",
-  ]
+  # Scheduler sends the schedule *group* ARN as aws:SourceArn, never a schedule ARN.
+  schedule_group_arn = "arn:aws:scheduler:${var.region}:${data.aws_caller_identity.current.account_id}:schedule-group/default"
   aggregator_policy = replace(
     file("${path.module}/../../policies/lambda-aggregator.json"),
     "__ACCOUNT_ID__",
@@ -87,7 +85,7 @@ resource "aws_lambda_function" "aggregator" {
 
 data "aws_iam_policy_document" "scheduler_assume_role" {
   statement {
-    sid     = "AllowOnlyProjectSchedules"
+    sid     = "AllowSchedulerFromThisAccount"
     effect  = "Allow"
     actions = ["sts:AssumeRole"]
 
@@ -105,7 +103,7 @@ data "aws_iam_policy_document" "scheduler_assume_role" {
     condition {
       test     = "ArnEquals"
       variable = "aws:SourceArn"
-      values   = local.schedule_arns
+      values   = [local.schedule_group_arn]
     }
   }
 }

@@ -623,6 +623,15 @@
       "Resource": "arn:aws:apigateway:ap-south-1::/tags/*"
     },
     {
+      "Sid": "ApiGatewayStageTagging",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:TagResource",
+        "apigateway:UntagResource"
+      ],
+      "Resource": "arn:aws:apigateway:ap-south-1::/apis/*/stages*"
+    },
+    {
       "Sid": "ApiAccessLogDelivery",
       "Effect": "Allow",
       "Action": [

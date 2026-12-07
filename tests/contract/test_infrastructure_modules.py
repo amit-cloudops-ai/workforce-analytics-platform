@@ -138,3 +138,10 @@ def test_no_lambda_reserves_concurrency() -> None:
     # The account limit is 10, so AWS rejects any reservation.
     for module in (INFRA / "modules").glob("*/*.tf"):
         assert "reserved_concurrent_executions" not in module.read_text(encoding="utf-8"), module
+
+
+def test_scheduler_role_trusts_the_schedule_group_arn() -> None:
+    # Scheduler rejects a role whose SourceArn condition names individual schedules.
+    source = read("infra/modules/compute/main.tf")
+    assert ":schedule-group/default" in source
+    assert ":schedule/default/" not in source
