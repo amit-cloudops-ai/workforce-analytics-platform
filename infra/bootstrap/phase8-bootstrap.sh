@@ -76,14 +76,14 @@ if ! aws iam get-open-id-connect-provider --open-id-connect-provider-arn "$OIDC_
 fi
 echo "GitHub OIDC provider verified: $OIDC_ARN"
 
-# 3) Create/update exact-subject trust and attach the repository's reviewed
-# environment-scoped policies. Large policy documents are split into valid
-# inline-policy documents below IAM's 10,240-character per-policy limit.
+# 3) Create/update exact-subject trust and attach the reviewed policies.
+# IAM managed policies have a 6,144-character limit; split each source document
+# into attachable managed policies (rather than oversized inline role policies).
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK" /tmp/wfa-state-bucket-policy.json' EXIT
 
 make_trust() {
-  local env="$1" subject="$2" file="$3"
+  local subject="$1" file="$2"
   cat > "$file" <<EOF
 {
   "Version": "2012-10-17",
@@ -105,14 +105,12 @@ EOF
 ensure_role() {
   local role="$1" env="$2" subject="$3" policy_file="$4"
   local trust="$WORK/$role-trust.json" split_dir="$WORK/$role-policies"
-  make_trust "$env" "$subject" "$trust"
+  make_trust "$subject" "$trust"
 
   if aws iam get-role --role-name "$role" >/dev/null 2>&1; then
     aws iam update-assume-role-policy --role-name "$role" --policy-document "file://$trust"
   else
-    aws iam create-role --role-name "$role" --assume-role-policy-document "file://$trust" \
-      --description "Workforce Analytics GitHub Actions $env role" \
-      --tags Key=Project,Value=workforce-analytics-platform Key=Env,Value="$env" Key=ManagedBy,Value=bootstrap
+    aws iam create-role --role-name "$role" --assume-role-policy-document "file://$trust" --description "Workforce Analytics GitHub Actions $env role" --tags Key=Project,Value=workforce-analytics-platform Key=Env,Value="$env" Key=ManagedBy,Value=bootstrap
   fi
 
   mkdir -p "$split_dir"
@@ -120,13 +118,12 @@ ensure_role() {
 import json, pathlib, sys
 source, outdir = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 doc = json.loads(source.read_text())
-statements = doc.get("Statement", [])
 groups, current = [], []
-for statement in statements:
+for statement in doc.get("Statement", []):
     candidate = {"Version": doc.get("Version", "2012-10-17"), "Statement": current + [statement]}
-    if len(json.dumps(candidate, separators=(",", ":"))) > 9000:
+    if len(json.dumps(candidate, separators=(",", ":"))) > 5500:
         if not current:
-            raise SystemExit("A single IAM statement exceeds the safe inline-policy size.")
+            raise SystemExit("A single IAM statement exceeds the safe managed-policy size.")
         groups.append(current)
         current = [statement]
     else:
@@ -134,31 +131,32 @@ for statement in statements:
 if current:
     groups.append(current)
 for index, group in enumerate(groups, 1):
-    target = outdir / f"{index:02d}.json"
-    target.write_text(json.dumps({"Version": doc.get("Version", "2012-10-17"), "Statement": group}, separators=(",", ":")))
-print(len(groups))
+    (outdir / f"{index:02d}.json").write_text(json.dumps({"Version": doc.get("Version", "2012-10-17"), "Statement": group}, separators=(",", ":")))
+print(f"Created {len(groups)} policy parts for {source.name}")
 PY
 
-  # Remove only prior inline policies created by this script.
-  while IFS= read -r old; do
-    [[ -n "$old" ]] && aws iam delete-role-policy --role-name "$role" --policy-name "$old"
-  done < <(aws iam list-role-policies --role-name "$role" --query "PolicyNames[?starts_with(@, 'wfa-phase8-')]" --output text | tr '\t' '\n')
-
-  local index=0 file
+  local index=0 file policy_name policy_arn version
   for file in "$split_dir"/*.json; do
     [[ -f "$file" ]] || continue
     index=$((index + 1))
-    aws iam put-role-policy --role-name "$role" --policy-name "wfa-phase8-$env-$index" --policy-document "file://$file"
+    policy_name="wfa-phase8-$env-$index"
+    policy_arn="$(aws iam list-policies --scope Local --query "Policies[?PolicyName=='$policy_name'].Arn | [0]" --output text)"
+    if [[ -z "$policy_arn" || "$policy_arn" == "None" ]]; then
+      policy_arn="$(aws iam create-policy --policy-name "$policy_name" --description "WFA Phase 8 $env deployment permissions part $index" --policy-document "file://$file" --query Policy.Arn --output text)"
+    else
+      while IFS= read -r version; do
+        [[ -n "$version" ]] && aws iam delete-policy-version --policy-arn "$policy_arn" --version-id "$version"
+      done < <(aws iam list-policy-versions --policy-arn "$policy_arn" --query 'Versions[?IsDefaultVersion==\`false\`].VersionId' --output text | tr '\t' '\n')
+      aws iam create-policy-version --policy-arn "$policy_arn" --policy-document "file://$file" --set-as-default >/dev/null
+    fi
+    aws iam attach-role-policy --role-name "$role" --policy-arn "$policy_arn"
   done
-  echo "Configured role: $role"
+  echo "Configured role: $role ($index managed policy parts)"
 }
 
-ensure_role "wfa-github-deploy-dev" "dev" \
-  "repo:$REPO:environment:dev" "infra/policies/github-oidc-dev.json"
-ensure_role "wfa-github-deploy-prod" "prod" \
-  "repo:$REPO:environment:prod" "infra/policies/github-oidc-prod.json"
-ensure_role "wfa-github-plan" "dev" \
-  "repo:$REPO:pull_request" "infra/policies/github-oidc-plan.json"
+ensure_role "wfa-github-deploy-dev" "dev" "repo:$REPO:environment:dev" "infra/policies/github-oidc-dev.json"
+ensure_role "wfa-github-deploy-prod" "prod" "repo:$REPO:environment:prod" "infra/policies/github-oidc-prod.json"
+ensure_role "wfa-github-plan" "dev" "repo:$REPO:pull_request" "infra/policies/github-oidc-plan.json"
 
 DEV_ARN="arn:aws:iam::$ACCOUNT:role/wfa-github-deploy-dev"
 PROD_ARN="arn:aws:iam::$ACCOUNT:role/wfa-github-deploy-prod"
