@@ -60,7 +60,9 @@
         "lambda:GetFunction",
         "lambda:GetFunctionConfiguration",
         "lambda:GetPolicy",
-        "lambda:ListTags"
+        "lambda:ListTags",
+        "lambda:ListVersionsByFunction",
+        "lambda:GetFunctionCodeSigningConfig"
       ],
       "Resource": "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-dev-*"
     },
@@ -93,7 +95,8 @@
         "cognito-idp:DescribeUserPoolClient",
         "cognito-idp:DescribeUserPoolDomain",
         "cognito-idp:ListTagsForResource",
-        "cognito-idp:GetUserPoolMfaConfig"
+        "cognito-idp:GetUserPoolMfaConfig",
+        "cognito-idp:GetGroup"
       ],
       "Resource": "arn:aws:cognito-idp:ap-south-1:__ACCOUNT_ID__:userpool/*",
       "Condition": {
@@ -116,7 +119,13 @@
         "s3:ListBucket",
         "s3:GetLifecycleConfiguration",
         "s3:GetBucketAcl",
-        "s3:GetBucketCORS"
+        "s3:GetBucketCORS",
+        "s3:GetBucketWebsite",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetBucketRequestPayment",
+        "s3:GetBucketLogging",
+        "s3:GetReplicationConfiguration",
+        "s3:GetBucketObjectLockConfiguration"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*"
     },
@@ -234,6 +243,25 @@
         "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
         "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
       ]
+    },
+    {
+      "Sid": "ApiGatewayChildReadMetadata",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": "arn:aws:apigateway:ap-south-1::/apis/*/*"
+    },
+    {
+      "Sid": "CognitoDomainRead",
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:DescribeUserPoolDomain"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1"
+        }
+      }
     }
   ]
 }

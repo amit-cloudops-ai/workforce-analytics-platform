@@ -37,6 +37,17 @@ All Lambda policies grant only CreateLogStream and PutLogEvents on their own nam
 - CloudFront `CreateOriginAccessControl` and `CreateResponseHeadersPolicy` use Resource `*` because the AWS service authorization reference does not expose resource-level scoping or create-time condition keys for those actions. These are the only two additional unconditioned CloudFront create actions. Their read/update/delete lifecycle actions are scoped to the exact account's OAC and response-headers-policy ARN types. Neither resource supports the WFA Project/Env tag condition used for distributions.
 - Every other wildcard in a resource ARN is scoped to the WFA environment/function naming convention. IAM PassRole is split into two exact-name statements: the five Lambda execution roles require `iam:PassedToService=lambda.amazonaws.com`; the single scheduler execution role requires `iam:PassedToService=scheduler.amazonaws.com`.
 
-CloudFront distribution creation is condition-scoped by Project/Env request tags. The WFA-032 frontend module creates one OAC and one response-headers policy per environment. Their two create actions cannot be condition-scoped by AWS IAM; they are therefore explicit unconditioned exceptions, with all subsequent lifecycle actions limited to the corresponding account-scoped ARN type. The module does not create custom cache policies; it references the AWS-managed CachingOptimized policy.\n\n## Important release gate
+CloudFront distribution creation is condition-scoped by Project/Env request tags. The WFA-032 frontend module creates one OAC and one response-headers policy per environment. Their two create actions cannot be condition-scoped by AWS IAM; they are therefore explicit unconditioned exceptions, with all subsequent lifecycle actions limited to the corresponding account-scoped ARN type. The module does not create custom cache policies; it references the AWS-managed CachingOptimized policy.
 
-The Terraform module implementations are not yet present in the repository. These policies intentionally cover only the documented WFA services and names. Before attaching them, compare the final Terraform plan and provider-required actions against this policy set; any additional action must be justified in a separate reviewed change. Do not broaden these policies to AdministratorAccess or AWS-managed ReadOnlyAccess. No AWS resources are created by policy validation.
+## Name-scoped statements without tag conditions
+
+These are limited by resource name or path only, because a tag condition would deny the request:
+
+- EventBridge schedules cannot be tagged.
+- DynamoDB table lifecycle (reads already required an unconditioned statement in practice).
+- SNS subscription reads and unsubscribe.
+- HTTP API child resources (`/apis/*/*`): routes, integrations, authorizer and stage are not documented to inherit the API's tags. API IDs are random, so this statement cannot separate dev from prod or from other HTTP APIs in the account. Creating, changing and deleting the API itself still requires the Project/Env tags.
+
+`logs:*LogDelivery`, the log resource policy actions and `cognito-idp:DescribeUserPoolDomain` do not support resource-level scoping and are limited to `ap-south-1`.
+
+After changing a policy file, re-run `infra/bootstrap/phase8-bootstrap.sh`; merging alone does not update the live roles.

@@ -27,6 +27,8 @@ ALLOWED_STAR_SIDS = {
     "CloudFrontCreateResponseHeadersPolicy",
     "ReadCloudWatchMetrics",
     "LogGroupDescribe",
+    "ApiAccessLogDelivery",
+    "CognitoDomainRead",
 }
 EXPECTED_LAMBDA_ROLES = {
     (
@@ -229,7 +231,6 @@ class IamPolicyTests(unittest.TestCase):
         create_sids = {
             "DynamoDBCreateTable",
             "LambdaCreateFunction",
-            "SchedulerCreateSchedule",
             "SchedulerCreateGroup",
             "SnsCreateTopic",
             "LogGroupCreate",
@@ -454,6 +455,30 @@ class IamPolicyTests(unittest.TestCase):
         self.assertNotIn('"repo:$REPO:environment:dev"', bootstrap)
         self.assertNotIn('"repo:$REPO:environment:prod"', bootstrap)
         self.assertNotIn('"repo:$REPO:pull_request"', bootstrap)
+    def test_schedule_permissions_do_not_depend_on_tags(self):
+        # Schedules cannot be tagged, so a tag condition would always deny.
+        for env in ("dev", "prod"):
+            by_sid = {s["Sid"]: s for s in statements(load(f"github-oidc-{env}.json"))}
+            for sid in ("SchedulerCreateSchedule", "SchedulerLifecycle"):
+                self.assertNotIn("Condition", by_sid[sid])
+                self.assertIn(f"schedule/*/wfa-{env}-*", by_sid[sid]["Resource"])
+
+    def test_roles_cover_terraform_provider_reads(self):
+        required = {
+            "s3:GetBucketWebsite",
+            "s3:GetBucketObjectLockConfiguration",
+            "lambda:ListVersionsByFunction",
+            "lambda:GetFunctionCodeSigningConfig",
+            "cognito-idp:DescribeUserPoolDomain",
+        }
+        for name in ("dev", "prod", "plan"):
+            actions = {
+                action
+                for s in statements(load(f"github-oidc-{name}.json"))
+                for action in as_list(s["Action"])
+            }
+            self.assertEqual(required - actions, set(), name)
+
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")

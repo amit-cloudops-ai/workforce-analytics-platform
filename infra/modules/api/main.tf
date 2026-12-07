@@ -87,6 +87,7 @@ resource "aws_cloudwatch_log_group" "api" {
 }
 
 resource "aws_lambda_function" "api" {
+  #checkov:skip=CKV_AWS_115:The account concurrency limit leaves no room to reserve; API throttling bounds invocation volume.
   #checkov:skip=CKV_AWS_50:X-Ray tracing is deferred; structured logs and CloudWatch metrics provide v1 observability without tracing charges.
   #checkov:skip=CKV_AWS_173:Only non-secret table names are environment variables; Lambda encrypts environment data at rest with an AWS-owned key.
   #checkov:skip=CKV_AWS_117:API handlers call public AWS service endpoints only; VPC/NAT would add recurring cost without private resources.
@@ -94,17 +95,16 @@ resource "aws_lambda_function" "api" {
   #checkov:skip=CKV_AWS_272:Code signing is deferred; CI packages the functions from reviewed repository source and pinned build dependencies.
   for_each = local.functions
 
-  function_name                  = each.value.name
-  description                    = "Read-only Workforce Analytics ${replace(each.key, "_", " ")} API."
-  role                           = aws_iam_role.api[each.key].arn
-  runtime                        = "python3.12"
-  handler                        = "handler.lambda_handler"
-  architectures                  = ["arm64"]
-  memory_size                    = 256
-  timeout                        = 10
-  reserved_concurrent_executions = 2
-  filename                       = "${var.package_dir}/${each.value.zip_name}"
-  source_code_hash               = filebase64sha256("${var.package_dir}/${each.value.zip_name}")
+  function_name    = each.value.name
+  description      = "Read-only Workforce Analytics ${replace(each.key, "_", " ")} API."
+  role             = aws_iam_role.api[each.key].arn
+  runtime          = "python3.12"
+  handler          = "handler.lambda_handler"
+  architectures    = ["arm64"]
+  memory_size      = 256
+  timeout          = 10
+  filename         = "${var.package_dir}/${each.value.zip_name}"
+  source_code_hash = filebase64sha256("${var.package_dir}/${each.value.zip_name}")
 
   environment {
     variables = each.value.environment
