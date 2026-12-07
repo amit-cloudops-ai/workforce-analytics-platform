@@ -27,6 +27,8 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      WFA_ALERT_EMAIL: ${{ secrets.WFA_ALERT_EMAIL }}
     permissions:
       contents: read
       id-token: write
@@ -96,6 +98,10 @@ jobs:
             export TF_VAR_api_cors_origins="$CORS_ORIGINS"
           fi
 
+          if [[ -n "${WFA_ALERT_EMAIL:-}" ]]; then
+            export TF_VAR_alert_email="$WFA_ALERT_EMAIL"
+          fi
+
           terraform -chdir="$ENV_DIR" plan -input=false -out=tfplan -no-color | tee plan.txt
           if grep -Eq "[0-9]+ to destroy" plan.txt && ! grep -q " 0 to destroy" plan.txt; then
             echo "::warning::Plan contains destroys. Review before approving."
@@ -121,6 +127,9 @@ jobs:
           export TF_VAR_auth_callback_urls="$CALLBACKS"
           export TF_VAR_auth_logout_urls="$CALLBACKS"
           export TF_VAR_api_cors_origins="$CORS_ORIGINS"
+          if [[ -n "${WFA_ALERT_EMAIL:-}" ]]; then
+            export TF_VAR_alert_email="$WFA_ALERT_EMAIL"
+          fi
 
           terraform -chdir="$ENV_DIR" plan -input=false -out=site-config.tfplan -no-color
           terraform -chdir="$ENV_DIR" apply -input=false site-config.tfplan
