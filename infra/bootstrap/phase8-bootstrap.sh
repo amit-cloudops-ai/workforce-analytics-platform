@@ -222,10 +222,12 @@ if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
   gh variable set AWS_ROLE_ARN_DEV --body "$DEV_ARN" --repo "$REPO"
   gh variable set AWS_ROLE_ARN_PROD --body "$PROD_ARN" --repo "$REPO"
   gh variable set AWS_ROLE_ARN_PLAN --body "$PLAN_ARN" --repo "$REPO"
-  echo "GitHub Actions repository variables configured."
+  gh secret set WFA_ALERT_EMAIL --body "$ALERT_EMAIL" --repo "$REPO"
+  echo "GitHub Actions repository variables and WFA_ALERT_EMAIL secret configured."
 else
   echo "Set these GitHub Actions repository Variables manually:"
   printf 'AWS_ROLE_ARN_DEV=%s\nAWS_ROLE_ARN_PROD=%s\nAWS_ROLE_ARN_PLAN=%s\n' "$DEV_ARN" "$PROD_ARN" "$PLAN_ARN"
+  echo "Optionally add the supplied alert email as the Actions secret WFA_ALERT_EMAIL for SNS notifications."
 fi
 
 echo "Phase 8 bootstrap actions completed. Run the verification commands in docs/09-bootstrap-console-guide.md."
