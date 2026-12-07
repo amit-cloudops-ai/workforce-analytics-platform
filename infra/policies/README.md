@@ -27,7 +27,7 @@ Each Lambda function has its own policy document. Execution roles must carry `Pr
 | `lambda-api-org.json` | scan employees | — |
 | `scheduler-execution.json` | invoke only the aggregator and health-snapshot Lambdas | — |
 
-All Lambda policies grant only CreateLogStream and PutLogEvents on their own named log group. The separate `wfa-<env>-scheduler-execution-role` is passed only to `scheduler.amazonaws.com` and can invoke only the aggregator and health-snapshot functions. It is not a Lambda execution role and is intentionally kept in its own policy. No function policy grants broad DynamoDB, IAM, S3, Secrets Manager, KMS or network permissions.
+All Lambda policies grant only CreateLogStream and PutLogEvents on their own named log group. The deploy roles can create/manage only WFA-prefixed Lambda log groups and the single `/aws/apigateway/wfa-<env>-api` access-log group per environment. The plan role can describe only those same two path families. The separate `wfa-<env>-scheduler-execution-role` is passed only to `scheduler.amazonaws.com` and can invoke only the aggregator and health-snapshot functions. It is not a Lambda execution role and is intentionally kept in its own policy. No function policy grants broad DynamoDB, IAM, S3, Secrets Manager, KMS or network permissions.
 
 ## Deliberately narrow wildcard cases
 
