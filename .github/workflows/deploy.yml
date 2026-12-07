@@ -134,7 +134,6 @@ jobs:
           DIST=$($T cloudfront_distribution_id)
           cat > frontend/config.json <<JSON
           {
-            "region": "$AWS_REGION",
             "apiBaseUrl": "$($T api_url)",
             "cognitoDomain": "$($T cognito_domain)",
             "clientId": "$($T cognito_client_id)",
