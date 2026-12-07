@@ -9,15 +9,16 @@ Seed headcount (active at reference date): engineering 26, product 8, design 6, 
 
 ## Capacity budget (project design ceiling = 25 RCU + 25 WCU total across all tables; verify current account eligibility and pricing before provisioning)
 | Table | RCU | WCU |
-|---|---|---|
-| employees | 5 | 5 |
-| leave_records | 5 | 5 |
-| recruitment_events | 4 | 4 |
-| analytics | 6 | 6 |
-| attrition_risk | 3 | 3 |
-| **Total** | **23** | **23** |
+|---|---:|---:|
+| employees | 3 | 2 |
+| leave_records | 2 | 2 |
+| recruitment_events | 2 | 2 |
+| analytics | 2 | 3 |
+| attrition_risk | 2 | 2 |
+| **Per-environment total** | **11** | **11** |
+| **Dev + prod combined** | **22** | **22** |
 
-Headroom of 2/2 is reserved. **Do not raise any value without updating this table and getting lead approval.** The seed script must use `batch_writer` with exponential backoff and tolerate throttling (a full seed may take a few minutes).
+Dev and prod run concurrently in the same account. The approved project-wide allocation is 22 RCU / 22 WCU, leaving 3 units of headroom against the 25/25 design ceiling. Capacity is fixed and provisioned; no autoscaling or on-demand mode is permitted. Seed and aggregation writers must use bounded exponential backoff and tolerate throttling. **Do not raise any value without updating this table and obtaining project-lead approval.**
 
 ## `employees` (source)
 | Attribute | Type | Notes |
