@@ -146,7 +146,7 @@ PY
     else
       while IFS= read -r version; do
         [[ -n "$version" ]] && aws iam delete-policy-version --policy-arn "$policy_arn" --version-id "$version"
-      done < <(aws iam list-policy-versions --policy-arn "$policy_arn" --query 'Versions[?IsDefaultVersion==\`false\`].VersionId' --output text | tr '\t' '\n')
+      done < <(aws iam list-policy-versions --policy-arn "$policy_arn" --query 'Versions[?IsDefaultVersion==`false`].VersionId' --output text | tr '\t' '\n')
       aws iam create-policy-version --policy-arn "$policy_arn" --policy-document "file://$file" --set-as-default >/dev/null
     fi
     aws iam attach-role-policy --role-name "$role" --policy-arn "$policy_arn"
