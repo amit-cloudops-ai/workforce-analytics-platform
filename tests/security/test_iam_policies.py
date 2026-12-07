@@ -265,6 +265,51 @@ class IamPolicyTests(unittest.TestCase):
             )
             self.assertNotIn("Condition", by_sid["CloudFrontHeadersPolicyLifecycle"])
 
+    def test_deploy_and_plan_roles_cover_api_gateway_access_logs(self):
+        expected_paths = {
+            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-{env}-*",
+            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-{env}-*",
+        }
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            by_sid = {item["Sid"]: item for item in statements(document)}
+            for sid in ("LogGroupCreate", "LogGroupLifecycle", "LogGroupDescribe"):
+                self.assertEqual(set(as_list(by_sid[sid]["Resource"])), {
+                    value.format(env=env) for value in expected_paths
+                })
+        plan = load("github-oidc-plan.json")
+        log_read = next(item for item in statements(plan) if item["Sid"] == "LogGroupDescribe")
+        self.assertIn(
+            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*",
+            as_list(log_read["Resource"]),
+        )
+
+    def test_plan_cloudfront_reads_do_not_require_unsupported_resource_tags(self):
+        document = load("github-oidc-plan.json")
+        by_sid = {item["Sid"]: item for item in statements(document)}
+        expected = {
+            "CloudFrontOacReadMetadata": (
+                "cloudfront:GetOriginAccessControl",
+                "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*",
+            ),
+            "CloudFrontHeadersPolicyReadMetadata": (
+                "cloudfront:GetResponseHeadersPolicy",
+                "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*",
+            ),
+            "CloudFrontManagedCachePolicyReadMetadata": (
+                "cloudfront:GetCachePolicy",
+                "arn:aws:cloudfront::aws:cache-policy/658327ea-f89d-4fab-a63d-7e88639e58f6",
+            ),
+        }
+        for sid, (action, resource) in expected.items():
+            self.assertEqual(by_sid[sid]["Action"], action)
+            self.assertEqual(by_sid[sid]["Resource"], resource)
+            self.assertNotIn("Condition", by_sid[sid])
+        self.assertIn(
+            "aws:ResourceTag/Project",
+            by_sid["CloudFrontDistributionReadMetadata"]["Condition"]["StringEquals"],
+        )
+
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
