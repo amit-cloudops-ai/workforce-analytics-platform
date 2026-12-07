@@ -1,4 +1,4 @@
 output "topic_arn" {
-  description = "SNS alert topic ARN; null until the monitoring resources are implemented."
-  value       = null
+  description = "SNS topic ARN used by CloudWatch alarms."
+  value       = aws_sns_topic.alerts.arn
 }
