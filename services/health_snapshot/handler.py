@@ -90,6 +90,11 @@ def _sum_metric_results(
         if query_id not in query_map:
             LOGGER.warning("Ignoring unexpected CloudWatch metric result id: %s", query_id)
             continue
+        status = result.get("StatusCode", "Complete")
+        if status != "Complete":
+            raise RuntimeError(
+                f"CloudWatch metric query {query_id} returned status {status}"
+            )
         metric_name, _function_name = query_map[query_id]
         totals[metric_name] += sum(
             (Decimal(str(value)) for value in result.get("Values", [])),
@@ -125,6 +130,8 @@ def run_snapshot(
         EndTime=end_time,
         ScanBy="TimestampAscending",
     )
+    if response.get("NextToken"):
+        raise RuntimeError("CloudWatch metric response was paginated; refusing partial snapshot")
     totals = _sum_metric_results(response.get("MetricDataResults", []), query_map)
     timestamp = end_time.strftime("%Y-%m-%dT%H:%MZ")
     epoch_seconds = int(end_time.timestamp())
