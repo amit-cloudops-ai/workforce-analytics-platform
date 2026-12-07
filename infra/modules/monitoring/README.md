@@ -1,12 +1,10 @@
 # module: monitoring
 
-Terraform resources for scheduled health snapshots and the later alarm/SNS work.
+Creates the health-snapshot Lambda, 15-minute EventBridge Scheduler schedule, SNS alert topic and CloudWatch alarms.
 
-## Existing module contract
-Inputs remain the common project/environment/region/tags, compute/API function-name maps and optional `alert_email`. The existing `topic_arn` output remains null until WFA-034 creates the SNS alert topic. Do not remove or rename that contract.
+The health-snapshot Lambda queries API Gateway and all five Lambda functions, then writes four TTL-backed health metrics to the analytics table. It reuses the compute module's tightly scoped Scheduler execution role; there is one role trusted only by the exact two project schedule ARNs.
 
-## WFA-025: health snapshot schedule
-WFA-025 creates the 15-minute EventBridge Scheduler schedule and a dedicated execution role. The role trusts only EventBridge Scheduler for the exact schedule ARN and can invoke only `wfa-<env>-health-snapshot`. The target Lambda name comes from the compute module's stable `compute_function_names.health_snapshot` contract.
+Alarms cover missing aggregator success over 26 hours, Lambda errors for each function and API Gateway 5xx responses. An email subscription is created only when `alert_email` is explicitly supplied; the recipient must confirm the SNS subscription.
 
-## WFA-034: alarms and notifications
-WFA-034 owns the SNS alert topic, CloudWatch alarms and notification subscription. Those resources are intentionally not included in this WFA-025 change.
+Inputs: common project/environment/region/tags, compute/API function-name maps, package directory, API ID/stage, scheduler role ARN and optional alert email.
+Output: `topic_arn`.

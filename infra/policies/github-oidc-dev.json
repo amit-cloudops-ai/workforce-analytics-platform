@@ -537,6 +537,65 @@
           "iam:PassedToService": "scheduler.amazonaws.com"
         }
       }
+    },
+    {
+      "Sid": "DynamoDBDescribeMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:DescribeContinuousBackups",
+        "dynamodb:DescribeTimeToLive",
+        "dynamodb:ListTagsOfResource"
+      ],
+      "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-dev-*"
+    },
+    {
+      "Sid": "HealthSnapshotSchedulerRoleCreate",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:TagRole"
+      ],
+      "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-health-snapshot-scheduler",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "workforce-analytics-platform",
+          "aws:RequestTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "HealthSnapshotSchedulerRoleLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "iam:DeleteRole",
+        "iam:GetRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:UntagRole",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListRoleTags"
+      ],
+      "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-health-snapshot-scheduler",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
+      "Sid": "PassHealthSnapshotSchedulerRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-health-snapshot-scheduler",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "scheduler.amazonaws.com"
+        }
+      }
     }
   ]
 }

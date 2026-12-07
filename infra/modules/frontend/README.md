@@ -1,11 +1,8 @@
 # module: frontend
 
-Terraform interface for the private S3 bucket, CloudFront distribution, OAC
-and response security headers. Resource implementation is WFA-032.
+Creates a private, account-unique S3 bucket and a CloudFront distribution using Origin Access Control (OAC). S3 blocks all public access, enforces bucket-owner ownership and AES-256 server-side encryption. The bucket policy permits reads only from this distribution.
 
-Inputs: common project/environment/region/tags, `api_url`, `site_url`.
-Outputs: `bucket_name`, `distribution_id`, and `domain_name`.
+CloudFront uses HTTPS-only viewer connections, the AWS-managed CachingOptimized cache policy, SPA fallback for 403/404, and a custom response headers policy with CSP, HSTS, frame denial, MIME sniffing protection and referrer policy.
 
-Resource-derived outputs remain null until WFA-032 determines the account-safe
-bucket name and creates the frontend resources. This WFA-003 interface module
-creates no AWS resources.
+Inputs: common project/environment/region/tags, API URL, Cognito Hosted UI domain and optional future custom site URL.
+Outputs: `bucket_name`, `distribution_id` and `domain_name`.

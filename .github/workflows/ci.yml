@@ -46,7 +46,7 @@ jobs:
         with:
           terraform_version: "1.10.5"
       - name: fmt
-        run: terraform fmt -check -recursive infra
+        run: terraform fmt -diff -check -recursive infra
       - name: validate dev and prod
         run: |
           for e in dev prod; do
