@@ -67,11 +67,11 @@ resource "aws_scheduler_schedule" "health_snapshot" {
   target {
     arn      = local.health_snapshot_function_arn
     role_arn = aws_iam_role.health_snapshot_scheduler.arn
-    input    = "{}"
+    input    = jsonencode({ scheduled_time = "<aws.scheduler.scheduled-time>" })
 
     retry_policy {
-      maximum_event_age_in_seconds = 60
-      maximum_retry_attempts       = 0
+      maximum_event_age_in_seconds = 3600
+      maximum_retry_attempts       = 2
     }
   }
 }
