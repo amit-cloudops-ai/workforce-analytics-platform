@@ -6,8 +6,8 @@
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
       "Resource": [
-        "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-${aws:PrincipalTag/Env}-aggregator",
-        "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-${aws:PrincipalTag/Env}-health-snapshot"
+        "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-${aws:PrincipalTag/Env}-aggregator",
+        "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-${aws:PrincipalTag/Env}-health-snapshot"
       ],
       "Condition": {
         "StringEquals": {
