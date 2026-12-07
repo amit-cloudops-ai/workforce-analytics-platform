@@ -1,6 +1,7 @@
 resource "aws_dynamodb_table" "employees" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
+  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity is required to enforce the 23/23 project ceiling; autoscaling can exceed the approved budget.
   name           = "wfa-${var.environment}-employees"
   billing_mode   = "PROVISIONED"
   hash_key       = "employee_id"
@@ -26,6 +27,7 @@ resource "aws_dynamodb_table" "employees" {
 resource "aws_dynamodb_table" "leave_records" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
+  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity is required to enforce the 23/23 project ceiling; autoscaling can exceed the approved budget.
   name           = "wfa-${var.environment}-leave-records"
   billing_mode   = "PROVISIONED"
   hash_key       = "employee_id"
@@ -57,6 +59,7 @@ resource "aws_dynamodb_table" "leave_records" {
 resource "aws_dynamodb_table" "recruitment_events" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
+  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity is required to enforce the 23/23 project ceiling; autoscaling can exceed the approved budget.
   name           = "wfa-${var.environment}-recruitment-events"
   billing_mode   = "PROVISIONED"
   hash_key       = "month"
@@ -88,6 +91,7 @@ resource "aws_dynamodb_table" "recruitment_events" {
 resource "aws_dynamodb_table" "analytics" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
+  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity is required to enforce the 23/23 project ceiling; autoscaling can exceed the approved budget.
   name           = "wfa-${var.environment}-analytics"
   billing_mode   = "PROVISIONED"
   hash_key       = "metric_name"
@@ -124,6 +128,7 @@ resource "aws_dynamodb_table" "analytics" {
 resource "aws_dynamodb_table" "attrition_risk" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
+  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity is required to enforce the 23/23 project ceiling; autoscaling can exceed the approved budget.
   name           = "wfa-${var.environment}-attrition-risk"
   billing_mode   = "PROVISIONED"
   hash_key       = "period"
