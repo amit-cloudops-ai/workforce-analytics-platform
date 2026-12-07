@@ -1,10 +1,10 @@
 output "table_names" {
-  description = "Stable table naming contract; no DynamoDB tables are created by this interface-only module."
+  description = "Stable table naming contract for all five provisioned DynamoDB tables."
   value = {
-    employees          = "wfa-${var.environment}-employees"
-    leave_records      = "wfa-${var.environment}-leave-records"
-    recruitment_events = "wfa-${var.environment}-recruitment-events"
-    analytics          = "wfa-${var.environment}-analytics"
-    attrition_risk     = "wfa-${var.environment}-attrition-risk"
+    employees          = aws_dynamodb_table.employees.name
+    leave_records      = aws_dynamodb_table.leave_records.name
+    recruitment_events = aws_dynamodb_table.recruitment_events.name
+    analytics          = aws_dynamodb_table.analytics.name
+    attrition_risk     = aws_dynamodb_table.attrition_risk.name
   }
 }
