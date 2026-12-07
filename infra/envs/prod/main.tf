@@ -21,7 +21,7 @@ module "compute" {
   region      = var.region
   tags        = local.common_tags
   table_names = module.data.table_names
-  package_dir = var.lambda_package_dir
+  package_dir = abspath("${path.root}/${var.lambda_package_dir}")
 }
 
 module "auth" {
@@ -66,7 +66,7 @@ module "monitoring" {
   tags                   = local.common_tags
   compute_function_names = module.compute.function_names
   api_function_names     = module.api.function_names
-  package_dir            = var.lambda_package_dir
+  package_dir            = abspath("${path.root}/${var.lambda_package_dir}")
   api_id                 = module.api.api_id
   api_stage              = module.api.stage_name
   scheduler_role_arn     = module.compute.scheduler_role_arn
