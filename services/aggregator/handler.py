@@ -6,6 +6,7 @@ import importlib.util
 import json
 import logging
 import os
+import sys
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from pathlib import Path
@@ -188,7 +189,9 @@ def run_aggregation(
         "MetricsWritten": analytics_written,
         "AggregatorSuccess": 1,
     }
-    LOGGER.info("%s", json.dumps(emf, separators=(",", ":")))
+    # CloudWatch only extracts Embedded Metric Format when the log line is pure
+    # JSON; the Lambda logging handler would prefix it with level and request id.
+    sys.stdout.write(json.dumps(emf, separators=(",", ":")) + "\n")
 
     return {
         "status": "ok",

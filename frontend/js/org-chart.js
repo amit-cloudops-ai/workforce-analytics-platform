@@ -11,39 +11,6 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
 
-function injectStyles() {
-  if (document.getElementById("wfa-org-styles")) return;
-  const style = document.createElement("style");
-  style.id = "wfa-org-styles";
-  style.textContent = [
-    ".org-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}",
-    ".org-search{display:flex;flex:1 1 280px;gap:8px;min-width:220px}",
-    ".org-search input{width:100%;min-height:42px;padding:0 12px;border:1px solid #7C8A9A;border-radius:8px;background:#fff;color:#202833;font:500 14px Manrope,sans-serif}",
-    ".org-action{min-height:40px;padding:0 12px;border:1px solid #7C8A9A;border-radius:8px;background:#fff;color:#202833;font:700 13px Manrope,sans-serif;cursor:pointer}",
-    ".org-action:hover{background:#EEF1F5}",
-    ".org-meta{margin-left:auto;color:#596574;font:500 12px 'IBM Plex Mono',monospace}",
-    ".org-warnings{display:grid;gap:7px;margin:0 0 14px}",
-    ".org-warning{padding:10px 13px;border:1px solid #E2BE91;border-radius:8px;background:#FFF8EF;color:#79420E;font-size:13px;line-height:1.5}",
-    ".org-canvas-wrap{width:100%;height:min(70vh,720px);min-height:520px;overflow:auto;border:1px solid #E7EBF0;border-radius:12px;background:#FBFCFD;overscroll-behavior:contain}",
-    ".org-canvas-wrap svg{display:block;max-width:none;touch-action:none}",
-    ".org-link{fill:none;stroke:#CBD4DE;stroke-width:1.5}",
-    ".org-node{cursor:pointer;outline:none}",
-    ".org-node rect{fill:#fff;stroke:#C8D1DC;stroke-width:1.2;rx:9}",
-    ".org-node:hover rect,.org-node:focus rect{stroke:#315F88;stroke-width:2.2}",
-    ".org-node.is-selected rect{fill:#EAF0F6;stroke:#244F78;stroke-width:2.6}",
-    ".org-node .node-name{fill:#202833;font:700 13px Manrope,sans-serif}",
-    ".org-node .node-title{fill:#596574;font:500 12px Manrope,sans-serif}",
-    ".org-node .node-department{fill:#778291;font:500 11px 'IBM Plex Mono',monospace}",
-    ".org-node .node-toggle{fill:#315F88;font:700 13px Manrope,sans-serif}",
-    ".org-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;color:#596574;font-size:12px}",
-    ".org-legend span{display:inline-flex;align-items:center;gap:7px}",
-    ".org-legend i{width:9px;height:9px;border-radius:50%;background:#315F88}",
-    ".org-search-status{min-height:22px;margin:0 0 10px;color:#596574;font-size:13px}",
-    "@media(max-width:760px){.org-toolbar{align-items:stretch}.org-search{flex-basis:100%}.org-meta{width:100%;margin-left:0}.org-canvas-wrap{height:620px;min-height:480px}}"
-  ].join("");
-  document.head.appendChild(style);
-}
-
 function rawPathTo(root, predicate, path = []) {
   if (!root) return null;
   const next = path.concat(root);
@@ -242,7 +209,6 @@ function mount(data) {
     target.innerHTML = '<div class="error-box" role="alert">D3 could not be loaded. The organisation chart is unavailable; refresh the page to retry.</div>';
     return;
   }
-  injectStyles();
   rawRoot = JSON.parse(JSON.stringify(data.data.root));
   hierarchyRoot = window.d3.hierarchy(rawRoot, node => node.children);
   selectedId = null;

@@ -8,32 +8,6 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
 
-function injectStyles() {
-  if (document.getElementById("wfa-health-styles")) return;
-  const style = document.createElement("style");
-  style.id = "wfa-health-styles";
-  style.textContent = [
-    ".health-widget{display:grid;gap:16px}",
-    ".health-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}",
-    ".health-metric{min-width:0;padding:15px 16px;border:1px solid #DCE1E7;border-radius:11px;background:#fff}",
-    ".health-metric-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#596574;font-size:13px;font-weight:700}",
-    ".health-metric-total{display:block;margin-top:10px;color:#202833;font:600 25px/1.15 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}",
-    ".health-sparkline{display:block;width:100%;height:42px;margin-top:6px;overflow:visible}",
-    ".health-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;border:1px solid #DCE1E7;border-radius:11px;background:#F8FAFC}",
-    ".health-status{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}",
-    ".health-status:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}",
-    ".health-status-ok{background:#EAF0F6;color:#244F78;border:1px solid #AFC2D4}",
-    ".health-status-stale{background:#FFF3E5;color:#79420E;border:1px solid #E2BE91}",
-    ".health-status-unknown{background:#EEF1F5;color:#596574;border:1px solid #DCE1E7}",
-    ".health-aggregator-copy{display:grid;gap:4px}",
-    ".health-aggregator-copy strong{font-size:14px}",
-    ".health-aggregator-copy span,.health-refresh-meta{color:#596574;font-size:12px}",
-    ".health-refresh-error{padding:10px 13px;border:1px solid #E2BE91;border-radius:8px;background:#FFF8EF;color:#79420E;font-size:13px}",
-    "@media(max-width:760px){.health-metrics{grid-template-columns:1fr}.health-metric{display:grid;grid-template-columns:1fr 110px;align-items:center}.health-metric-head{grid-column:1/-1}.health-metric-total{margin-top:6px}.health-sparkline{grid-column:2;grid-row:2;height:40px;margin:4px 0 0}}"
-  ].join("");
-  document.head.appendChild(style);
-}
-
 function formatTime(value) {
   if (!value) return "No successful run recorded";
   const date = new Date(value);
@@ -80,7 +54,6 @@ function render(result) {
     return;
   }
   latestData = data;
-  injectStyles();
   const aggregator = data.aggregator || { status: "unknown" };
   const status = ["ok", "stale", "unknown"].includes(aggregator.status) ? aggregator.status : "unknown";
   const generated = data.generated_at ? formatTime(data.generated_at) : "Update time unavailable";

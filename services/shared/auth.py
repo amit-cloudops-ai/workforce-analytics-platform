@@ -41,6 +41,8 @@ def _group_values(value: Any) -> set[str]:
                 parsed = None
             if isinstance(parsed, list):
                 return {str(part).strip() for part in parsed if str(part).strip()}
+            # HTTP API JWT authorizers flatten array claims to "[a b]".
+            raw = raw[1:-1]
         return {part.strip() for part in raw.replace(",", " ").split() if part.strip()}
     if isinstance(value, (list, tuple, set)):
         return {str(part).strip() for part in value if str(part).strip()}

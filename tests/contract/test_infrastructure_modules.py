@@ -132,6 +132,6 @@ def test_lambda_execution_policy_account_and_table_names_match_terraform() -> No
 
 def test_all_five_lambda_packages_are_produced_by_packaging_contract() -> None:
     script = read("scripts/package.sh")
-    assert 'zip -qr "$ROOT/build/$name.zip"' in script
+    assert 'zip -X -q "$ROOT/build/$name.zip" -@' in script
     for name in ("aggregator", "health_snapshot", "api_metrics", "api_attrition", "api_org"):
         assert (ROOT / "services" / name / "handler.py").is_file()

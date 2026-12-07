@@ -48,7 +48,7 @@ function renderLogin(message = "") {
 
 function renderDenied() {
   app.innerHTML =
-    '<main class="access-denied"><span class="brand-mark" style="margin:auto">W</span><h1>Access not available</h1><p>Your account is signed in, but it is not assigned to the HR Admin or Leadership access groups. Contact your workspace administrator if you believe this is incorrect.</p><button class="button button-primary" id="denied-logout">Sign out</button></main>';
+    '<main class="access-denied"><span class="brand-mark">W</span><h1>Access not available</h1><p>Your account is signed in, but it is not assigned to the HR Admin or Leadership access groups. Contact your workspace administrator if you believe this is incorrect.</p><button class="button button-primary" id="denied-logout">Sign out</button></main>';
   document.getElementById("denied-logout").addEventListener("click", () => auth.logout());
 }
 
@@ -68,7 +68,7 @@ function shellMarkup(user) {
       '<a class="brand" href="#overview"><span class="brand-mark">W</span><span class="brand-copy"><strong>Workforce intelligence</strong><span>People. Patterns. Perspective.</span></span></a>' +
       '<div class="nav-label">Workspace</div><nav class="primary-nav">' + navMarkup() + '</nav>' +
       '<div class="sidebar-bottom"><div class="sidebar-note"><strong>Decision support, not prediction</strong><p>Risk scores are transparent review signals. They must never be used alone for employment decisions.</p></div>' +
-      '<div class="sidebar-footer"><span>V1 · Executive Signal</span><a href="https://useanimations.com" target="_blank" rel="noopener noreferrer">Icons by useAnimations</a></div></div>' +
+      '<div class="sidebar-footer"><span>V1 · Executive Signal</span></div></div>' +
     '</aside>' +
     '<div class="main-column"><header class="topbar"><div class="topbar-left"><button class="icon-button mobile-menu" id="menu-button" aria-label="Open navigation" aria-expanded="false">' + icon("menu") + '</button><div><div class="eyebrow">Workforce intelligence</div><div class="topbar-title" id="topbar-title">Workforce overview</div></div></div>' +
       '<div class="topbar-actions"><span class="freshness"><i class="freshness-dot"></i><span id="freshness-label">Loading data freshness</span></span><div class="user-chip"><span class="avatar" aria-hidden="true">' + escapeHtml(initials(displayName)) + '</span><span class="user-meta"><strong>' + escapeHtml(displayName) + '</strong><span>' + escapeHtml(role) + '</span></span></div>' +

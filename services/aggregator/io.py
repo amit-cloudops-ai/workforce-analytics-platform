@@ -34,8 +34,9 @@ def batch_put(
     table: Any,
     items: Iterable[dict[str, Any]],
     *,
-    max_attempts: int = 5,
+    max_attempts: int = 12,
     base_delay: float = 0.1,
+    max_delay: float = 5.0,
     sleep: Any = time.sleep,
 ) -> int:
     """Put items in batches of 25 and retry throttled/unprocessed writes.
@@ -76,6 +77,6 @@ def batch_put(
                     f"DynamoDB left writes unprocessed for {table.name} "
                     f"after {max_attempts} attempts"
                 )
-            sleep(base_delay * (2**attempt))
+            sleep(min(base_delay * (2**attempt), max_delay))
 
     return item_count

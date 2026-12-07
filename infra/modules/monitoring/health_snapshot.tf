@@ -88,7 +88,8 @@ resource "aws_scheduler_schedule" "health_snapshot" {
   target {
     arn      = aws_lambda_function.health_snapshot.arn
     role_arn = var.scheduler_role_arn
-    input    = jsonencode({ scheduled_time = "<aws.scheduler.scheduled-time>" })
+    # Literal JSON: jsonencode() would escape the angle brackets and stop substitution.
+    input = "{\"scheduled_time\":\"<aws.scheduler.scheduled-time>\"}"
 
     retry_policy {
       maximum_event_age_in_seconds = 3600
