@@ -310,6 +310,25 @@ class IamPolicyTests(unittest.TestCase):
             by_sid["CloudFrontDistributionReadMetadata"]["Condition"]["StringEquals"],
         )
 
+    def test_plan_role_can_read_only_wfa_alarm_tags(self):
+        document = load("github-oidc-plan.json")
+        statement = next(
+            item for item in statements(document)
+            if item["Sid"] == "CloudWatchAlarmTagReadMetadata"
+        )
+        self.assertEqual(statement["Action"], "cloudwatch:ListTagsForResource")
+        self.assertEqual(
+            statement["Resource"],
+            "arn:aws:cloudwatch:ap-south-1:__ACCOUNT_ID__:alarm:wfa-dev-*",
+        )
+        self.assertEqual(
+            statement["Condition"]["StringEquals"],
+            {
+                "aws:ResourceTag/Project": "workforce-analytics-platform",
+                "aws:ResourceTag/Env": "dev",
+            },
+        )
+
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
