@@ -59,17 +59,17 @@ resource "aws_lambda_function" "aggregator" {
   #checkov:skip=CKV_AWS_117:Function calls public AWS service endpoints only; VPC/NAT would add recurring cost without private resources.
   #checkov:skip=CKV_AWS_116:This function is invoked asynchronously by EventBridge Scheduler with bounded retries; Scheduler owns invocation retry semantics.
   #checkov:skip=CKV_AWS_272:Code signing is deferred; CI packages the function from reviewed repository source and pinned build dependencies.
-  function_name    = local.aggregator_name
-  description      = "Daily idempotent workforce analytics aggregation."
-  role             = aws_iam_role.aggregator.arn
-  runtime          = "python3.12"
-  handler          = "handler.lambda_handler"
-  architectures    = ["arm64"]
-  memory_size      = 512
-  timeout                         = 120
+  function_name                  = local.aggregator_name
+  description                    = "Daily idempotent workforce analytics aggregation."
+  role                           = aws_iam_role.aggregator.arn
+  runtime                        = "python3.12"
+  handler                        = "handler.lambda_handler"
+  architectures                  = ["arm64"]
+  memory_size                    = 512
+  timeout                        = 120
   reserved_concurrent_executions = 1
-  filename                        = "${var.package_dir}/aggregator.zip"
-  source_code_hash = filebase64sha256("${var.package_dir}/aggregator.zip")
+  filename                       = "${var.package_dir}/aggregator.zip"
+  source_code_hash               = filebase64sha256("${var.package_dir}/aggregator.zip")
 
   environment {
     variables = {
