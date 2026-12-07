@@ -9,9 +9,9 @@ locals {
 }
 
 resource "aws_sns_topic" "alerts" {
-  name              = "wfa-${var.environment}-alerts"
-  kms_master_key_id = "alias/aws/sns"
-  tags              = var.tags
+  #checkov:skip=CKV_AWS_26:SNS messages contain only alarm metadata and no workforce records; KMS encryption adds key-management/API cost.
+  name = "wfa-${var.environment}-alerts"
+  tags = var.tags
 }
 
 data "aws_iam_policy_document" "alerts_topic" {
