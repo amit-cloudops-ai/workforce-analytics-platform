@@ -75,6 +75,8 @@ jobs:
       - name: Terraform plan
         if: steps.cfg.outputs.ready == 'true'
         run: |
+          # Fail closed: never reach Terraform apply if init or plan fails.
+          set -euo pipefail
           terraform -chdir=infra/envs/$TARGET init -input=false
           terraform -chdir=infra/envs/$TARGET plan -input=false -out=tfplan -no-color | tee plan.txt
           if grep -Eq "[0-9]+ to destroy" plan.txt && ! grep -q " 0 to destroy" plan.txt; then
