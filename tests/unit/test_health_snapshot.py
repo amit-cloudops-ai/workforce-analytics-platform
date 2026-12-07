@@ -119,8 +119,13 @@ def test_snapshot_rejects_empty_lambda_list_before_calling_cloudwatch() -> None:
 
 
 def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> None:
-    cloudwatch = StubCloudWatch()
-    cloudwatch.get_metric_data = lambda **kwargs: {
+    class SingleMetricCloudWatch:
+        def __init__(self) -> None:
+            self.calls: list[dict[str, Any]] = []
+
+        def get_metric_data(self, **kwargs: Any) -> dict[str, Any]:
+            self.calls.append(kwargs)
+            return {
         "MetricDataResults": [
             {"Id": "api_requests", "Values": [5]},
             {"Id": "api_5xx", "Values": []},
