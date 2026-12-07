@@ -154,9 +154,38 @@ PY
   echo "Configured role: $role ($index managed policy parts)"
 }
 
-ensure_role "wfa-github-deploy-dev" "dev" "repo:$REPO:environment:dev" "infra/policies/github-oidc-dev.json"
-ensure_role "wfa-github-deploy-prod" "prod" "repo:$REPO:environment:prod" "infra/policies/github-oidc-prod.json"
-ensure_role "wfa-github-plan" "dev" "repo:$REPO:pull_request" "infra/policies/github-oidc-plan.json"
+# GitHub now emits immutable repository subject claims. Resolve owner/repository
+# numeric IDs at bootstrap time instead of committing or guessing those identifiers.
+if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+  GITHUB_SUBJECT_PREFIX="$(gh api "repos/$REPO" --jq '"repo:" + .owner.login + "@" + (.owner.id|tostring) + "/" + .name + "@" + (.id|tostring)')"
+else
+  GITHUB_SUBJECT_PREFIX="$(python3 - "$REPO" <<'PY'
+import json, sys, urllib.request
+url = f"https://api.github.com/repos/{sys.argv[1]}"
+request = urllib.request.Request(
+    url,
+    headers={
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    },
+)
+with urllib.request.urlopen(request, timeout=20) as response:
+    repository = json.load(response)
+print(
+    f"repo:{repository['owner']['login']}@{repository['owner']['id']}/"
+    f"{repository['name']}@{repository['id']}"
+)
+PY
+)"
+fi
+[[ "$GITHUB_SUBJECT_PREFIX" == repo:* ]] || {
+  echo "Unable to resolve GitHub immutable OIDC subject; stop before role updates."
+  exit 1
+}
+
+ensure_role "wfa-github-deploy-dev" "dev" "${GITHUB_SUBJECT_PREFIX}:environment:dev" "infra/policies/github-oidc-dev.json"
+ensure_role "wfa-github-deploy-prod" "prod" "${GITHUB_SUBJECT_PREFIX}:environment:prod" "infra/policies/github-oidc-prod.json"
+ensure_role "wfa-github-plan" "dev" "${GITHUB_SUBJECT_PREFIX}:pull_request" "infra/policies/github-oidc-plan.json"
 
 DEV_ARN="arn:aws:iam::$ACCOUNT:role/wfa-github-deploy-dev"
 PROD_ARN="arn:aws:iam::$ACCOUNT:role/wfa-github-deploy-prod"
