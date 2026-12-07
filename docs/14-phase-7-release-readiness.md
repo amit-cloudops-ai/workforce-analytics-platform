@@ -44,7 +44,7 @@ The main deploy workflow succeeded in guarded mode. It skipped the prod-tag guar
 | 5 — Frontend/dashboard | Complete | PRs #78–#83 merged; Executive Signal SPA and dashboard views. |
 | 6 — Testing/security/reliability | Complete — 2026-12-06 | PRs #86/#92/#93/#97/#99/#103 merged; corresponding issues closed; latest main CI green. |
 | 7 — GitHub release readiness | In review — PR #105 | WFA-001/#2 is closed with governance settings and metadata sync verified. WFA-046/#94 remains open until this documentation reconciliation PR merges with no unresolved findings. |
-| 8 — AWS account/cost readiness | Deferred | No account, credits, budget, MFA, state bucket or OIDC role setup. |
+| 8 — AWS account/cost readiness | In progress — WFA-002 | Older account Free plan, $75.727137 credits, 2027-03-22 expiry, ap-south-1 eligibility, root MFA and existing $5 budget reviewed. December forecast (~$6.99) exceeds the budget threshold. Full regional inventory, remaining attendance-alarm cleanup and Mumbai pricing remain pending; state bucket and GitHub OIDC roles are absent. |
 | 9 — Infrastructure as Code | Deferred | No concrete AWS resource modules or resource plans. |
 | 10 — CI/CD deployment | Deferred | Workflows hardened; OIDC roles remain to be created in Phase 8/10; dev/prod GitHub Environments and production protection are configured; no deployment has occurred. |
 | 11 — Production verification/release | Deferred | No production smoke tests, game day, recovery exercise or v1.0.0 release. |
@@ -144,7 +144,7 @@ WFA-001 governance settings and metadata sync are verified. The final Phase 7 do
 
 | Work | Correct phase | Status |
 |---|---|---|
-| AWS account plan/credits, service eligibility, pricing, MFA, budgets, state bucket and OIDC role creation | Phase 8 / WFA-002 | Not started |
+| AWS account plan/credits, service eligibility, pricing, MFA, budgets, state bucket and OIDC role creation | Phase 8 / WFA-002 | Partial — account/credits/region/MFA/existing budget reviewed; full inventory, remaining alarm cleanup, region-specific pricing, state bucket and OIDC roles not complete |
 | Concrete DynamoDB/Lambda/Cognito/API Gateway/S3/CloudFront/SNS/CloudWatch resources | Phase 9 / WFA-008, WFA-017, WFA-018, WFA-023, WFA-025, WFA-032, WFA-034 | Not started |
 | OIDC deployment and reviewed dev plan/apply | Phase 10 / WFA-004 | Not started |
 | Live smoke tests, game day, recovery verification and v1.0.0 release | Phase 11 / WFA-036–WFA-040 | Not started |
