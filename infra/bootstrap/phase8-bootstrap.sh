@@ -114,10 +114,10 @@ ensure_role() {
   fi
 
   mkdir -p "$split_dir"
-  python3 - "$policy_file" "$split_dir" <<'PY'
+  python3 - "$policy_file" "$split_dir" "$ACCOUNT" <<'PY'
 import json, pathlib, sys
-source, outdir = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-doc = json.loads(source.read_text())
+source, outdir, account = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+doc = json.loads(source.read_text().replace("__ACCOUNT_ID__", account))
 groups, current = [], []
 for statement in doc.get("Statement", []):
     candidate = {"Version": doc.get("Version", "2012-10-17"), "Statement": current + [statement]}
@@ -132,7 +132,7 @@ if current:
     groups.append(current)
 for index, group in enumerate(groups, 1):
     (outdir / f"{index:02d}.json").write_text(json.dumps({"Version": doc.get("Version", "2012-10-17"), "Statement": group}, separators=(",", ":")))
-print(f"Created {len(groups)} policy parts for {source.name}")
+print(f"Created {len(groups)} policy parts for {source.name} (account-scoped)")
 PY
 
   local index=0 file policy_name policy_arn version
