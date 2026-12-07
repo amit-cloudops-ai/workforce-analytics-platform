@@ -23,6 +23,8 @@ ALLOWED_STAR_SIDS = {
     "CloudWatchReadMetadata",
     "CognitoCreatePool",
     "CloudFrontCreateDistribution",
+    "CloudFrontCreateOriginAccessControl",
+    "CloudFrontCreateResponseHeadersPolicy",
     "ReadCloudWatchMetrics",
 }
 EXPECTED_LAMBDA_ROLES = {
@@ -87,8 +89,19 @@ class IamPolicyTests(unittest.TestCase):
                 sid = statement["Sid"]
                 self.assertIn(sid, ALLOWED_STAR_SIDS, (path.name, sid))
                 self.assertTrue(as_list(statement["Action"]))
-                if sid != "CallerIdentity":
+                if sid not in {
+                    "CallerIdentity",
+                    "CloudFrontCreateOriginAccessControl",
+                    "CloudFrontCreateResponseHeadersPolicy",
+                }:
                     self.assertIn("Condition", statement, (path.name, sid))
+                elif sid.startswith("CloudFrontCreate"):
+                    self.assertNotIn("Condition", statement, (path.name, sid))
+                    self.assertEqual(as_list(statement["Action"]), [
+                        "cloudfront:CreateOriginAccessControl"
+                    ] if sid == "CloudFrontCreateOriginAccessControl" else [
+                        "cloudfront:CreateResponseHeadersPolicy"
+                    ])
 
     def test_plan_role_cannot_write_application_resources(self):
         document = load("github-oidc-plan.json")
@@ -220,6 +233,37 @@ class IamPolicyTests(unittest.TestCase):
                     "workforce-analytics-platform",
                 )
                 self.assertEqual(condition["aws:RequestTag/Env"], env)
+
+    def test_cloudfront_create_and_lifecycle_permissions_match_supported_scope(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            by_sid = {item["Sid"]: item for item in statements(document)}
+            expected_creates = {
+                "CloudFrontCreateOriginAccessControl": "cloudfront:CreateOriginAccessControl",
+                "CloudFrontCreateResponseHeadersPolicy": "cloudfront:CreateResponseHeadersPolicy",
+            }
+            for sid, action in expected_creates.items():
+                self.assertEqual(by_sid[sid]["Action"], action)
+                self.assertEqual(by_sid[sid]["Resource"], "*")
+                self.assertNotIn("Condition", by_sid[sid])
+            self.assertEqual(
+                set(as_list(by_sid["CloudFrontOacLifecycle"]["Action"])),
+                {"cloudfront:GetOriginAccessControl", "cloudfront:UpdateOriginAccessControl", "cloudfront:DeleteOriginAccessControl"},
+            )
+            self.assertEqual(
+                by_sid["CloudFrontOacLifecycle"]["Resource"],
+                "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*",
+            )
+            self.assertNotIn("Condition", by_sid["CloudFrontOacLifecycle"])
+            self.assertEqual(
+                set(as_list(by_sid["CloudFrontHeadersPolicyLifecycle"]["Action"])),
+                {"cloudfront:GetResponseHeadersPolicy", "cloudfront:UpdateResponseHeadersPolicy", "cloudfront:DeleteResponseHeadersPolicy"},
+            )
+            self.assertEqual(
+                by_sid["CloudFrontHeadersPolicyLifecycle"]["Resource"],
+                "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*",
+            )
+            self.assertNotIn("Condition", by_sid["CloudFrontHeadersPolicyLifecycle"])
 
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
