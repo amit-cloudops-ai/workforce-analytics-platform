@@ -39,7 +39,7 @@ variable "auth_callback_urls" {
 variable "auth_logout_urls" {
   description = "Cognito Hosted UI logout URLs; add the CloudFront URL after the first infrastructure plan."
   type        = list(string)
-  default     = ["http://localhost:8080"]
+  default     = []
 }
 
 variable "api_cors_origins" {
