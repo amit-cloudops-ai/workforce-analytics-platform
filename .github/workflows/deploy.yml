@@ -135,10 +135,13 @@ jobs:
           cat > frontend/config.json <<JSON
           {
             "region": "$AWS_REGION",
-            "apiUrl": "$($T api_url)",
+            "apiBaseUrl": "$($T api_url)",
             "cognitoDomain": "$($T cognito_domain)",
             "clientId": "$($T cognito_client_id)",
-            "siteUrl": "https://$($T cloudfront_domain)"
+            "userPoolId": "$($T cognito_user_pool_id)",
+            "region": "$AWS_REGION",
+            "redirectUri": "https://$($T cloudfront_domain)/",
+            "logoutUri": "https://$($T cloudfront_domain)/"
           }
           JSON
           aws s3 sync frontend/ "s3://$BUCKET/" --delete --exclude "mock/*" --exclude "README.md"
