@@ -79,8 +79,9 @@ jobs:
           set -euo pipefail
           terraform -chdir=infra/envs/$TARGET init -input=false
           terraform -chdir=infra/envs/$TARGET plan -input=false -out=tfplan -no-color | tee plan.txt
-          if grep -Eq "[0-9]+ to destroy" plan.txt && ! grep -q " 0 to destroy" plan.txt; then
-            echo "::warning::Plan contains destroys. Review before approving."
+          if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\\.' plan.txt; then
+            echo "::error::Refusing to apply a Terraform plan that destroys resources. Resolve state drift and review the plan first."
+            exit 1
           fi
 
       - name: Terraform apply
