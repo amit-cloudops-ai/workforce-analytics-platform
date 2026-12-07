@@ -1,11 +1,11 @@
 # module: data
 
-Terraform input/output interface for the five DynamoDB tables described in
-`docs/03-data-model.md`. Resource implementation is WFA-008.
+Creates the five DynamoDB tables described in `docs/03-data-model.md`.
 
-Inputs: `project`, `environment`, `region`, `tags`.
-Output: `table_names`, a stable map of the five `wfa-<env>-<thing>` names.
+- Provisioned capacity only: 23 RCU / 23 WCU total across all five tables.
+- AWS-owned-key encryption; PITR disabled; no backups or secondary indexes.
+- TTL is enabled only on `analytics.ttl`.
+- Names and the `table_names` output preserve the WFA-003 interface contract.
+- Common Project/Env/ManagedBy tags are applied from the environment root module.
 
-This WFA-003 interface module creates no AWS resources. The output map is a
-naming contract only; table resources, encryption, TTL and billing settings are
-implemented in WFA-008.
+This module creates resources when included in a Terraform plan. Do not apply it until WFA-002 account readiness is complete and the reviewed-plan gate is approved.
