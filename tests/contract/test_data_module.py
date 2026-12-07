@@ -93,6 +93,8 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
 
 
 def test_tables_use_aws_owned_encryption_and_disable_pitr_and_indexes() -> None:
+    source = MAIN_TF.read_text(encoding="utf-8")
+    assert "aws_backup" not in source
     for resource_name in TABLES:
         block = resource_block(resource_name)
         assert re.search(r"server_side_encryption\s*\{\s*enabled\s*=\s*true\s*\}", block)
@@ -100,7 +102,6 @@ def test_tables_use_aws_owned_encryption_and_disable_pitr_and_indexes() -> None:
         assert "kms_key_arn" not in block
         assert "global_secondary_index" not in block
         assert "local_secondary_index" not in block
-        assert "backup" not in block.lower()
         assert "tags = var.tags" in block
 
 
