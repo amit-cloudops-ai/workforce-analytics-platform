@@ -62,6 +62,7 @@ This section is the approved fast path and supersedes the older full-account-inv
   - `AWS_ROLE_ARN_DEV` = ARN of `wfa-github-deploy-dev`
   - `AWS_ROLE_ARN_PROD` = ARN of `wfa-github-deploy-prod`
   - `AWS_ROLE_ARN_PLAN` = ARN of `wfa-github-plan` (if created)
+  - Add `WFA_ALERT_EMAIL` under the **Secrets** tab using the alert address supplied to the bootstrap. The script does this automatically when GitHub CLI authentication is available; the deploy workflow uses it for the optional SNS email subscription.
   - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 
 ## Part 4: GitHub repository settings
