@@ -121,22 +121,14 @@
       "Resource": "arn:aws:s3:::wfa-dev-*/*"
     },
     {
-      "Sid": "CloudFrontReadMetadata",
+      "Sid": "CloudFrontDistributionReadMetadata",
       "Effect": "Allow",
       "Action": [
         "cloudfront:GetDistribution",
         "cloudfront:GetDistributionConfig",
-        "cloudfront:ListTagsForResource",
-        "cloudfront:GetOriginAccessControl",
-        "cloudfront:GetResponseHeadersPolicy",
-        "cloudfront:GetCachePolicy"
+        "cloudfront:ListTagsForResource"
       ],
-      "Resource": [
-        "arn:aws:cloudfront::__ACCOUNT_ID__:distribution/*",
-        "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*",
-        "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*",
-        "arn:aws:cloudfront::__ACCOUNT_ID__:cache-policy/*"
-      ],
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:distribution/*",
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/Project": "workforce-analytics-platform",
@@ -145,10 +137,31 @@
       }
     },
     {
+      "Sid": "CloudFrontOacReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetOriginAccessControl",
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*"
+    },
+    {
+      "Sid": "CloudFrontHeadersPolicyReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetResponseHeadersPolicy",
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*"
+    },
+    {
+      "Sid": "CloudFrontManagedCachePolicyReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetCachePolicy",
+      "Resource": "arn:aws:cloudfront::aws:cache-policy/658327ea-f89d-4fab-a63d-7e88639e58f6"
+    },
+    {
       "Sid": "LogGroupDescribe",
       "Effect": "Allow",
       "Action": "logs:DescribeLogGroups",
-      "Resource": "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
+      ],
       "Condition": {
         "StringEquals": {
           "aws:RequestedRegion": "ap-south-1"
