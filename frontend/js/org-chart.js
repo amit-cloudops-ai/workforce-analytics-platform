@@ -211,6 +211,8 @@ function mount(data) {
   }
   rawRoot = JSON.parse(JSON.stringify(data.data.root));
   hierarchyRoot = window.d3.hierarchy(rawRoot, node => node.children);
+  // Open at the top two levels; fully expanded, the root sits far below the viewport.
+  (hierarchyRoot.children || []).forEach(collapseAll);
   selectedId = null;
   const count = Number(data.data.employee_count || hierarchyRoot.descendants().length);
   target.innerHTML =

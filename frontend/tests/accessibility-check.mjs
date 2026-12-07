@@ -34,6 +34,8 @@ assert.match(attrition, /aria-sort=/);
 assert.match(attrition, /<caption/);
 assert.match(org, /attr\("role", "button"\)/);
 assert.match(org, /attr\("tabindex", 0\)/);
+// The chart opens collapsed below the second level so the root is in view.
+assert.match(org, /\(hierarchyRoot\.children \|\| \[\]\)\.forEach\(collapseAll\)/);
 for (const source of [headcount, leave, funnel, risk]) {
   assert.match(source, /aria-label=/);
   assert.match(source, /chart-accessible-summary/);
