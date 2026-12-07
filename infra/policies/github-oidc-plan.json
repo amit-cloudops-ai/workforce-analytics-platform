@@ -119,6 +119,7 @@
         "s3:ListBucket",
         "s3:GetLifecycleConfiguration",
         "s3:GetBucketAcl",
+        "s3:GetBucketOwnershipControls",
         "s3:GetBucketCORS",
         "s3:GetBucketWebsite",
         "s3:GetAccelerateConfiguration",
