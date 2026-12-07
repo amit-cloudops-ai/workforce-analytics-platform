@@ -46,7 +46,7 @@ The main deploy workflow succeeded in guarded mode. It skipped the prod-tag guar
 | 7 — GitHub release readiness | Complete | Governance settings and metadata sync verified; WFA-001 and WFA-046 closed. |
 | 8 — AWS account/cost readiness | Deferred | No account, credits, budget, MFA, state bucket or OIDC role setup. |
 | 9 — Infrastructure as Code | Deferred | No concrete AWS resource modules or resource plans. |
-| 10 — CI/CD deployment | Deferred | Workflows hardened; no OIDC roles or environment protections configured and no deployment. |
+| 10 — CI/CD deployment | Deferred | Workflows hardened; OIDC roles remain to be created in Phase 8/10; dev/prod GitHub Environments and production protection are configured; no deployment has occurred. |
 | 11 — Production verification/release | Deferred | No production smoke tests, game day, recovery exercise or v1.0.0 release. |
 
 ## 4. Phase 6 merged PR evidence
@@ -128,7 +128,7 @@ Live repository and owner-side settings evidence, verified 2026-12-07:
 
 ### Approved single-maintainer model
 
-The project lead explicitly approved single-maintainer operation. Amit is the sole PR approver and production manual approver; an external reviewer is not required. Self-review prevention is disabled under this explicit exception. This removes the external-reviewer dependency; it does not imply that the actual GitHub settings have been applied.
+The project lead explicitly approved single-maintainer operation. Amit is the sole PR approver and production manual approver; an external reviewer is not required. Self-review prevention is disabled under this explicit exception. The live settings were applied and verified as recorded above.
 
 ### Verification and evidence
 
