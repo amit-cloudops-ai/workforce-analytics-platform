@@ -42,11 +42,11 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
   - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 
 ## Part 4: GitHub repository settings
-- [ ] Settings → Rules → Rulesets → *New branch ruleset* → name `protect-main` → target `main` → enforcement *Active* → enable: *Restrict deletions*, *Require a pull request before merging*, *Require conversation resolution*, *Require status checks to pass* (`pr-title`, `verify`, `terraform`, `secrets`), *Block force pushes and deletions*, and *Require linear history*. Under the project lead's explicitly approved single-maintainer exception (2026-12-06), do not require an independent approving review: Amit is the sole approver and merger. Keep Code Owner review disabled while all paths are owned by the project lead.
+- [x] `protect-main` is active for `main`; it requires pull requests, nine required checks, conversation resolution and linear history, blocks force pushes/deletions, and has no bypass actors. Under the project lead's explicitly approved single-maintainer exception (2026-12-06), do not require an independent approving review: Amit is the sole approver and merger. Keep Code Owner review disabled while all paths are owned by the project lead.
 - [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
-- [ ] Settings → Environments → New environment `dev` (no rules). New environment `prod` → *Required reviewers*: the project lead (Amit) → disable *Prevent self-review* under the approved single-maintainer exception → *Deployment branches and tags*: selected → add tag rule `v*`. Production still requires an explicit manual approval; the same sole maintainer may initiate and approve it.
-- [ ] Settings → Code security → enable *Secret scanning* and *Push protection*.
-- [ ] Repo → Issues → after WFA-043 and WFA-044 merge, run `python3 scripts/create_github_issues.py --repo amit-cloudops-ai/workforce-analytics-platform` as a dry run (needs `gh auth login`); inspect the plan, then add `--apply` to create the canonical labels/milestones and sync existing WFA issues and PRs.
+- [x] GitHub Environments `dev` and `prod` exist. `prod` requires manual project-lead approval and is restricted to `v*` tags; self-review prevention is disabled under the approved single-maintainer exception. Production still requires an explicit manual approval; the same sole maintainer may initiate and approve it.
+- [x] Dependency graph, Dependabot alerts/security updates, secret scanning and push protection are enabled.
+- [x] Metadata sync was dry-run reviewed and applied successfully for the 41-item backlog; canonical labels and Phase 0–11 milestones are present.
 
 ## Part 5: After first successful deploy to dev (Workstream A)
 - [ ] **Cognito users:** Cognito → User pools → `wfa-dev-users` → *Users* → Create user (email + temporary password) for: an HR admin, a leader, and a no-group user (for the 403 test). Then *Groups* → `HR_Admin` / `Leadership` → *Add user to group*.
@@ -63,9 +63,9 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 | GitHub Environment | `dev` | `prod` |
 ---
 
-## Repository governance audit — 2026-12-05
+## Historical repository governance audit — 2026-12-05 (superseded)
 
-This section records repository-side evidence only. Do not tick the Part 4 boxes until each setting has been changed in GitHub and independently verified.
+The following was the pre-configuration snapshot. Its blocked/unprotected findings are historical and are superseded by the 2026-12-07 owner-side verification recorded above and in `docs/14-phase-7-release-readiness.md`.
 
 ### Verified
 - Repository visibility: **Public**.
@@ -79,7 +79,7 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 - Secret scanning and push protection settings.
 - Whether all expected CI check names have completed successfully at least once.
 
-### Required manual actions to close WFA-001
+### Historical manual actions (completed 2026-12-07)
 1. Collaborator permissions are not a WFA-001 acceptance criterion; proceed in single-maintainer mode.
 2. Create and activate the protect-main ruleset exactly as specified in Part 4.
 3. Create dev and prod environments; require manual project-lead approval for prod, disable self-review prevention under the recorded single-maintainer exception, and restrict deployment tags to v*.
@@ -89,7 +89,7 @@ This section records repository-side evidence only. Do not tick the Part 4 boxes
 7. Capture screenshots of the ruleset, environments and security settings in the WFA-001 evidence.
 8. WFA-043 and WFA-044 are merged. Run the WFA-043 sync script in dry-run mode, review the proposed 12 milestones/required labels, then apply it. The labels endpoint currently exposes only GitHub's default labels; no custom WFA labels are present.
 
-**Status: BLOCKED / NOT COMPLETE.** The project lead has approved the single-maintainer governance exception; the remaining repository ruleset, environments, secret-scanning/push-protection settings, metadata sync and screenshots still require owner-side application. The connected GitHub tools available for this task can inspect repository metadata and create code/issue/PR changes, but do not expose repository-administration mutations for rulesets, environments or code-security settings. No GitHub setting is being represented as completed without evidence.
+**Historical status as of 2026-12-05: BLOCKED / NOT COMPLETE.** This status was superseded on 2026-12-07 when the owner-side ruleset, environments, security controls and metadata sync were verified and WFA-001 / issue #2 was closed. No AWS roles or application infrastructure are implied by this repository-governance completion.
 ## WFA-047 — Terraform plan workflow fork boundary (Phase 6)
 
 The plan workflow now has two separate jobs:
@@ -108,7 +108,7 @@ The deployment workflow has no pull-request trigger. OIDC permission is now job-
 
 The deployment job retains its existing controls: GitHub Environment selection, a `v*` tag guard for production, and a fail-closed no-op when the target environment's `AWS_ROLE_ARN_*` variable is absent. The CI regression job checks those properties without receiving OIDC permissions and without calling AWS.
 
-This change does not create roles or set role variables. Live trust-policy and environment-rule verification remain Phase 8/Phase 0 prerequisites.
+This change does not create roles or set role variables. Live AWS OIDC trust-policy verification remains a Phase 8 prerequisite; GitHub environment rules were verified under Phase 7.
 
 
 ## WFA-050 — Python dependency and SAST checks (Phase 6)
