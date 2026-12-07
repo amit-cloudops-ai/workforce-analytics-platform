@@ -1,19 +1,19 @@
 # prod environment
 
-Root module for `prod`. Resource prefix: `wfa-prod-`. State key:
-`s3://wfa-tfstate-amit-cloudops-ap-south-1/prod/terraform.tfstate`.
+Root module for `prod`. Resource prefix: `wfa-prod-`. Remote state:
+`s3://wfa-tfstate-workforce-analytics-ap-south-1/prod/terraform.tfstate`.
 
-Root outputs are a stable contract defined in `docs/02-architecture.md`.
-The root module calls interface-only child modules; their outputs intentionally
-remain `null` until the corresponding resource work items implement them.
+The root module wires all six implemented child modules: data, compute, auth, API, frontend and monitoring. Production OAuth and API CORS origins remain unset until the production CloudFront domain is known and explicitly approved. Cognito deletion protection is enabled.
 
-Safe local validation (does not initialize the remote backend or call AWS APIs):
+Validation and reviewed-plan sequence:
 
 ```bash
-terraform -chdir=infra/envs/prod init -backend=false -input=false
+bash scripts/package.sh
+terraform -chdir=infra/envs/prod init -reconfigure
+terraform -chdir=infra/envs/prod fmt -check
 terraform -chdir=infra/envs/prod validate
-terraform fmt -check -recursive infra
+terraform -chdir=infra/envs/prod plan -input=false -out=tfplan
+terraform -chdir=infra/envs/prod show -no-color tfplan
 ```
 
-Do not run remote-backend init, plan or apply until WFA-002 is approved and the
-state bucket/OIDC role have been provisioned through the approved bootstrap.
+Do not apply production until dev has passed end-to-end verification, the production callback/logout/CORS origins are configured, and the production plan has explicit approval.
