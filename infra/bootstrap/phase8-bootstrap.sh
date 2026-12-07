@@ -139,7 +139,7 @@ PY
   for file in "$split_dir"/*.json; do
     [[ -f "$file" ]] || continue
     index=$((index + 1))
-    policy_name="wfa-phase8-$env-$index"
+    policy_name="wfa-phase8-$role-$index"
     policy_arn="$(aws iam list-policies --scope Local --query "Policies[?PolicyName=='$policy_name'].Arn | [0]" --output text)"
     if [[ -z "$policy_arn" || "$policy_arn" == "None" ]]; then
       policy_arn="$(aws iam create-policy --policy-name "$policy_name" --description "WFA Phase 8 $env deployment permissions part $index" --policy-document "file://$file" --query Policy.Arn --output text)"
