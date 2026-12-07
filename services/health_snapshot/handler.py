@@ -21,10 +21,12 @@ METRIC_NAMES = (
 )
 
 
-def _utc_minute(value: datetime) -> datetime:
+def _bucket_end(value: datetime) -> datetime:
     if value.tzinfo is None:
         raise ValueError("now must be timezone-aware")
-    return value.astimezone(UTC).replace(second=0, microsecond=0)
+    current = value.astimezone(UTC)
+    bucket_minute = (current.minute // 15) * 15
+    return current.replace(minute=bucket_minute, second=0, microsecond=0)
 
 
 def _metric_query(
@@ -113,15 +115,15 @@ def run_snapshot(
     lambda_function_names: list[str],
     now: datetime | None = None,
 ) -> dict[str, Any]:
-    """Fetch one 60-minute CloudWatch window and persist four TTL-backed rows."""
+    """Fetch one non-overlapping 15-minute CloudWatch window and persist four TTL-backed rows."""
     if not api_id or not api_stage:
         raise ValueError("API_ID and API_STAGE must be configured")
     functions = sorted(set(name.strip() for name in lambda_function_names if name.strip()))
     if not functions:
         raise ValueError("LAMBDA_FUNCTION_NAMES must contain at least one function")
 
-    end_time = _utc_minute(now or datetime.now(UTC))
-    start_time = end_time - timedelta(minutes=60)
+    end_time = _bucket_end(now or datetime.now(UTC))
+    start_time = end_time - timedelta(minutes=15)
     queries, query_map = _build_queries(api_id, api_stage, functions)
 
     response = cloudwatch.get_metric_data(
@@ -150,7 +152,7 @@ def run_snapshot(
 
     result = {
         "status": "ok",
-        "window_minutes": 60,
+        "window_minutes": 15,
         "timestamp": timestamp,
         "metrics_written": len(totals),
     }
