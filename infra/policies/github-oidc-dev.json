@@ -405,10 +405,7 @@
       "Sid": "LogGroupDescribe",
       "Effect": "Allow",
       "Action": "logs:DescribeLogGroups",
-      "Resource": [
-        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
-        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
-      ],
+      "Resource": "*",
       "Condition": {
         "StringEquals": {
           "aws:RequestedRegion": "ap-south-1"
@@ -607,17 +604,6 @@
       "Effect": "Allow",
       "Action": "apigateway:POST",
       "Resource": "arn:aws:apigateway:ap-south-1::/tags/*"
-    },
-    {
-      "Sid": "LogGroupDescribeAll",
-      "Effect": "Allow",
-      "Action": "logs:DescribeLogGroups",
-      "Resource": "*",
-      "Condition": {
-        "StringEquals": {
-          "aws:RequestedRegion": "ap-south-1"
-        }
-      }
     }
   ]
 }
