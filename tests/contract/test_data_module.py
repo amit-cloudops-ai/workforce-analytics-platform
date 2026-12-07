@@ -12,44 +12,24 @@ OUTPUTS_TF = MODULE / "outputs.tf"
 
 TABLES = {
     "employees": {
-        "name": "employees",
-        "hash_key": "employee_id",
-        "range_key": None,
-        "read": 5,
-        "write": 5,
-        "attributes": {"employee_id"},
+        "name": "employees", "hash_key": "employee_id", "range_key": None,
+        "read": 3, "write": 2, "attributes": {"employee_id"},
     },
     "leave_records": {
-        "name": "leave-records",
-        "hash_key": "employee_id",
-        "range_key": "leave_start",
-        "read": 5,
-        "write": 5,
-        "attributes": {"employee_id", "leave_start"},
+        "name": "leave-records", "hash_key": "employee_id", "range_key": "leave_start",
+        "read": 2, "write": 2, "attributes": {"employee_id", "leave_start"},
     },
     "recruitment_events": {
-        "name": "recruitment-events",
-        "hash_key": "month",
-        "range_key": "candidate_id",
-        "read": 4,
-        "write": 4,
-        "attributes": {"month", "candidate_id"},
+        "name": "recruitment-events", "hash_key": "month", "range_key": "candidate_id",
+        "read": 2, "write": 2, "attributes": {"month", "candidate_id"},
     },
     "analytics": {
-        "name": "analytics",
-        "hash_key": "metric_name",
-        "range_key": "date",
-        "read": 6,
-        "write": 6,
-        "attributes": {"metric_name", "date"},
+        "name": "analytics", "hash_key": "metric_name", "range_key": "date",
+        "read": 2, "write": 3, "attributes": {"metric_name", "date"},
     },
     "attrition_risk": {
-        "name": "attrition-risk",
-        "hash_key": "period",
-        "range_key": "employee_id",
-        "read": 3,
-        "write": 3,
-        "attributes": {"period", "employee_id"},
+        "name": "attrition-risk", "hash_key": "period", "range_key": "employee_id",
+        "read": 2, "write": 2, "attributes": {"period", "employee_id"},
     },
 }
 
@@ -74,22 +54,23 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
     for resource_name, contract in TABLES.items():
         block = resource_block(resource_name)
         assert f'wfa-${{var.environment}}-{contract["name"]}' in block
-        assert re.search(r'hash_key\s*=\s*"' + re.escape(contract["hash_key"]) + r'"', block)
+        assert f'hash_key       = "{contract["hash_key"]}"' in block
         if contract["range_key"]:
-            assert re.search(r'range_key\s*=\s*"' + re.escape(contract["range_key"]) + r'"', block)
+            assert f'range_key      = "{contract["range_key"]}"' in block
         else:
             assert "range_key" not in block
-        assert re.search(r'billing_mode\s*=\s*"PROVISIONED"', block)
-        assert re.search(r'read_capacity\s*=\s*' + str(contract["read"]), block)
-        assert re.search(r'write_capacity\s*=\s*' + str(contract["write"]), block)
-        attributes = set(re.findall(r'name\s*=\s*"([^"]+)"', "\n".join(
-            re.findall(r'attribute\s*\{(.*?)\}', block, re.DOTALL)
-        )))
+        assert 'billing_mode   = "PROVISIONED"' in block
+        assert f'read_capacity  = {contract["read"]}' in block
+        assert f'write_capacity = {contract["write"]}' in block
+        attributes = set(re.findall(
+            r'name\s*=\s*"([^"]+)"',
+            "\n".join(re.findall(r'attribute\s*\{(.*?)\}', block, re.DOTALL)),
+        ))
         assert attributes == contract["attributes"]
         total_read += contract["read"]
         total_write += contract["write"]
 
-    assert (total_read, total_write) == (23, 23)
+    assert (total_read, total_write) == (11, 11)
 
 
 def test_tables_use_aws_owned_encryption_and_disable_pitr_and_indexes() -> None:
@@ -110,10 +91,7 @@ def test_ttl_is_enabled_only_on_analytics() -> None:
     for resource_name in TABLES:
         block = resource_block(resource_name)
         if resource_name == "analytics":
-            assert re.search(
-                r'ttl\s*\{\s*attribute_name\s*=\s*"ttl"\s*enabled\s*=\s*true\s*\}',
-                block,
-            )
+            assert re.search(r'ttl\s*\{\s*attribute_name\s*=\s*"ttl"\s*enabled\s*=\s*true\s*\}', block)
         else:
             assert re.search(r"\bttl\s*\{", block) is None
 
@@ -121,7 +99,4 @@ def test_ttl_is_enabled_only_on_analytics() -> None:
 def test_table_names_output_preserves_five_stable_keys_and_resource_names() -> None:
     output = OUTPUTS_TF.read_text(encoding="utf-8")
     for key in TABLES:
-        assert re.search(
-            rf"\b{key}\s*=\s*aws_dynamodb_table\.{key}\.name",
-            output,
-        )
+        assert re.search(rf"\b{key}\s*=\s*aws_dynamodb_table\.{key}\.name", output)
