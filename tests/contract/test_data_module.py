@@ -79,7 +79,7 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
             assert re.search(r'range_key\s*=\s*"' + re.escape(contract["range_key"]) + r'"', block)
         else:
             assert "range_key" not in block
-        assert 'billing_mode = "PROVISIONED"' in block
+        assert re.search(r'billing_mode\s*=\s*"PROVISIONED"', block)
         assert re.search(r'read_capacity\s*=\s*' + str(contract["read"]), block)
         assert re.search(r'write_capacity\s*=\s*' + str(contract["write"]), block)
         attributes = set(re.findall(r'name\s*=\s*"([^"]+)"', "\n".join(
