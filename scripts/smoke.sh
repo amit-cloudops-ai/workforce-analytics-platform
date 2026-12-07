@@ -54,12 +54,17 @@ CLIENT="$(aws cognito-idp list-user-pool-clients --user-pool-id "$POOL" \
 found "$CLIENT" "app client"
 
 token() {
-  # Credentials go through stdin so they never appear in the process list.
+  # AWS CLI v2 cannot read request JSON from a pipe, so use a private temp file
+  # (mktemp creates it 0600). The password never appears in the process list.
+  local request rc=0
+  request="$(mktemp)" || return 1
   WFA_PW="$PASSWORD" python3 -c 'import json,os,sys
 print(json.dumps({"UserPoolId":sys.argv[1],"ClientId":sys.argv[2],"AuthFlow":"ADMIN_USER_PASSWORD_AUTH",
-"AuthParameters":{"USERNAME":sys.argv[3],"PASSWORD":os.environ["WFA_PW"]}}))' "$POOL" "$CLIENT" "$1" \
-  | aws cognito-idp admin-initiate-auth --cli-input-json file:///dev/stdin \
-      --query AuthenticationResult.IdToken --output text
+"AuthParameters":{"USERNAME":sys.argv[3],"PASSWORD":os.environ["WFA_PW"]}}))' "$POOL" "$CLIENT" "$1" > "$request" \
+    && aws cognito-idp admin-initiate-auth --cli-input-json "file://$request" \
+      --query AuthenticationResult.IdToken --output text || rc=$?
+  rm -f "$request"
+  return "$rc"
 }
 call() { printf 'header = "Authorization: Bearer %s"\n' "$1" | status -K - "$API$2"; }
 
