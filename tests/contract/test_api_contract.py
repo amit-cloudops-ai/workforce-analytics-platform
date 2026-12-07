@@ -98,17 +98,20 @@ def fixture_tables(monkeypatch):
                         "updated_at": "2026-11-27T00:00:00Z",
                     }
                 )
-        for metric, value in (
-            ("sys_api_requests", 12),
-            ("sys_api_5xx", 1),
-            ("sys_lambda_errors", 0),
+        for metric, value, timestamp in (
+            ("sys_api_requests", 5, "2026-11-27T19:00Z"),
+            ("sys_api_requests", 7, "2026-11-27T19:15Z"),
+            ("sys_api_requests", 12, "2026-11-27T19:30Z"),
+            ("sys_api_requests", 3, "2026-11-27T19:45Z"),
+            ("sys_api_5xx", 1, "2026-11-27T19:30Z"),
+            ("sys_lambda_errors", 0, "2026-11-27T19:30Z"),
         ):
             analytics.put_item(
                 Item={
                     "metric_name": metric,
-                    "date": "2026-11-27T19:30Z",
+                    "date": timestamp,
                     "value": Decimal(str(value)),
-                    "updated_at": "2026-11-27T19:30:00Z",
+                    "updated_at": timestamp.replace("Z", ":00Z"),
                 }
             )
         analytics.put_item(
@@ -318,8 +321,13 @@ def test_system_health_limits_series_to_sixty_minutes_and_reports_ok(fixture_tab
     payload = body(invoke("/system/health", fixture_tables))
     assert payload["window_minutes"] == 60
     assert payload["api_requests"] == {
-        "points": [{"ts": "2026-11-27T19:30:00Z", "value": 12.0}],
-        "total": 12.0,
+        "points": [
+            {"ts": "2026-11-27T19:00:00Z", "value": 5.0},
+            {"ts": "2026-11-27T19:15:00Z", "value": 7.0},
+            {"ts": "2026-11-27T19:30:00Z", "value": 12.0},
+            {"ts": "2026-11-27T19:45:00Z", "value": 3.0},
+        ],
+        "total": 27.0,
     }
     assert payload["aggregator"] == {
         "status": "ok",
