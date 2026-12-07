@@ -49,7 +49,7 @@
         "dynamodb:DescribeTable",
         "dynamodb:ListTagsOfResource"
       ],
-      "Resource": "arn:aws:dynamodb:ap-south-1:${aws:PrincipalAccount}:table/wfa-dev-*"
+      "Resource": "arn:aws:dynamodb:ap-south-1:__ACCOUNT_ID__:table/wfa-dev-*"
     },
     {
       "Sid": "LambdaReadMetadata",
@@ -60,7 +60,7 @@
         "lambda:GetPolicy",
         "lambda:ListTags"
       ],
-      "Resource": "arn:aws:lambda:ap-south-1:${aws:PrincipalAccount}:function:wfa-dev-*"
+      "Resource": "arn:aws:lambda:ap-south-1:__ACCOUNT_ID__:function:wfa-dev-*"
     },
     {
       "Sid": "SchedulerReadMetadata",
@@ -69,7 +69,7 @@
         "scheduler:GetSchedule",
         "scheduler:ListTagsForResource"
       ],
-      "Resource": "arn:aws:scheduler:ap-south-1:${aws:PrincipalAccount}:schedule/*/wfa-dev-*"
+      "Resource": "arn:aws:scheduler:ap-south-1:__ACCOUNT_ID__:schedule/*/wfa-dev-*"
     },
     {
       "Sid": "ApiGatewayReadMetadata",
@@ -92,7 +92,7 @@
         "cognito-idp:DescribeUserPoolDomain",
         "cognito-idp:ListTagsForResource"
       ],
-      "Resource": "arn:aws:cognito-idp:ap-south-1:${aws:PrincipalAccount}:userpool/*",
+      "Resource": "arn:aws:cognito-idp:ap-south-1:__ACCOUNT_ID__:userpool/*",
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/Project": "workforce-analytics-platform",
@@ -108,9 +108,10 @@
         "s3:GetBucketPolicy",
         "s3:GetBucketVersioning",
         "s3:GetEncryptionConfiguration",
-        "s3:GetPublicAccessBlock",
+        "s3:GetBucketPublicAccessBlock",
         "s3:GetBucketTagging",
-        "s3:ListBucket"
+        "s3:ListBucket",
+        "s3:GetLifecycleConfiguration"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*"
     },
@@ -121,22 +122,14 @@
       "Resource": "arn:aws:s3:::wfa-dev-*/*"
     },
     {
-      "Sid": "CloudFrontReadMetadata",
+      "Sid": "CloudFrontDistributionReadMetadata",
       "Effect": "Allow",
       "Action": [
         "cloudfront:GetDistribution",
         "cloudfront:GetDistributionConfig",
-        "cloudfront:ListTagsForResource",
-        "cloudfront:GetOriginAccessControl",
-        "cloudfront:GetResponseHeadersPolicy",
-        "cloudfront:GetCachePolicy"
+        "cloudfront:ListTagsForResource"
       ],
-      "Resource": [
-        "arn:aws:cloudfront::${aws:PrincipalAccount}:distribution/*",
-        "arn:aws:cloudfront::${aws:PrincipalAccount}:origin-access-control/*",
-        "arn:aws:cloudfront::${aws:PrincipalAccount}:response-headers-policy/*",
-        "arn:aws:cloudfront::${aws:PrincipalAccount}:cache-policy/*"
-      ],
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:distribution/*",
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/Project": "workforce-analytics-platform",
@@ -145,10 +138,31 @@
       }
     },
     {
+      "Sid": "CloudFrontOacReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetOriginAccessControl",
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*"
+    },
+    {
+      "Sid": "CloudFrontHeadersPolicyReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetResponseHeadersPolicy",
+      "Resource": "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*"
+    },
+    {
+      "Sid": "CloudFrontManagedCachePolicyReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetCachePolicy",
+      "Resource": "arn:aws:cloudfront::aws:cache-policy/658327ea-f89d-4fab-a63d-7e88639e58f6"
+    },
+    {
       "Sid": "LogGroupDescribe",
       "Effect": "Allow",
       "Action": "logs:DescribeLogGroups",
-      "Resource": "arn:aws:logs:ap-south-1:${aws:PrincipalAccount}:log-group:/aws/lambda/wfa-dev-*",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
+      ],
       "Condition": {
         "StringEquals": {
           "aws:RequestedRegion": "ap-south-1"
@@ -170,6 +184,18 @@
       }
     },
     {
+      "Sid": "CloudWatchAlarmTagReadMetadata",
+      "Effect": "Allow",
+      "Action": "cloudwatch:ListTagsForResource",
+      "Resource": "arn:aws:cloudwatch:ap-south-1:__ACCOUNT_ID__:alarm:wfa-dev-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "workforce-analytics-platform",
+          "aws:ResourceTag/Env": "dev"
+        }
+      }
+    },
+    {
       "Sid": "SnsReadMetadata",
       "Effect": "Allow",
       "Action": [
@@ -178,7 +204,7 @@
         "sns:ListSubscriptionsByTopic",
         "sns:GetSubscriptionAttributes"
       ],
-      "Resource": "arn:aws:sns:ap-south-1:${aws:PrincipalAccount}:wfa-dev-*"
+      "Resource": "arn:aws:sns:ap-south-1:__ACCOUNT_ID__:wfa-dev-*"
     },
     {
       "Sid": "ExecutionRoleReadMetadata",
@@ -189,7 +215,7 @@
         "iam:ListRolePolicies",
         "iam:ListRoleTags"
       ],
-      "Resource": "arn:aws:iam::${aws:PrincipalAccount}:role/wfa-dev-*-execution-role",
+      "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/wfa-dev-*-execution-role",
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/Project": "workforce-analytics-platform",

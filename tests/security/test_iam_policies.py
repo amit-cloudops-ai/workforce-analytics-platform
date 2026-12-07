@@ -23,11 +23,13 @@ ALLOWED_STAR_SIDS = {
     "CloudWatchReadMetadata",
     "CognitoCreatePool",
     "CloudFrontCreateDistribution",
+    "CloudFrontCreateOriginAccessControl",
+    "CloudFrontCreateResponseHeadersPolicy",
     "ReadCloudWatchMetrics",
 }
 EXPECTED_LAMBDA_ROLES = {
     (
-        "arn:aws:iam::${aws:PrincipalAccount}:role/"
+        "arn:aws:iam::__ACCOUNT_ID__:role/"
         f"wfa-{env}-{name}-execution-role"
     )
     for env in ("dev", "prod")
@@ -87,8 +89,19 @@ class IamPolicyTests(unittest.TestCase):
                 sid = statement["Sid"]
                 self.assertIn(sid, ALLOWED_STAR_SIDS, (path.name, sid))
                 self.assertTrue(as_list(statement["Action"]))
-                if sid != "CallerIdentity":
+                if sid not in {
+                    "CallerIdentity",
+                    "CloudFrontCreateOriginAccessControl",
+                    "CloudFrontCreateResponseHeadersPolicy",
+                }:
                     self.assertIn("Condition", statement, (path.name, sid))
+                elif sid.startswith("CloudFrontCreate"):
+                    self.assertNotIn("Condition", statement, (path.name, sid))
+                    self.assertEqual(as_list(statement["Action"]), [
+                        "cloudfront:CreateOriginAccessControl"
+                    ] if sid == "CloudFrontCreateOriginAccessControl" else [
+                        "cloudfront:CreateResponseHeadersPolicy"
+                    ])
 
     def test_plan_role_cannot_write_application_resources(self):
         document = load("github-oidc-plan.json")
@@ -128,6 +141,14 @@ class IamPolicyTests(unittest.TestCase):
                 for action in as_list(statement["Action"])
             )
         )
+
+    def test_github_oidc_account_placeholder_is_bootstrap_substituted(self):
+        bootstrap = (ROOT / "infra" / "bootstrap" / "phase8-bootstrap.sh").read_text(encoding="utf-8")
+        self.assertIn('replace("__ACCOUNT_ID__", account)', bootstrap)
+        for filename in ("github-oidc-dev.json", "github-oidc-prod.json", "github-oidc-plan.json"):
+            raw = (POLICIES / filename).read_text(encoding="utf-8")
+            self.assertIn("__ACCOUNT_ID__", raw)
+            self.assertNotIn("${aws:PrincipalAccount}", raw)
 
     def test_state_access_is_exactly_environment_scoped(self):
         for env in ("dev", "prod"):
@@ -213,6 +234,138 @@ class IamPolicyTests(unittest.TestCase):
                 )
                 self.assertEqual(condition["aws:RequestTag/Env"], env)
 
+    def test_cloudfront_create_and_lifecycle_permissions_match_supported_scope(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            by_sid = {item["Sid"]: item for item in statements(document)}
+            expected_creates = {
+                "CloudFrontCreateOriginAccessControl": "cloudfront:CreateOriginAccessControl",
+                "CloudFrontCreateResponseHeadersPolicy": "cloudfront:CreateResponseHeadersPolicy",
+            }
+            for sid, action in expected_creates.items():
+                self.assertEqual(by_sid[sid]["Action"], action)
+                self.assertEqual(by_sid[sid]["Resource"], "*")
+                self.assertNotIn("Condition", by_sid[sid])
+            self.assertEqual(
+                set(as_list(by_sid["CloudFrontOacLifecycle"]["Action"])),
+                {
+                    "cloudfront:GetOriginAccessControl",
+                    "cloudfront:UpdateOriginAccessControl",
+                    "cloudfront:DeleteOriginAccessControl",
+                },
+            )
+            self.assertEqual(
+                by_sid["CloudFrontOacLifecycle"]["Resource"],
+                "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*",
+            )
+            self.assertNotIn("Condition", by_sid["CloudFrontOacLifecycle"])
+            self.assertEqual(
+                set(as_list(by_sid["CloudFrontHeadersPolicyLifecycle"]["Action"])),
+                {
+                    "cloudfront:GetResponseHeadersPolicy",
+                    "cloudfront:UpdateResponseHeadersPolicy",
+                    "cloudfront:DeleteResponseHeadersPolicy",
+                },
+            )
+            self.assertEqual(
+                by_sid["CloudFrontHeadersPolicyLifecycle"]["Resource"],
+                "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*",
+            )
+            self.assertNotIn("Condition", by_sid["CloudFrontHeadersPolicyLifecycle"])
+
+    def test_deploy_and_plan_roles_cover_api_gateway_access_logs(self):
+        expected_paths = {
+            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-{env}-*",
+            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-{env}-*",
+        }
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            by_sid = {item["Sid"]: item for item in statements(document)}
+            for sid in ("LogGroupCreate", "LogGroupLifecycle", "LogGroupDescribe"):
+                self.assertEqual(set(as_list(by_sid[sid]["Resource"])), {
+                    value.format(env=env) for value in expected_paths
+                })
+        plan = load("github-oidc-plan.json")
+        log_read = next(item for item in statements(plan) if item["Sid"] == "LogGroupDescribe")
+        self.assertIn(
+            "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*",
+            as_list(log_read["Resource"]),
+        )
+
+    def test_plan_cloudfront_reads_do_not_require_unsupported_resource_tags(self):
+        document = load("github-oidc-plan.json")
+        by_sid = {item["Sid"]: item for item in statements(document)}
+        expected = {
+            "CloudFrontOacReadMetadata": (
+                "cloudfront:GetOriginAccessControl",
+                "arn:aws:cloudfront::__ACCOUNT_ID__:origin-access-control/*",
+            ),
+            "CloudFrontHeadersPolicyReadMetadata": (
+                "cloudfront:GetResponseHeadersPolicy",
+                "arn:aws:cloudfront::__ACCOUNT_ID__:response-headers-policy/*",
+            ),
+            "CloudFrontManagedCachePolicyReadMetadata": (
+                "cloudfront:GetCachePolicy",
+                "arn:aws:cloudfront::aws:cache-policy/658327ea-f89d-4fab-a63d-7e88639e58f6",
+            ),
+        }
+        for sid, (action, resource) in expected.items():
+            self.assertEqual(by_sid[sid]["Action"], action)
+            self.assertEqual(by_sid[sid]["Resource"], resource)
+            self.assertNotIn("Condition", by_sid[sid])
+        self.assertIn(
+            "aws:ResourceTag/Project",
+            by_sid["CloudFrontDistributionReadMetadata"]["Condition"]["StringEquals"],
+        )
+
+    def test_frontend_bucket_lifecycle_permissions_are_environment_scoped(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            statement = next(
+                item for item in statements(document)
+                if item["Sid"] == "S3BucketLifecycle"
+            )
+            actions = set(as_list(statement["Action"]))
+            self.assertIn("s3:GetLifecycleConfiguration", actions)
+            self.assertIn("s3:PutLifecycleConfiguration", actions)
+            self.assertEqual(statement["Resource"], f"arn:aws:s3:::wfa-{env}-*")
+        plan = load("github-oidc-plan.json")
+        statement = next(
+            item for item in statements(plan)
+            if item["Sid"] == "FrontendBucketReadMetadata"
+        )
+        self.assertIn("s3:GetLifecycleConfiguration", as_list(statement["Action"]))
+
+    def test_plan_role_can_read_only_wfa_alarm_tags(self):
+        document = load("github-oidc-plan.json")
+        statement = next(
+            item for item in statements(document)
+            if item["Sid"] == "CloudWatchAlarmTagReadMetadata"
+        )
+        self.assertEqual(statement["Action"], "cloudwatch:ListTagsForResource")
+        self.assertEqual(
+            statement["Resource"],
+            "arn:aws:cloudwatch:ap-south-1:__ACCOUNT_ID__:alarm:wfa-dev-*",
+        )
+        self.assertEqual(
+            statement["Condition"]["StringEquals"],
+            {
+                "aws:ResourceTag/Project": "workforce-analytics-platform",
+                "aws:ResourceTag/Env": "dev",
+            },
+        )
+
+    def test_bootstrap_uses_github_immutable_subject_claims(self):
+        bootstrap = (ROOT / "infra" / "bootstrap" / "phase8-bootstrap.sh").read_text(encoding="utf-8")
+        for token in ("owner.login", "owner.id", "repository['name']", "repository['id']"):
+            self.assertIn(token, bootstrap)
+        self.assertIn('"token.actions.githubusercontent.com:sub": "$subject"', bootstrap)
+        self.assertIn('"${GITHUB_SUBJECT_PREFIX}:environment:dev"', bootstrap)
+        self.assertIn('"${GITHUB_SUBJECT_PREFIX}:environment:prod"', bootstrap)
+        self.assertIn('"${GITHUB_SUBJECT_PREFIX}:pull_request"', bootstrap)
+        self.assertNotIn('"repo:$REPO:environment:dev"', bootstrap)
+        self.assertNotIn('"repo:$REPO:environment:prod"', bootstrap)
+        self.assertNotIn('"repo:$REPO:pull_request"', bootstrap)
     def test_passrole_is_exact_and_lambda_only(self):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
@@ -250,7 +403,7 @@ class IamPolicyTests(unittest.TestCase):
                 if item["Sid"] == "PassNamedSchedulerExecutionRole"
             )
             expected = (
-                "arn:aws:iam::${aws:PrincipalAccount}:role/"
+                "arn:aws:iam::__ACCOUNT_ID__:role/"
                 f"wfa-{env}-scheduler-execution-role"
             )
             self.assertEqual(statement["Resource"], expected)
