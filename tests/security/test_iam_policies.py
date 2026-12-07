@@ -310,6 +310,24 @@ class IamPolicyTests(unittest.TestCase):
             by_sid["CloudFrontDistributionReadMetadata"]["Condition"]["StringEquals"],
         )
 
+    def test_frontend_bucket_lifecycle_permissions_are_environment_scoped(self):
+        for env in ("dev", "prod"):
+            document = load(f"github-oidc-{env}.json")
+            statement = next(
+                item for item in statements(document)
+                if item["Sid"] == "S3BucketLifecycle"
+            )
+            actions = set(as_list(statement["Action"]))
+            self.assertIn("s3:GetLifecycleConfiguration", actions)
+            self.assertIn("s3:PutLifecycleConfiguration", actions)
+            self.assertEqual(statement["Resource"], f"arn:aws:s3:::wfa-{env}-*")
+        plan = load("github-oidc-plan.json")
+        statement = next(
+            item for item in statements(plan)
+            if item["Sid"] == "FrontendBucketReadMetadata"
+        )
+        self.assertIn("s3:GetLifecycleConfiguration", as_list(statement["Action"]))
+
     def test_plan_role_can_read_only_wfa_alarm_tags(self):
         document = load("github-oidc-plan.json")
         statement = next(
