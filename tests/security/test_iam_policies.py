@@ -133,7 +133,7 @@ class IamPolicyTests(unittest.TestCase):
         for env in ("dev", "prod"):
             document = load(f"github-oidc-{env}.json")
             state = (
-                "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+                "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1/"
                 f"{env}/terraform.tfstate"
             )
             lock = state + ".tflock"
@@ -153,7 +153,7 @@ class IamPolicyTests(unittest.TestCase):
             )
             other = "prod" if env == "dev" else "dev"
             other_state = (
-                "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+                "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1/"
                 f"{other}/terraform.tfstate"
             )
             self.assertNotIn(other_state, resources)
@@ -164,11 +164,11 @@ class IamPolicyTests(unittest.TestCase):
             statement["Resource"] for statement in statements(document)
         ]
         dev_state = (
-            "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+            "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1/"
             "dev/terraform.tfstate"
         )
         prod_state = (
-            "arn:aws:s3:::wfa-tfstate-amit-cloudops-ap-south-1/"
+            "arn:aws:s3:::wfa-tfstate-workforce-analytics-ap-south-1/"
             "prod/terraform.tfstate"
         )
         self.assertIn(dev_state, resources)
