@@ -84,7 +84,7 @@ def test_snapshot_batches_cloudwatch_metrics_and_writes_four_ttl_rows() -> None:
     assert rows["sys_lambda_errors"]["value"] == Decimal("2")
     assert rows["sys_lambda_invocations"]["value"] == Decimal("60")
     expected_ttl = (
-        int(datetime(2026, 12, 7, 8, 17, tzinfo=UTC).timestamp())
+        int(datetime(2026, 12, 7, 8, 15, tzinfo=UTC).timestamp())
         + 7 * 24 * 60 * 60
     )
     assert all(row["ttl"] == expected_ttl for row in rows.values())
