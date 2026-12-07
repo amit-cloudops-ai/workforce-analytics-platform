@@ -43,9 +43,9 @@ variable "auth_logout_urls" {
 }
 
 variable "api_cors_origins" {
-  description = "Explicit browser origins allowed by API Gateway; add the CloudFront URL after the first infrastructure plan."
+  description = "Explicit browser origins allowed by API Gateway; populated from the CloudFront domain after the first infrastructure deployment."
   type        = list(string)
-  default     = ["http://localhost:8080"]
+  default     = []
 }
 
 variable "site_url" {
