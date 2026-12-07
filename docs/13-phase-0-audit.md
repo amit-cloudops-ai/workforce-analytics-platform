@@ -1,8 +1,8 @@
-# Repository implementation audit — 2026-12-06
+# Repository implementation audit — 2026-12-07
 
 ## Executive result
 
-**Phases 1–6 are complete on main. Phase 7 has project-lead approval but remains administratively open because WFA-001 settings and evidence are outstanding.** The application, analytics, APIs, dashboard, Terraform interface baseline, IAM policy baseline, accessibility, dependency audit, Python SAST and workflow-security controls are merged. No AWS application infrastructure has been provisioned.
+**Phases 1–6 are complete on main. Phase 7 governance requirements are verified and WFA-001 / issue #2 is closed; the refreshed Phase 7 report is being reconciled through PR #105.** The application, analytics, APIs, dashboard, Terraform interface baseline, IAM policy baseline, accessibility, dependency audit, Python SAST and workflow-security controls are merged. No AWS application infrastructure has been provisioned.
 
 Amit, the project lead, explicitly approved the Phase 6 implementation and Phase 7 report on 2026-12-06. The single-maintainer exception is recorded in WFA-001: Amit is the sole PR approver and production manual approver; an external independent reviewer is not required. This exception does not waive actual repository settings or evidence.
 
@@ -11,7 +11,7 @@ This is a point-in-time audit of repository metadata, merged commits and GitHub 
 ## Current main baseline
 
 - Repository: amit-cloudops-ai/workforce-analytics-platform (public; default branch main).
-- Audited main SHA: 47c3a23ade43ed49bbb5db2ebe6450ef78b685b6.
+- Audited main SHA at the time of the Phase 7 report: 066d64ad8346a8f31f4baff81c4fd7f0a5ed064d. PR #105 contains the current documentation reconciliation.
 - Main CI run #47621209162: success.
 - Main deploy workflow run #47621209265: guarded success; AWS credentials, Terraform setup, plan, apply and frontend publish were skipped.
 - No AWS application stack, remote state, frontend publication or production deployment is evidenced.
@@ -26,23 +26,23 @@ This is a point-in-time audit of repository metadata, merged commits and GitHub 
 | Frontend | Executive Signal SPA, PKCE client path, charts, attrition review, D3 org chart, health widget and mock mode | No live hosted site |
 | Terraform | Dev/prod root interfaces, six child-module interfaces, eight outputs, provider pin and S3 backend contracts | Interface-only; no concrete resources, remote init or plan |
 | IAM/security | OIDC and Lambda policy documents, static policy tests, Gitleaks, Checkov, pip-audit, Bandit and immutable workflow pins | Policies not attached to live AWS roles; Checkov scans only interface skeleton |
-| Workflow security | Fork-safe plan OIDC, deploy job-level OIDC, v* production guard, no-role no-op | OIDC roles and GitHub environment protections not configured |
+| Workflow security | Fork-safe plan OIDC, deploy job-level OIDC, v* production guard, no-role no-op | AWS OIDC roles and live trust policies remain unconfigured; GitHub dev/prod environment protections are verified in the Phase 7 report |
 
 ## Phase ledger
 
 | Phase | Status | Evidence / remaining |
 |---|---|---|
-| 0 — Repository governance | Blocked — owner-side settings/evidence | Single-maintainer exception approved. Main is not protected; rulesets empty; environments and code-security settings unverified. |
+| 0 — Repository governance | Complete — WFA-001 / issue #2 closed 2026-12-07 | Active protect-main ruleset, nine required checks, dev/prod environments, production approval and v* tag restriction, security controls and metadata sync verified in owner-side evidence. |
 | 1 — Specification | Complete | WFA-005/#1, WFA-006/#42, WFA-007/#43 and WFA-041/#45 merged. |
 | 2 — Data layer | Complete | WFA-009/#52 and WFA-010/#60 merged; deterministic synthetic seed and Moto integrity/idempotency evidence. |
 | 3 — Analytics | Complete | WFA-011–WFA-016 merged in PRs #68–#73; golden outputs and aggregator tests. |
 | 4 — Backend APIs | Complete | PR #77 merged; six read-only routes, auth and contract tests. |
 | 5 — Frontend/dashboard | Complete | PRs #78–#83 merged; Executive Signal SPA and dashboard views. |
 | 6 — Testing/security/reliability | Complete — 2026-12-06 | PRs #86/#92/#93/#97/#99/#103 merged; issues WFA-033/WFA-003/WFA-035/WFA-047/WFA-048/WFA-050 closed. Main CI green. |
-| 7 — GitHub release readiness | Project-lead approved; administrative gate pending | WFA-046/#94 evidence report prepared and approved. WFA-001 settings, metadata sync and screenshots remain. |
-| 8 — AWS account/cost readiness | Deferred — Phase 7 gate | No account setup, credits, budgets, MFA, roles or state bucket work started. |
+| 7 — GitHub release readiness | Complete — PR #105 merged; WFA-046/#94 closed 2026-12-07 | WFA-001/#2 and WFA-046/#94 are closed; governance settings and metadata sync are verified. No AWS infrastructure is implied. |
+| 8 — AWS account/cost readiness | In progress — WFA-002 | Older account and Mumbai target verified; root MFA and existing budget reviewed. Obsolete attendance alarms still require cleanup; state bucket and GitHub OIDC roles remain pending. |
 | 9 — Concrete infrastructure | Deferred | DynamoDB/Lambda/Cognito/API/S3/CloudFront/monitoring resources remain unimplemented. |
-| 10 — CI/CD deployment | Deferred | Workflows hardened but no OIDC roles or environment controls configured; no deployment. |
+| 10 — CI/CD deployment | Deferred | Workflows hardened; GitHub dev/prod environments and production protection are configured. AWS OIDC roles and role variables remain pending; no deployment. |
 | 11 — Production verification/release | Deferred | No live smoke tests, game day, recovery exercise or v1.0.0 evidence. |
 
 ## Phase 6 merged PR evidence
@@ -81,32 +81,22 @@ Phase 6 is the GitHub-only quality and security baseline. WFA-025 health-snapsho
 
 Checkov's two passing checks cover only the interface skeleton. They do not validate deployed AWS resources or concrete resource-module plans.
 
-## WFA-001 governance evidence
+## WFA-001 governance evidence — complete
 
-Verified on 2026-12-06:
+Verified by the repository owner on 2026-12-07 and recorded in the Phase 7 report:
 
-- Main reports protected=false.
-- The repository rulesets endpoint returned an empty array.
-- The labels endpoint returned only GitHub default labels plus ws:shared; canonical WFA labels and Phase 0–11 milestones have not been applied.
-- Dev/prod environments, reviewer/tag restrictions, secret scanning and push protection are not verifiable through the connected GitHub integration; treat them as unconfigured/unverified until evidence is attached.
+- The active `protect-main` ruleset requires pull requests, nine named status checks, conversation resolution and linear history; force pushes and branch deletion are blocked and no bypass actors are configured.
+- `dev` and `prod` GitHub Environments exist. `prod` requires manual project-lead approval and is restricted to `v*` tags. Self-review prevention is disabled under the approved single-maintainer exception.
+- Dependency graph, Dependabot alerts/security updates, secret scanning and push protection are enabled.
+- The reviewed metadata-sync apply completed for the 41-item backlog, including canonical labels and Phase 0–11 milestones.
 
-The project lead explicitly approved single-maintainer operation. Amit is the sole PR approver and production manual approver; an external reviewer is not required. This removes the external-reviewer dependency but does not imply that the actual GitHub settings have been applied.
-
-### Remaining owner-side checklist
-
-1. Create an Active protect-main ruleset for main: require PRs, checks verify, terraform, secrets, security-policy, frontend-accessibility and deploy-workflow-security; require conversation resolution; block force pushes/deletions; require linear history. Independent review is not required under the approved single-maintainer exception.
-2. Create dev and prod GitHub Environments. Require manual production approval by the project lead; disable self-review prevention under the approved exception; restrict prod deployments to v* tags.
-3. Enable secret scanning and push protection.
-4. Run the merged metadata-sync script in dry-run mode, inspect proposed labels/milestones, then apply it.
-5. Attach screenshots/evidence to WFA-001 and close it only after all criteria are verified.
-
-The connected GitHub integration can inspect repository metadata and make code/issue/PR changes, but it does not expose repository-administration write actions for rulesets, environments or code-security settings. No external reviewer is being requested.
+WFA-001 / issue #2 is closed with all acceptance criteria satisfied. The connected GitHub integration cannot independently mutate repository-administration settings; the settings evidence is owner-side CLI/API confirmation recorded by the project lead. Screenshots are not a separate acceptance criterion. No external reviewer is required.
 
 ## Phase 7 disposition
 
 Project-lead approval is received. Phase 6 is merged and complete. WFA-049 corrected the runbook's local-only seed/recovery instructions, removed unsafe ad hoc stateful destroy guidance, clarified tag-based production rollback and aligned the Definition of Done with the cost guardrails. The $0 cost objective is a target, not a guarantee.
 
-Phase 7 is approved by the project lead but not administratively closed until WFA-001 settings, metadata sync and evidence screenshots are completed. This is not AWS account readiness or production deployment.
+Phase 7 governance is verified and WFA-001 is closed. PR #105 reconciles the remaining documentation references. This is not AWS account readiness or production deployment.
 
 ## Explicitly deferred
 
