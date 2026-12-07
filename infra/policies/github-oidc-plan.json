@@ -115,7 +115,8 @@
         "s3:GetBucketTagging",
         "s3:ListBucket",
         "s3:GetLifecycleConfiguration",
-        "s3:GetBucketAcl"
+        "s3:GetBucketAcl",
+        "s3:GetBucketCORS"
       ],
       "Resource": "arn:aws:s3:::wfa-dev-*"
     },
@@ -224,6 +225,15 @@
           "aws:ResourceTag/Env": "dev"
         }
       }
+    },
+    {
+      "Sid": "LogGroupTagReadMetadata",
+      "Effect": "Allow",
+      "Action": "logs:ListTagsForResource",
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*"
+      ]
     }
   ]
 }
