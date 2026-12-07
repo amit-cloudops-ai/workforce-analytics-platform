@@ -35,24 +35,27 @@ module "auth" {
 }
 
 module "api" {
-  source                 = "../../modules/api"
-  project                = var.project
-  environment            = var.environment
-  region                 = var.region
-  tags                   = local.common_tags
-  table_names            = module.data.table_names
-  compute_function_names = module.compute.function_names
-  user_pool_id           = module.auth.user_pool_id
+  source              = "../../modules/api"
+  project             = var.project
+  environment         = var.environment
+  region              = var.region
+  tags                = local.common_tags
+  table_names         = module.data.table_names
+  package_dir         = var.lambda_package_dir
+  user_pool_id        = module.auth.user_pool_id
+  user_pool_client_id = module.auth.client_id
+  cors_origins        = var.api_cors_origins
 }
 
 module "frontend" {
-  source      = "../../modules/frontend"
-  project     = var.project
-  environment = var.environment
-  region      = var.region
-  tags        = local.common_tags
-  api_url     = module.api.url
-  site_url    = var.site_url
+  source        = "../../modules/frontend"
+  project       = var.project
+  environment   = var.environment
+  region        = var.region
+  tags          = local.common_tags
+  api_url       = module.api.url
+  cognito_domain = module.auth.domain
+  site_url      = var.site_url
 }
 
 module "monitoring" {
@@ -63,5 +66,9 @@ module "monitoring" {
   tags                   = local.common_tags
   compute_function_names = module.compute.function_names
   api_function_names     = module.api.function_names
+  package_dir            = var.lambda_package_dir
+  api_id                 = module.api.api_id
+  api_stage              = module.api.stage_name
+  scheduler_role_arn     = module.compute.scheduler_role_arn
   alert_email            = var.alert_email
 }
