@@ -37,7 +37,8 @@ resource "aws_s3_bucket_versioning" "frontend" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "frontend" {
-  bucket = aws_s3_bucket.frontend.id
+  bucket     = aws_s3_bucket.frontend.id
+  depends_on = [aws_s3_bucket_versioning.frontend]
 
   rule {
     id     = "expire-old-frontend-versions"
