@@ -4,6 +4,19 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 
 > **Execution gate:** Parts 1–3 are WFA-002 / Phase 8 and must not be executed before the Phase 7 release-readiness approval and completion of WFA-035's Phase 6 least-privilege policy design. Part 4 is WFA-001 / Phase 0 GitHub governance only. Part 5 applies only after a later approved dev deployment. Do not create AWS resources, IAM roles, state buckets, credentials or Actions role variables during Phase 0 or Phase 1. The repository is already public; do not change its visibility as part of this checklist.
 
+## Current account evidence — 2026-12-07
+
+- Selected account: older account only; Free plan is active.
+- Remaining account credits: **$75.727137 USD**; plan expiry: **2027-03-22**.
+- Target region: **ap-south-1 (Mumbai)**; region is opt-in-not-required.
+- Root MFA: enabled.
+- Existing monthly budget: **$5**. December actual spend was approximately **$0.75** and forecast approximately **$6.99**; the forecast exceeds the budget threshold even though AWS reported the budget health as healthy. Budgets are alerts, not spending caps. Do not add more billing/CloudWatch alarms until the current alarm inventory is reconciled.
+- Terraform state bucket `wfa-tfstate-amit-cloudops-ap-south-1`: **not present**.
+- GitHub OIDC roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` and `wfa-github-plan`: **not present**. The existing EKS-specific OIDC provider is not the GitHub Actions provider.
+- Cleanup verified so far: failed `hrms-team-hosting` stack deleted; two legacy attendance SNS topics deleted; four Karpenter EventBridge rules deleted; four legacy attendance alarms deleted. Additional `attendance-dev-*` and `attendance-prod-*` alarms remain and must be inventoried before deletion.
+- The earlier regional inventory was partial, not a certified account-wide scan. Full enabled-region inventory and current Mumbai service pricing are still required before WFA-002 can close.
+- No Workforce Analytics application resources have been deployed.
+
 ## Part 1: AWS account safety (10 min)
 - [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
 - [ ] **Root user:** IAM → *Security credentials* → enable MFA on root. Stop using root after this.
