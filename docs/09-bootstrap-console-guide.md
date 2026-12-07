@@ -4,20 +4,15 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 
 > **Execution gate:** Parts 1–3 are WFA-002 / Phase 8 and must not be executed before the Phase 7 release-readiness approval and completion of WFA-035's Phase 6 least-privilege policy design. Part 4 is WFA-001 / Phase 0 GitHub governance only. Part 5 applies only after a later approved dev deployment. Do not create AWS resources, IAM roles, state buckets, credentials or Actions role variables during Phase 0 or Phase 1. The repository is already public; do not change its visibility as part of this checklist.
 
-## Current account evidence — 2026-12-07
+## AWS account evidence — refresh required before execution
 
-- Selected account: older account only; Free plan is active.
-- Remaining account credits: **$75.727137 USD**; plan expiry: **2027-03-22**.
-- Target region: **ap-south-1 (Mumbai)**; region is opt-in-not-required.
-- Root MFA: enabled.
-- Existing monthly budget: **$5**. December actual spend was approximately **$0.75** and forecast approximately **$6.99**; the forecast exceeds the budget threshold even though AWS reported the budget health as healthy. Budgets are alerts, not spending caps. Do not add more billing/CloudWatch alarms until the current alarm inventory is reconciled.
-- Terraform state bucket `wfa-tfstate-amit-cloudops-ap-south-1`: **not present**.
-- GitHub OIDC roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` and `wfa-github-plan`: **not present**. The existing EKS-specific OIDC provider is not the GitHub Actions provider.
-- Cleanup verified so far: failed `hrms-team-hosting` stack deleted; two legacy attendance SNS topics deleted; four Karpenter EventBridge rules deleted; four legacy attendance alarms deleted. Additional `attendance-dev-*` and `attendance-prod-*` alarms remain and must be inventoried before deletion.
-- The earlier regional inventory was partial, not a certified account-wide scan. Full enabled-region inventory and current Mumbai service pricing are still required before WFA-002 can close.
-- No Workforce Analytics application resources have been deployed.
-- Preliminary usage model for the health snapshot (not a full account estimate): five Lambda functions produce 12 CloudWatch metric queries per run (2 API Gateway + 2 per Lambda); every 15 minutes is 2,880 runs/month and 34,560 metric queries. At the published `GetMetricData` rate of $0.01 per 1,000 metrics requested, that component is approximately **$0.35/month before any applicable free usage or credits**. EventBridge Scheduler's published 14-million monthly invocation free tier is well above 2,880 invocations; Lambda's 1-million requests / 400,000 GB-seconds and API Gateway HTTP API's 1-million calls are account-shared allowances, not reserved for this project. DynamoDB's published 25 RCU/25 WCU allowance is also account-shared; the design's 23/23 provisioned-capacity budget is close to that limit. Verify actual account consumption and Mumbai pricing before provisioning.
-- Pricing references: [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/), [Lambda](https://aws.amazon.com/lambda/pricing/), [EventBridge Scheduler](https://aws.amazon.com/eventbridge/pricing/), [API Gateway](https://aws.amazon.com/api-gateway/pricing/), [DynamoDB](https://aws.amazon.com/dynamodb/pricing/). These public pages are not a region-specific estimate; complete the AWS Pricing Calculator for ap-south-1 before WFA-002 closure.
+- Do not select, identify or assume an AWS account in this repository. The project owner must choose the target account outside source control and verify it with an authenticated AWS identity check immediately before any AWS operation.
+- Account plan, Free Tier eligibility, remaining credits, expiry, MFA status, current spend, forecast and budgets are intentionally not recorded here. Re-check them in the selected account and retain the evidence privately.
+- Target deployment region: **ap-south-1 (Mumbai)**, subject to current service eligibility and pricing validation.
+- Terraform state bucket `wfa-tfstate-workforce-analytics-ap-south-1`: **not yet provisioned; confirm global name availability before creation**.
+- GitHub OIDC roles `wfa-github-deploy-dev`, `wfa-github-deploy-prod` and `wfa-github-plan`: **not yet provisioned**. Inspect existing identity providers and roles in the selected account before creating anything.
+- Historical cleanup notes are not a current inventory. Re-inventory all enabled regions and verify ownership, tags, dependencies and alarm actions before deleting any resource.
+- No Workforce Analytics application deployment should be assumed from this document. Verify actual resources in the selected account before proceeding.
 
 ## Part 1: AWS account safety (10 min)
 - [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
@@ -28,7 +23,7 @@ Workstream A owner uses this guide as a gated checklist. Region target: **ap-sou
 - [ ] **Billing preferences:** enable *Free Tier usage alerts* and *CloudWatch billing alerts* to your email.
 
 ## Part 2: Terraform state bucket
-- [ ] S3 → Create bucket → name `wfa-tfstate-amit-cloudops-ap-south-1` (if taken, append `-01` and update the S3 backend bucket value in `infra/envs/dev/versions.tf` and `infra/envs/prod/versions.tf`) → region ap-south-1 → **Block all public access: ON** → **Bucket Versioning: Enable** → default encryption SSE-S3.
+- [ ] S3 → Create bucket → name `wfa-tfstate-workforce-analytics-ap-south-1` (if taken, choose a globally unique project-neutral name and update both backend configs and all three GitHub OIDC policy documents) → region ap-south-1 → **Block all public access: ON** → **Bucket Versioning: Enable** → default encryption SSE-S3.
 
 ## Part 3: GitHub → AWS trust (OIDC)
 - [ ] IAM → Identity providers → *Add provider* → OpenID Connect → Provider URL `https://token.actions.githubusercontent.com` → Audience `sts.amazonaws.com` → Add.
