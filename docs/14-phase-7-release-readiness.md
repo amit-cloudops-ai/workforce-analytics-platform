@@ -1,9 +1,9 @@
 # Phase 7 — GitHub release-readiness report
 
-**Report date:** 2026-12-06  
+**Report date:** 2026-12-07  
 **Repository:** https://github.com/amit-cloudops-ai/workforce-analytics-platform  
-**Audited main commit:** 47c3a23ade43ed49bbb5db2ebe6450ef78b685b6  
-**Decision:** **PROJECT-LEAD APPROVED — WFA-001 ADMINISTRATIVE GATE PENDING**  
+**Audited main commit:** 066d64ad8346a8f31f4baff81c4fd7f0a5ed064d  
+**Decision:** **PHASE 7 COMPLETE — GOVERNANCE AND METADATA VERIFIED**  
 **Project-lead approval:** Amit, 2026-12-06  
 **AWS activity:** None. No AWS credentials, account calls, OIDC role variables, remote state initialization, plan/apply, resource creation, deployment or frontend publication were performed.
 
@@ -13,7 +13,7 @@ Phase 6 is complete and merged to main. The original Phase 6 PR stack was closed
 
 The project lead explicitly approved the Phase 6 implementation and this Phase 7 report. The approved single-maintainer exception means Amit is the sole PR approver and production manual approver; an external reviewer is not required.
 
-**Phase 7 is project-lead approved but not administratively closed.** WFA-001 still requires actual GitHub repository settings and evidence. The live repository currently has no active branch ruleset and main is not protected. GitHub Environments and code-security settings remain unverified. This is the only remaining Phase 0/Phase 7 repository-administration gate identified in this audit.
+**Phase 7 is project-lead approved but not administratively closed.** WFA-001 still requires actual GitHub repository settings and evidence. The active `protect-main` ruleset is configured. `dev` and `prod` environments exist; `prod` requires the project lead as reviewer and is restricted to `v*` tags. Secret scanning and push protection are enabled. The nine required checks are `pr-title`, `verify`, `terraform`, `secrets`, `security-policy`, `frontend-accessibility`, `Validate deployment workflow security boundary`, `Audit Python dependencies`, and `Python SAST (Bandit)`. The single-maintainer exception is documented; independent PR approval and self-review prevention are not required.
 
 Phase 7 approval does not mean AWS account readiness, infrastructure deployment or production release. Those remain Phases 8–11.
 
@@ -22,11 +22,11 @@ Phase 7 approval does not mean AWS account readiness, infrastructure deployment 
 | Field | Observed value |
 |---|---|
 | Default branch | main |
-| Audited commit | 47c3a23ade43ed49bbb5db2ebe6450ef78b685b6 |
+| Audited commit | 066d64ad8346a8f31f4baff81c4fd7f0a5ed064d |
 | Main CI | Run #47621209162 — success |
 | Main deploy workflow | Run #47621209265 — guarded success; AWS steps skipped |
-| main protected | No — GitHub branch API reports protected=false |
-| Active repository rulesets | None returned by /rulesets?per_page=100 |
+| main protection | Active `protect-main` ruleset; PRs, nine required checks, conversation resolution, linear history; force-push and deletion blocked |
+| Active repository rulesets | `protect-main` active for `main`; no bypass actors |
 | Phase 7 work item | WFA-046 / issue #94 |
 | Phase 7 implementation PR | PR #95 |
 
@@ -117,34 +117,28 @@ Phase 6 is the GitHub-only quality and security baseline. WFA-025 health-snapsho
 
 Checkov's two passing checks cover only the interface skeleton. They do not validate deployed AWS resources or concrete resource-module plans.
 
-## 7. WFA-001 governance gate
+## 7. WFA-001 governance verification — complete
 
-Live repository evidence on 2026-12-06:
+Live repository and owner-side settings evidence, verified 2026-12-07:
 
-- main reports protected=false.
-- The repository rulesets endpoint returned an empty array.
-- The labels endpoint returned only GitHub default labels plus ws:shared; canonical WFA labels and Phase 0–11 milestones have not been applied.
-- dev/prod environments, reviewer/tag restrictions, secret scanning and push protection are not verifiable through the connected GitHub integration; treat them as unconfigured/unverified until evidence is attached.
+- `protect-main` is active on `main`; pull requests and nine required status checks are enforced; conversation resolution and linear history are required; force pushes and deletion are blocked; no bypass actors are configured.
+- `dev` and `prod` environments exist. `prod` requires manual approval by the project lead and allows `v*` tags; self-review prevention is disabled under the approved single-maintainer exception.
+- Dependency graph, Dependabot alerts/updates, secret scanning and push protection are enabled (owner-side settings confirmation).
+- Metadata sync applied successfully: eight canonical labels and Phase 0–11 milestones were processed; the 41-item backlog was synchronized without duplicate-ID failure.
 
 ### Approved single-maintainer model
 
 The project lead explicitly approved single-maintainer operation. Amit is the sole PR approver and production manual approver; an external reviewer is not required. Self-review prevention is disabled under this explicit exception. This removes the external-reviewer dependency; it does not imply that the actual GitHub settings have been applied.
 
-### Remaining owner-side actions
+### Verification and evidence
 
-1. Create an Active protect-main ruleset for main: require PRs, required checks verify, terraform, secrets, security-policy, frontend-accessibility and deploy-workflow-security; require conversation resolution; block force pushes/deletions and require linear history. No independent review requirement under the approved single-maintainer exception.
-2. Create dev and prod GitHub Environments. Require manual production approval by the project lead; disable self-review prevention under the approved exception; restrict prod deployments to v* tags.
-3. Enable secret scanning and push protection.
-4. Run the merged metadata-sync script in dry-run mode, inspect proposed labels/milestones, then apply it.
-5. Attach screenshots/evidence to WFA-001 and close it only after all criteria are verified.
-
-The connected GitHub integration can inspect repository metadata and make code/issue/PR changes, but it does not expose repository-administration write actions for rulesets, environments or code-security settings. No external reviewer is being requested.
+The settings were applied by the repository owner and verified using the owner-side GitHub CLI/API outputs shared during this work. The metadata sync was run from the local checkout: the reviewed dry run identified 41 backlog records, and the subsequent `--apply` completed the label/milestone/issue/PR synchronization successfully. Screenshots are not a technical control or a deployment prerequisite; the recorded settings values and command/API verification are the evidence of configuration. No external reviewer is required under the approved single-maintainer exception.
 
 ## 8. Phase 7 approval and disposition
 
-**Project-lead approval: received.** The project lead approved Phase 6 and the Phase 7 report on 2026-12-06. Phase 6 is merged and complete. WFA-049 corrected the runbook's local-only seed/recovery wording, removed unsafe ad hoc stateful destroy guidance, clarified tag-based production rollback and aligned the Definition of Done with the cost guardrails. The $0 cost objective is a target, not a guarantee.
+**Project-lead approval: received.** The project lead approved Phase 6 and the Phase 7 report on 2026-12-06; governance verification and metadata synchronization were completed on 2026-12-07. Phase 6 is merged and complete. WFA-049 corrected the runbook's local-only seed/recovery wording, removed unsafe ad hoc stateful destroy guidance, clarified tag-based production rollback and aligned the Definition of Done with the cost guardrails. The $0 cost objective is a target, not a guarantee.
 
-Phase 7 is approved by the project lead but not administratively closed until WFA-001 settings, metadata sync and evidence screenshots are completed. Phase 7 approval is not AWS account readiness or production deployment.
+Phase 7 is complete: WFA-001 governance settings and metadata sync have been verified, and WFA-046 reconciles this report to the current main commit. This approval is not AWS account readiness or production deployment.
 
 ## 9. Explicitly deferred work
 
