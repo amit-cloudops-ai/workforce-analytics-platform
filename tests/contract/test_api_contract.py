@@ -98,17 +98,20 @@ def fixture_tables(monkeypatch):
                         "updated_at": "2026-11-27T00:00:00Z",
                     }
                 )
-        for metric, value in (
-            ("sys_api_requests", 12),
-            ("sys_api_5xx", 1),
-            ("sys_lambda_errors", 0),
+        for metric, value, timestamp in (
+            ("sys_api_requests", 5, "2026-11-27T19:00Z"),
+            ("sys_api_requests", 7, "2026-11-27T19:15Z"),
+            ("sys_api_requests", 12, "2026-11-27T19:30Z"),
+            ("sys_api_requests", 3, "2026-11-27T19:45Z"),
+            ("sys_api_5xx", 1, "2026-11-27T19:30Z"),
+            ("sys_lambda_errors", 0, "2026-11-27T19:30Z"),
         ):
             analytics.put_item(
                 Item={
                     "metric_name": metric,
-                    "date": "2026-11-27T19:30Z",
+                    "date": timestamp,
                     "value": Decimal(str(value)),
-                    "updated_at": "2026-11-27T19:30:00Z",
+                    "updated_at": timestamp.replace("Z", ":00Z"),
                 }
             )
         analytics.put_item(
@@ -205,9 +208,9 @@ def test_package_script_builds_all_required_lambda_bundles():
         capture_output=True,
         text=True,
     )
-    assert "packaged 4 function(s)" in result.stdout
+    assert "packaged 5 function(s)" in result.stdout
 
-    for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org"):
+    for function_name in ("aggregator", "api_metrics", "api_attrition", "api_org", "health_snapshot"):
         archive_path = ROOT / "build" / f"{function_name}.zip"
         assert archive_path.is_file()
         with ZipFile(archive_path) as archive:
@@ -224,6 +227,7 @@ def test_required_phase4_implementation_surfaces_exist():
         ROOT / "services/api_metrics/handler.py",
         ROOT / "services/api_attrition/handler.py",
         ROOT / "services/api_org/handler.py",
+        ROOT / "services/health_snapshot/handler.py",
         ROOT / "tests/unit/test_shared.py",
         ROOT / "tests/unit/test_org_tree.py",
         ROOT / "tests/contract/test_api_contract.py",
@@ -317,8 +321,13 @@ def test_system_health_limits_series_to_sixty_minutes_and_reports_ok(fixture_tab
     payload = body(invoke("/system/health", fixture_tables))
     assert payload["window_minutes"] == 60
     assert payload["api_requests"] == {
-        "points": [{"ts": "2026-11-27T19:30:00Z", "value": 12.0}],
-        "total": 12.0,
+        "points": [
+            {"ts": "2026-11-27T19:00:00Z", "value": 5.0},
+            {"ts": "2026-11-27T19:15:00Z", "value": 7.0},
+            {"ts": "2026-11-27T19:30:00Z", "value": 12.0},
+            {"ts": "2026-11-27T19:45:00Z", "value": 3.0},
+        ],
+        "total": 27.0,
     }
     assert payload["aggregator"] == {
         "status": "ok",
