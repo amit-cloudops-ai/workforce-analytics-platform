@@ -39,7 +39,7 @@ This is a point-in-time audit of repository metadata, merged commits and GitHub 
 | 4 — Backend APIs | Complete | PR #77 merged; six read-only routes, auth and contract tests. |
 | 5 — Frontend/dashboard | Complete | PRs #78–#83 merged; Executive Signal SPA and dashboard views. |
 | 6 — Testing/security/reliability | Complete — 2026-12-06 | PRs #86/#92/#93/#97/#99/#103 merged; issues WFA-033/WFA-003/WFA-035/WFA-047/WFA-048/WFA-050 closed. Main CI green. |
-| 7 — GitHub release readiness | Governance verified; documentation reconciliation in PR #105 | WFA-001/#2 closed; WFA-046/#94 tracks the final report and closes after PR #105 merges. No AWS infrastructure is implied. |
+| 7 — GitHub release readiness | Complete — PR #105 merged; WFA-046/#94 closed 2026-12-07 | WFA-001/#2 and WFA-046/#94 are closed; governance settings and metadata sync are verified. No AWS infrastructure is implied. |
 | 8 — AWS account/cost readiness | In progress — WFA-002 | Older account and Mumbai target verified; root MFA and existing budget reviewed. Obsolete attendance alarms still require cleanup; state bucket and GitHub OIDC roles remain pending. |
 | 9 — Concrete infrastructure | Deferred | DynamoDB/Lambda/Cognito/API/S3/CloudFront/monitoring resources remain unimplemented. |
 | 10 — CI/CD deployment | Deferred | Workflows hardened; GitHub dev/prod environments and production protection are configured. AWS OIDC roles and role variables remain pending; no deployment. |
