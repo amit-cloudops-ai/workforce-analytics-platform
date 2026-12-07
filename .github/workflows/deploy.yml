@@ -27,6 +27,8 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      WFA_ALERT_EMAIL: ${{ secrets.WFA_ALERT_EMAIL }}
     permissions:
       contents: read
       id-token: write
@@ -72,21 +74,70 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         run: bash scripts/package.sh
 
-      - name: Terraform plan
+      - name: Terraform plan and apply
         if: steps.cfg.outputs.ready == 'true'
         run: |
-          # Fail closed: never reach Terraform apply if init or plan fails.
           set -euo pipefail
-          terraform -chdir=infra/envs/$TARGET init -input=false
-          terraform -chdir=infra/envs/$TARGET plan -input=false -out=tfplan -no-color | tee plan.txt
+          ENV_DIR="infra/envs/$TARGET"
+          terraform -chdir="$ENV_DIR" init -input=false
+
+          # On repeat deployments, seed the plan with the existing CloudFront origin.
+          # On first deployment there is no output yet; create the stack with safe
+          # localhost/empty defaults, then bind Cognito and API CORS to CloudFront.
+          if SITE_DOMAIN="$(terraform -chdir="$ENV_DIR" output -raw cloudfront_domain 2>/dev/null)"; then
+            SITE_ORIGIN="https://$SITE_DOMAIN"
+            if [[ "$TARGET" == "dev" ]]; then
+              CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" --arg local "http://localhost:8080" '[$site, $local]')"
+              CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" --arg local "http://localhost:8080" '[$site, $local]')"
+            else
+              CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" '[$site]')"
+              CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" '[$site]')"
+            fi
+            export TF_VAR_auth_callback_urls="$CALLBACKS"
+            export TF_VAR_auth_logout_urls="$CALLBACKS"
+            export TF_VAR_api_cors_origins="$CORS_ORIGINS"
+          fi
+
+          if [[ -n "${WFA_ALERT_EMAIL:-}" ]]; then
+            export TF_VAR_alert_email="$WFA_ALERT_EMAIL"
+          fi
+
+          terraform -chdir="$ENV_DIR" plan -input=false -out=tfplan -no-color | tee plan.txt
           if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\\.' plan.txt; then
             echo "::error::Refusing to apply a Terraform plan that destroys resources. Resolve state drift and review the plan first."
             exit 1
           fi
+          terraform -chdir="$ENV_DIR" apply -input=false tfplan
 
-      - name: Terraform apply
+      - name: Bind Cognito and API CORS to CloudFront
         if: steps.cfg.outputs.ready == 'true'
-        run: terraform -chdir=infra/envs/$TARGET apply -input=false tfplan
+        run: |
+          set -euo pipefail
+          ENV_DIR="infra/envs/$TARGET"
+          SITE_DOMAIN="$(terraform -chdir="$ENV_DIR" output -raw cloudfront_domain)"
+          SITE_ORIGIN="https://$SITE_DOMAIN"
+
+          if [[ "$TARGET" == "dev" ]]; then
+            CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" --arg local "http://localhost:8080" '[$site, $local]')"
+            CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" --arg local "http://localhost:8080" '[$site, $local]')"
+          else
+            CALLBACKS="$(jq -cn --arg site "$SITE_ORIGIN/" '[$site]')"
+            CORS_ORIGINS="$(jq -cn --arg site "$SITE_ORIGIN" '[$site]')"
+          fi
+
+          export TF_VAR_auth_callback_urls="$CALLBACKS"
+          export TF_VAR_auth_logout_urls="$CALLBACKS"
+          export TF_VAR_api_cors_origins="$CORS_ORIGINS"
+          if [[ -n "${WFA_ALERT_EMAIL:-}" ]]; then
+            export TF_VAR_alert_email="$WFA_ALERT_EMAIL"
+          fi
+
+          terraform -chdir="$ENV_DIR" plan -input=false -out=site-config.tfplan -no-color | tee site-config-plan.txt
+          if grep -Eq 'Plan: [0-9]+ to add, [0-9]+ to change, [1-9][0-9]* to destroy\\.' site-config-plan.txt; then
+            echo "::error::Refusing to apply a site-configuration plan that destroys resources."
+            exit 1
+          fi
+          terraform -chdir="$ENV_DIR" apply -input=false site-config.tfplan
 
       - name: Publish frontend
         if: steps.cfg.outputs.ready == 'true'
@@ -97,11 +148,13 @@ jobs:
           DIST=$($T cloudfront_distribution_id)
           cat > frontend/config.json <<JSON
           {
-            "region": "$AWS_REGION",
-            "apiUrl": "$($T api_url)",
+            "apiBaseUrl": "$($T api_url)",
             "cognitoDomain": "$($T cognito_domain)",
             "clientId": "$($T cognito_client_id)",
-            "siteUrl": "https://$($T cloudfront_domain)"
+            "userPoolId": "$($T cognito_user_pool_id)",
+            "region": "$AWS_REGION",
+            "redirectUri": "https://$($T cloudfront_domain)/",
+            "logoutUri": "https://$($T cloudfront_domain)/"
           }
           JSON
           aws s3 sync frontend/ "s3://$BUCKET/" --delete --exclude "mock/*" --exclude "README.md"
