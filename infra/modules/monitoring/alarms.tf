@@ -9,8 +9,9 @@ locals {
 }
 
 resource "aws_sns_topic" "alerts" {
-  name = "wfa-${var.environment}-alerts"
-  tags = var.tags
+  name              = "wfa-${var.environment}-alerts"
+  kms_master_key_id = "alias/aws/sns"
+  tags              = var.tags
 }
 
 data "aws_iam_policy_document" "alerts_topic" {
