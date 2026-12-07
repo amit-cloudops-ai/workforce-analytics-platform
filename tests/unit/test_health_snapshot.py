@@ -145,6 +145,33 @@ def test_snapshot_rejects_partial_cloudwatch_results_without_writing() -> None:
         )
 
 
+
+def test_snapshot_rejects_missing_cloudwatch_query_results() -> None:
+    class MissingCloudWatch:
+        def get_metric_data(self, **kwargs: Any) -> dict[str, Any]:
+            del kwargs
+            return {
+                "MetricDataResults": [
+                    {"Id": "api_requests", "StatusCode": "Complete", "Values": [5]}
+                ]
+            }
+
+    class FakeDynamoDB:
+        def Table(self, name: str) -> Any:
+            raise AssertionError(f"DynamoDB must not be accessed for missing data: {name}")
+
+    with pytest.raises(RuntimeError, match="omitted metric query results"):
+        run_snapshot(
+            cloudwatch=MissingCloudWatch(),
+            dynamodb=FakeDynamoDB(),
+            analytics_table_name="analytics",
+            api_id="abc123",
+            api_stage="$default",
+            lambda_function_names=["wfa-dev-api-metrics"],
+            now=datetime(2026, 12, 7, 8, 17, tzinfo=UTC),
+        )
+
+
 def test_snapshot_deduplicates_lambda_names_and_sums_all_function_metrics() -> None:
     class SingleMetricCloudWatch:
         def __init__(self) -> None:
