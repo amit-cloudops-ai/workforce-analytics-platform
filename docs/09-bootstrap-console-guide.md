@@ -29,7 +29,7 @@ This section is the approved fast path and supersedes the older full-account-inv
 - No Workforce Analytics application deployment should be assumed from this document. Verify actual resources in the selected account before proceeding.
 
 ## Part 1: AWS account safety (10 min)
-- [ ] **Billing and Cost Management → Free Tier:** write down plan type and expiry date in the project channel.
+- [ ] **Billing and Cost Management → Free Tier:** verify plan type and expiry privately. Do not commit or post account billing, credit or identity details in the repository or project channel.
 - [ ] **Root user:** IAM → *Security credentials* → enable MFA on root. Stop using root after this.
 - [ ] **Admin identity:** Prefer IAM Identity Center with MFA and a time-bound administrator permission set for the bootstrap session. If Identity Center is unavailable, use an existing MFA-protected administrative role. Do not create a long-lived IAM user with permanent `AdministratorAccess`; use temporary elevated access only when required and remove/reduce it after bootstrap.
 - [ ] **Budget alert:** The Phase 8 bootstrap creates a **$15/month** project budget alert with 50% actual, 100% actual and 100% forecast notifications. Do not create a second project budget manually unless the existing budget configuration has been reviewed. Budgets are alerts, not hard spending caps.
@@ -65,7 +65,7 @@ This section is the approved fast path and supersedes the older full-account-inv
   - These are not WFA-001 acceptance criteria. Do not create placeholder values or AWS credentials.
 
 ## Part 4: GitHub repository settings
-- [x] `protect-main` is active for `main`; it requires pull requests, nine required checks, conversation resolution and linear history, blocks force pushes/deletions, and has no bypass actors. Under the project lead's explicitly approved single-maintainer exception (2026-12-06), do not require an independent approving review: Amit is the sole approver and merger. Keep Code Owner review disabled while all paths are owned by the project lead.
+- [x] `protect-main` is active for `main`; it requires pull requests, nine required checks, conversation resolution and linear history, blocks force pushes/deletions, and has no bypass actors. Under the project lead's explicitly approved single-maintainer exception (2026-12-06), do not require an independent approving review: the project lead is the sole approver and merger. Keep Code Owner review disabled while all paths are owned by the project lead.
 - [ ] Settings → General → Pull Requests → allow **squash merging** only; auto-delete head branches.
 - [x] GitHub Environments `dev` and `prod` exist. `prod` requires manual project-lead approval and is restricted to `v*` tags; self-review prevention is disabled under the approved single-maintainer exception. Production still requires an explicit manual approval; the same sole maintainer may initiate and approve it.
 - [x] Dependency graph, Dependabot alerts/security updates, secret scanning and push protection are enabled.
