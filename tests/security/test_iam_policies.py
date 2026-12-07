@@ -365,6 +365,21 @@ class IamPolicyTests(unittest.TestCase):
             as_list(plan["FrontendBucketReadMetadata"]["Action"]),
         )
 
+    def test_plan_role_can_read_log_group_tags_and_bucket_cors(self):
+        document = load("github-oidc-plan.json")
+        by_sid = {item["Sid"]: item for item in statements(document)}
+        log_tags = by_sid["LogGroupTagReadMetadata"]
+        self.assertEqual(log_tags["Action"], "logs:ListTagsForResource")
+        self.assertEqual(
+            set(log_tags["Resource"]),
+            {
+                "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/lambda/wfa-dev-*",
+                "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/apigateway/wfa-dev-*",
+            },
+        )
+        bucket = by_sid["FrontendBucketReadMetadata"]
+        self.assertIn("s3:GetBucketCORS", as_list(bucket["Action"]))
+
     def test_plan_cloudfront_reads_do_not_require_unsupported_resource_tags(self):
         document = load("github-oidc-plan.json")
         by_sid = {item["Sid"]: item for item in statements(document)}
