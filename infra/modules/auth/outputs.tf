@@ -1,14 +1,14 @@
 output "user_pool_id" {
-  description = "Cognito user pool ID; null until the auth resources are implemented."
-  value       = null
+  description = "Cognito user pool ID."
+  value       = aws_cognito_user_pool.this.id
 }
 
 output "client_id" {
-  description = "Public Cognito app client ID; null until the auth resources are implemented."
-  value       = null
+  description = "Public Cognito SPA app client ID."
+  value       = aws_cognito_user_pool_client.spa.id
 }
 
 output "domain" {
-  description = "Full Cognito Hosted UI base URL; null until the auth resources are implemented."
-  value       = null
+  description = "Cognito Hosted UI base URL."
+  value       = "https://${aws_cognito_user_pool_domain.this.domain}.auth.${var.region}.amazoncognito.com"
 }
