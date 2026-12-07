@@ -27,7 +27,7 @@ ALLOWED_STAR_SIDS = {
 }
 EXPECTED_LAMBDA_ROLES = {
     (
-        "arn:aws:iam::${aws:PrincipalAccount}:role/"
+        "arn:aws:iam::__ACCOUNT_ID__:role/"
         f"wfa-{env}-{name}-execution-role"
     )
     for env in ("dev", "prod")
@@ -128,6 +128,14 @@ class IamPolicyTests(unittest.TestCase):
                 for action in as_list(statement["Action"])
             )
         )
+
+    def test_github_oidc_account_placeholder_is_bootstrap_substituted(self):
+        bootstrap = (ROOT / "infra" / "bootstrap" / "phase8-bootstrap.sh").read_text(encoding="utf-8")
+        self.assertIn('replace("__ACCOUNT_ID__", account)', bootstrap)
+        for filename in ("github-oidc-dev.json", "github-oidc-prod.json", "github-oidc-plan.json"):
+            raw = (POLICIES / filename).read_text(encoding="utf-8")
+            self.assertIn("__ACCOUNT_ID__", raw)
+            self.assertNotIn("${aws:PrincipalAccount}", raw)
 
     def test_state_access_is_exactly_environment_scoped(self):
         for env in ("dev", "prod"):
@@ -250,7 +258,7 @@ class IamPolicyTests(unittest.TestCase):
                 if item["Sid"] == "PassNamedSchedulerExecutionRole"
             )
             expected = (
-                "arn:aws:iam::${aws:PrincipalAccount}:role/"
+                "arn:aws:iam::__ACCOUNT_ID__:role/"
                 f"wfa-{env}-scheduler-execution-role"
             )
             self.assertEqual(statement["Resource"], expected)
