@@ -9,11 +9,11 @@
 </p>
 
 **A serverless workforce analytics platform being built for a controlled production deployment.**
-A daily pipeline aggregates workforce metrics and computes a transparent attrition-risk score per employee. A Cognito-protected dashboard visualises headcount, leave, recruitment and risk, with an interactive org chart and a live system-health panel. Everything is infrastructure-as-code, deployed through CI/CD using GitHub OIDC, and designed to run inside the AWS free tier.
+A daily pipeline aggregates workforce metrics and computes a transparent attrition-risk score per employee. A Cognito-protected dashboard visualises headcount, leave, recruitment and risk, with an interactive org chart and a live system-health panel. Everything is infrastructure-as-code, deployed through CI/CD using GitHub OIDC, and designed to minimize AWS spend; actual cost depends on regional pricing and account-shared free-tier usage.
 
 | | |
 |---|---|
-| **Status** | Pre-production. Phases 1–5 implementation is merged on `main`; production deployment has not been verified. Phase 6 testing/security and Phase 7 release readiness remain before AWS provisioning. See [`docs/13-phase-0-audit.md`](docs/13-phase-0-audit.md) and [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md). |
+| **Status** | Pre-production. Phases 1–7 are complete and merged on `main`; production deployment has not been verified. Phase 8 AWS account/cost readiness is in progress, and Phase 9 concrete Terraform modules remain before provisioning. See [`docs/13-phase-0-audit.md`](docs/13-phase-0-audit.md) and [`docs/06-sdlc-roadmap.md`](docs/06-sdlc-roadmap.md). |
 | **Region** | `ap-south-1` (Mumbai) |
 | **Cost objective** | Target $0 where account eligibility and current service allowances permit; not a guaranteed bill. See [`docs/08-free-tier-guardrails.md`](docs/08-free-tier-guardrails.md). |
 | **Maintainer** | [@amit-cloudops-ai](https://github.com/amit-cloudops-ai); external contributors and reviews are optional |
@@ -29,7 +29,7 @@ A daily pipeline aggregates workforce metrics and computes a transparent attriti
 
 ## Delivery status
 
-**Phases 1–5 are implemented and merged on `main`.** Phase 4 (PR #77, `600e4a4`) delivers the shared Lambda auth/HTTP library and six read-only API routes. Phase 5 (WFA-026–WFA-031, PRs #78–#83) delivers the responsive Executive Signal SPA, Cognito PKCE client path, six read-only API routes, with visualisations for headcount, leave, recruitment funnel and attrition risk, sortable attrition review with factor details, interactive D3 organisation chart, and guarded 60-second system-health widget. The six existing mock payloads power `?mock=1`; live Cognito sign-in and hosted-site smoke tests await WFA-018 and WFA-032 infrastructure. Phase 0 still has a GitHub-administration gate. Phase 6 accessibility/security and Phase 7 release readiness remain before AWS. No AWS infrastructure has been provisioned.
+**Phases 1–5 are implemented and merged on `main`.** Phase 4 (PR #77, `600e4a4`) delivers the shared Lambda auth/HTTP library and six read-only API routes. Phase 5 (WFA-026–WFA-031, PRs #78–#83) delivers the responsive Executive Signal SPA, Cognito PKCE client path, six read-only API routes, with visualisations for headcount, leave, recruitment funnel and attrition risk, sortable attrition review with factor details, interactive D3 organisation chart, and guarded 60-second system-health widget. The six existing mock payloads power `?mock=1`; live Cognito sign-in and hosted-site smoke tests await WFA-018 and WFA-032 infrastructure. Phase 0 governance (WFA-001) and Phase 6 security/accessibility/reliability are complete; Phase 7 release readiness (WFA-046) is complete. Phase 8 account readiness remains open for full inventory, remaining legacy alarm cleanup, Mumbai pricing, state bucket and GitHub OIDC roles. Phase 9 Terraform resource modules are not yet complete; WFA-025 health-snapshot code is merged, but its Lambda resource is wired when WFA-017 compute is implemented. No AWS application infrastructure has been provisioned.
 
 ## Architecture
 
