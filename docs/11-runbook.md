@@ -1,6 +1,6 @@
 # 11. Runbook
 
-Operational reference for the intended AWS deployment in **ap-south-1**. The console paths and procedures below describe the target environment; they are not evidence that AWS resources have been provisioned or that production operations have been tested. Phase 11 must execute the game day and attach evidence before this runbook is considered operationally verified.
+Operational reference for the deployment in **ap-south-1**. Alarm detection and recovery were exercised on **dev** on 2026-12-08 ([game day](GAMEDAY.md)). Console paths below use `prod`; substitute `dev` as needed.
 
 ## Where to look
 
@@ -18,10 +18,15 @@ Operational reference for the intended AWS deployment in **ap-south-1**. The con
 
 | Alarm | Meaning | First steps |
 |---|---|---|
-| `aggregator-no-success-26h` | Daily job missed | Check EventBridge Scheduler target and Lambda logs; inspect DynamoDB throttling; use the approved recovery procedure once Phase 11 has validated it |
+| `aggregator-no-success-26h` | Daily job missed | Check EventBridge Scheduler target and Lambda logs; inspect DynamoDB throttling; then re-run the aggregator with `{}` |
 | `lambda-errors-<fn>` | A function errored | Open its log group and inspect the stack trace; if caused by a release, roll back using the previous approved version tag |
 | `api-5xx` | Server errors | Check the API Lambda logs and DynamoDB throttling metrics |
 | Budget alert | Spend appeared | Pause further deployment changes; use Billing/Cost Explorer to identify the service and follow the reviewed cleanup procedure. Do not delete stateful resources as an ad hoc response |
+
+## Recovery procedures (exercised on dev)
+
+- **Aggregator failed:** fix the cause, wait 10 minutes after the last run, then `aws lambda invoke --function-name wfa-<env>-aggregator --cli-binary-format raw-in-base64-out --cli-read-timeout 200 --payload '{}' out.json`. Back-to-back runs exhaust write capacity and time out.
+- **Function code changed outside the pipeline:** the deploy workflow will *not* notice. Run `bash scripts/package.sh`, then `aws lambda update-function-code --function-name wfa-<env>-<function> --zip-file fileb://build/<function_name>.zip`.
 
 ## Common tasks
 
@@ -33,4 +38,4 @@ Operational reference for the intended AWS deployment in **ap-south-1**. The con
 
 ## Disaster recovery and reseeding
 
-The source dataset is synthetic and deterministic. `make seed` regenerates a local dataset only; it does not restore deployed DynamoDB tables. The deployed reseed, aggregation replay and recovery procedure must be implemented with the Phase 9 resources and exercised in the Phase 11 game day. There are no backups/PITR in the v1 cost design, so recovery depends on the approved deterministic reseed and aggregation process. Until that process is implemented and tested, recovery is **not verified** and this runbook must not be represented as production-tested.
+The source data is synthetic and deterministic, and there are no backups or PITR in the v1 cost design. Recovery is a reseed: `python3 scripts/load_seed.py <env> --replace`, which also runs the aggregator. See [dev operations](16-dev-operations.md).
