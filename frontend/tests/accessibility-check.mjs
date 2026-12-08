@@ -36,6 +36,8 @@ assert.match(org, /attr\("role", "button"\)/);
 assert.match(org, /attr\("tabindex", 0\)/);
 // The chart opens collapsed below the second level so the root is in view.
 assert.match(org, /\(hierarchyRoot\.children \|\| \[\]\)\.forEach\(collapseAll\)/);
+// Search moves the view once (scroll), not by panning and scrolling together.
+assert.match(org, /svg\.call\(zoom\.transform, d3\.zoomIdentity\)/);
 for (const source of [headcount, leave, funnel, risk]) {
   assert.match(source, /aria-label=/);
   assert.match(source, /chart-accessible-summary/);
