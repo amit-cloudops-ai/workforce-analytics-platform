@@ -145,3 +145,13 @@ def test_scheduler_role_trusts_the_schedule_group_arn() -> None:
     source = read("infra/modules/compute/main.tf")
     assert ":schedule-group/default" in source
     assert ":schedule/default/" not in source
+
+
+def test_plan_is_stable_after_deploy() -> None:
+    root = Path(__file__).resolve().parents[2] / "infra"
+    # An absolute zip path would differ between CI and a maintainer's machine.
+    for env in ("dev", "prod"):
+        assert "abspath(" not in (root / "envs" / env / "main.tf").read_text(encoding="utf-8")
+    # AWS forces TLSv1 on the default certificate, so any other value is permanent drift.
+    frontend = (root / "modules" / "frontend" / "main.tf").read_text(encoding="utf-8")
+    assert 'minimum_protocol_version = "TLSv1"' in frontend

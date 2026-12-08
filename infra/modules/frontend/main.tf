@@ -126,10 +126,10 @@ resource "aws_cloudfront_response_headers_policy" "security" {
 resource "aws_cloudfront_distribution" "frontend" {
   #checkov:skip=CKV_AWS_310:Static SPA has one private S3 origin; a failover origin would duplicate assets and increase cost without improving the v1 failure domain.
   #checkov:skip=CKV_AWS_86:CloudFront access logs require additional storage; API access logs and CloudWatch metrics provide the approved v1 telemetry.
-  #checkov:skip=CKV_AWS_174:CloudFront default certificate is configured with minimum_protocol_version TLSv1.2_2021; Checkov does not recognize this default-certificate combination.
+  #checkov:skip=CKV_AWS_174:The default CloudFront certificate fixes the minimum protocol at TLSv1; a stricter policy needs a custom domain, which this project does not have.
   #checkov:skip=CKV_AWS_68:WAF is not included in the approved low-cost v1 architecture; authenticated API access and throttling are enabled.
   #checkov:skip=CKV_AWS_374:Global access is retained; authentication is enforced by Cognito rather than IP geolocation.
-  #checkov:skip=CKV2_AWS_42:No custom domain is configured; the CloudFront default certificate is used with TLSv1.2_2021.
+  #checkov:skip=CKV2_AWS_42:No custom domain is configured; the default CloudFront certificate is used.
   #checkov:skip=CKV2_AWS_47:No WAF WebACL is configured in v1; adding WAF and managed rules would introduce recurring cost.
   enabled             = true
   comment             = "Workforce Analytics ${var.environment} SPA"
@@ -175,7 +175,8 @@ resource "aws_cloudfront_distribution" "frontend" {
 
   viewer_certificate {
     cloudfront_default_certificate = true
-    minimum_protocol_version       = "TLSv1.2_2021"
+    # AWS forces TLSv1 with the default certificate; any other value is permanent drift.
+    minimum_protocol_version = "TLSv1"
   }
 
   depends_on = [
