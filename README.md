@@ -2,13 +2,16 @@
 
 A serverless HR analytics platform on AWS. A daily job turns workforce records into metrics and a transparent attrition-risk score; a Cognito-protected dashboard shows headcount, leave, recruitment, risk, an interactive org chart and live system health. All infrastructure is Terraform, deployed by GitHub Actions through OIDC with no stored AWS keys.
 
-**Live demo (dev):** https://d2laf21ouia41u.cloudfront.net (sign-in required; accounts are created on request)
+**Live (production, v1.0.0):** https://d1vjig99nr0h3l.cloudfront.net  
+**Development:** https://d2laf21ouia41u.cloudfront.net
 
-All data is **synthetic**. The environment is temporary and will be removed after project evaluation.
+Sign-in is required; accounts are created on request.
+
+All data is **synthetic**. These environments are temporary and will be removed after project evaluation.
 
 | | |
 |---|---|
-| **Status** | Dev is deployed and verified on AWS. Production deploys from a `v*` tag with manual approval. |
+| **Status** | v1.0.0 is deployed to production; dev auto-deploys from `main`. Evidence: [definition of done](docs/12-definition-of-done.md). |
 | **Region** | `ap-south-1` (Mumbai) |
 | **Cost** | Designed around free-tier allowances; not a guaranteed $0 bill. See [free-tier guardrails](docs/08-free-tier-guardrails.md). |
 | **Maintainer** | [@amit-cloudops-ai](https://github.com/amit-cloudops-ai) |
