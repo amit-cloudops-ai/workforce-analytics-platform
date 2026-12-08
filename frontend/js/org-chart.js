@@ -142,18 +142,14 @@ function focusNode(node) {
   if (!node || !svg || !zoom) return;
   const d3 = window.d3;
   const container = document.querySelector(".org-canvas-wrap");
-  const scale = 1;
-  const x = node.y + layoutOffset.x;
+  const x = node.y + layoutOffset.x + 97; // centre of the 194px card
   const y = node.x + layoutOffset.y;
-  const viewportWidth = container?.clientWidth || 900;
-  const viewportHeight = container?.clientHeight || 620;
-  const transform = d3.zoomIdentity
-    .translate(viewportWidth / 2 - x * scale, viewportHeight / 2 - y * scale)
-    .scale(scale);
-  svg.transition().duration(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250).call(zoom.transform, transform);
+  // Clear any pan or zoom, then let scrolling alone bring the card into view.
+  // Doing both moved it twice and left the canvas blank.
+  svg.call(zoom.transform, d3.zoomIdentity);
   if (container) {
-    container.scrollLeft = Math.max(0, x - viewportWidth / 2);
-    container.scrollTop = Math.max(0, y - viewportHeight / 2);
+    container.scrollLeft = Math.max(0, x - container.clientWidth / 2);
+    container.scrollTop = Math.max(0, y - container.clientHeight / 2);
   }
 }
 
