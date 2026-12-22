@@ -1,12 +1,10 @@
 resource "aws_dynamodb_table" "employees" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
-  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity enforces the approved 11/11 per-environment allocation; autoscaling is prohibited.
-  name           = "wfa-${var.environment}-employees"
-  billing_mode   = "PROVISIONED"
-  hash_key       = "employee_id"
-  read_capacity  = 3
-  write_capacity = 2
+  #checkov:skip=CKV2_AWS_16:On-demand (PAY_PER_REQUEST) scales automatically; autoscaling policies do not apply.
+  name         = "wfa-${var.environment}-employees"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "employee_id"
 
   attribute {
     name = "employee_id"
@@ -27,13 +25,11 @@ resource "aws_dynamodb_table" "employees" {
 resource "aws_dynamodb_table" "leave_records" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
-  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity enforces the approved 11/11 per-environment allocation; autoscaling is prohibited.
-  name           = "wfa-${var.environment}-leave-records"
-  billing_mode   = "PROVISIONED"
-  hash_key       = "employee_id"
-  range_key      = "leave_start"
-  read_capacity  = 2
-  write_capacity = 2
+  #checkov:skip=CKV2_AWS_16:On-demand (PAY_PER_REQUEST) scales automatically; autoscaling policies do not apply.
+  name         = "wfa-${var.environment}-leave-records"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "employee_id"
+  range_key    = "leave_start"
 
   attribute {
     name = "employee_id"
@@ -59,13 +55,11 @@ resource "aws_dynamodb_table" "leave_records" {
 resource "aws_dynamodb_table" "recruitment_events" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
-  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity enforces the approved 11/11 per-environment allocation; autoscaling is prohibited.
-  name           = "wfa-${var.environment}-recruitment-events"
-  billing_mode   = "PROVISIONED"
-  hash_key       = "month"
-  range_key      = "candidate_id"
-  read_capacity  = 2
-  write_capacity = 2
+  #checkov:skip=CKV2_AWS_16:On-demand (PAY_PER_REQUEST) scales automatically; autoscaling policies do not apply.
+  name         = "wfa-${var.environment}-recruitment-events"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "month"
+  range_key    = "candidate_id"
 
   attribute {
     name = "month"
@@ -91,13 +85,11 @@ resource "aws_dynamodb_table" "recruitment_events" {
 resource "aws_dynamodb_table" "analytics" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
-  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity enforces the approved 11/11 per-environment allocation; autoscaling is prohibited.
-  name           = "wfa-${var.environment}-analytics"
-  billing_mode   = "PROVISIONED"
-  hash_key       = "metric_name"
-  range_key      = "date"
-  read_capacity  = 2
-  write_capacity = 3
+  #checkov:skip=CKV2_AWS_16:On-demand (PAY_PER_REQUEST) scales automatically; autoscaling policies do not apply.
+  name         = "wfa-${var.environment}-analytics"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "metric_name"
+  range_key    = "date"
 
   attribute {
     name = "metric_name"
@@ -128,13 +120,11 @@ resource "aws_dynamodb_table" "analytics" {
 resource "aws_dynamodb_table" "attrition_risk" {
   #checkov:skip=CKV_AWS_28:docs/08 prohibits DynamoDB PITR and backups in the v1 cost design.
   #checkov:skip=CKV_AWS_119:docs/08 requires AWS-owned-key encryption; customer-managed KMS keys are prohibited for v1.
-  #checkov:skip=CKV2_AWS_16:Fixed provisioned capacity enforces the approved 11/11 per-environment allocation; autoscaling is prohibited.
-  name           = "wfa-${var.environment}-attrition-risk"
-  billing_mode   = "PROVISIONED"
-  hash_key       = "period"
-  range_key      = "employee_id"
-  read_capacity  = 2
-  write_capacity = 2
+  #checkov:skip=CKV2_AWS_16:On-demand (PAY_PER_REQUEST) scales automatically; autoscaling policies do not apply.
+  name         = "wfa-${var.environment}-attrition-risk"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "period"
+  range_key    = "employee_id"
 
   attribute {
     name = "period"

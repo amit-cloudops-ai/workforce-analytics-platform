@@ -36,6 +36,11 @@ except ImportError:  # Lambda packaging places handler and sibling modules at zi
     from metrics_leave import calculate_leave_utilisation
     from risk import score_active_employees
 
+try:  # X-Ray: patch boto3 before any client is created.
+    import services.shared.tracing  # noqa: F401
+except ImportError:
+    import shared.tracing  # noqa: F401
+
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 IST = ZoneInfo("Asia/Kolkata")

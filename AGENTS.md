@@ -34,8 +34,11 @@ When documents disagree, the higher one wins. Fix the lower one in the same PR.
 
 ## 3. Free-tier hard rules
 
-Never add: NAT Gateway, ALB/NLB, RDS/Aurora, WAF, Secrets Manager, custom KMS keys, VPC endpoints, Lambda in a VPC, DynamoDB on-demand mode, DynamoDB PITR, CloudWatch dashboards beyond 3, X-Ray, Cognito Plus tier, or any service not listed in `docs/08-free-tier-guardrails.md`.
-DynamoDB provisioned capacity across **all** tables and GSIs must stay at or below **25 RCU and 25 WCU** (budget table in `docs/03-data-model.md`).
+Never add: NAT Gateway, ALB/NLB, RDS/Aurora, WAF, Secrets Manager, custom KMS keys, VPC endpoints, Lambda in a VPC, DynamoDB PITR, CloudWatch dashboards beyond 3, Cognito Plus tier, or any service not listed in `docs/08-free-tier-guardrails.md`.
+
+**Revised in WFA-041 (production hardening sprint), approved by the repository owner on 2026-12-22:**
+- **X-Ray is allowed:** Active tracing on every Lambda (sprint requirement). The free tier covers 100k traces/month; at 5,000 users/day it costs about $1.13/month.
+- **DynamoDB uses on-demand (`PAY_PER_REQUEST`)**, not provisioned capacity. Provisioned 11 RCU/11 WCU per table would cost $7.03/month even at 10 users/day once the free tier ends (on-demand: $0.79), and it throttles under load. The 25 RCU / 25 WCU budget in `docs/03-data-model.md` is retired.
 
 ## 4. Code standards
 

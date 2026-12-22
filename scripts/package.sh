@@ -16,7 +16,8 @@ for dir in services/*/; do
   cp -r "$dir"/. "$tmp"/
   cp -r services/shared "$tmp"/shared
   if [[ -f "$dir/requirements.txt" ]]; then
-    pip install -q -r "$dir/requirements.txt" -t "$tmp"
+    # Lambda runs arm64/python3.12: fetch matching wheels regardless of build host.
+    pip install -q -r "$dir/requirements.txt" -t "$tmp" --platform manylinux2014_aarch64 --python-version 3.12 --implementation cp --only-binary=:all:
   fi
   # Fixed order, timestamps and permissions: identical source gives an identical zip.
   find "$tmp" -type d -name __pycache__ -prune -exec rm -rf {} +

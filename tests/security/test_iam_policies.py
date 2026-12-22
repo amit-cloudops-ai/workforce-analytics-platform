@@ -17,6 +17,7 @@ ALLOWED_SERVICES = {
     "cloudwatch",
     "sns",
     "iam",
+    "xray",
 }
 ALLOWED_STAR_SIDS = {
     "CallerIdentity",
@@ -29,6 +30,8 @@ ALLOWED_STAR_SIDS = {
     "LogGroupDescribe",
     "ApiAccessLogDelivery",
     "CognitoDomainRead",
+    # X-Ray PutTraceSegments/PutTelemetryRecords do not support resource-level ARNs.
+    "WriteXRayTraces",
 }
 EXPECTED_LAMBDA_ROLES = {
     (

@@ -54,14 +54,14 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
     for resource_name, contract in TABLES.items():
         block = resource_block(resource_name)
         assert f'wfa-${{var.environment}}-{contract["name"]}' in block
-        assert f'hash_key       = "{contract["hash_key"]}"' in block
+        assert re.search(rf'hash_key\s+=\s+"{contract["hash_key"]}"', block)
         if contract["range_key"]:
-            assert f'range_key      = "{contract["range_key"]}"' in block
+            assert re.search(rf'range_key\s+=\s+"{contract["range_key"]}"', block)
         else:
             assert "range_key" not in block
-        assert 'billing_mode   = "PROVISIONED"' in block
-        assert f'read_capacity  = {contract["read"]}' in block
-        assert f'write_capacity = {contract["write"]}' in block
+        # Sprint cost optimisation: on-demand billing, no provisioned capacity to throttle or pay for idle.
+        assert re.search(r'billing_mode\s+=\s+"PAY_PER_REQUEST"', block)
+        assert "read_capacity" not in block and "write_capacity" not in block
         attributes = set(re.findall(
             r'name\s*=\s*"([^"]+)"',
             "\n".join(re.findall(r'attribute\s*\{(.*?)\}', block, re.DOTALL)),
@@ -70,6 +70,7 @@ def test_module_defines_exact_five_tables_with_documented_keys_and_capacity() ->
         total_read += contract["read"]
         total_write += contract["write"]
 
+    # Former provisioned allocation (kept for the before/after cost comparison).
     assert (total_read, total_write) == (11, 11)
 
 

@@ -13,7 +13,7 @@ A $1 AWS Budget is an alert threshold, **not a hard spending cap**. Budget notif
 | Service | Intended usage | Required cost control |
 |---|---|---|
 | Lambda | Five small Python functions, arm64 | Verify current request and duration allowances; keep memory, timeout and invocation volume minimal |
-| DynamoDB | Five tables, provisioned capacity | Keep combined table capacity within the documented 25 RCU / 25 WCU design ceiling; verify current pricing |
+| DynamoDB | Five tables, on-demand (PAY_PER_REQUEST) since the production-hardening sprint | Pay per request; no idle capacity cost and no throttling at 2 RCU. Previous design: 11 RCU / 11 WCU provisioned per env |
 | API Gateway HTTP API | Six read-only routes | Verify current regional pricing and applicable allowance; enforce throttling |
 | S3 | Static site and Terraform state buckets | Keep storage and requests minimal; block public access; verify storage and request pricing |
 | CloudFront | One distribution | Verify current data-transfer and request allowances; use usage monitoring |
@@ -42,7 +42,7 @@ These resources and services are unconditionally prohibited by the v1 cost desig
 
 ## Common cost traps
 
-- DynamoDB tables created manually with on-demand capacity instead of the approved provisioned design.
+- DynamoDB tables created manually outside Terraform.
 - Excessive CloudWatch log ingestion, custom metrics, dashboards or high-resolution metrics.
 - CloudFront data transfer or request volume beyond the current allowance.
 - Public IPv4 addresses, NAT Gateways and other continuously billed networking resources.

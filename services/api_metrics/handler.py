@@ -18,6 +18,11 @@ except ImportError:
     from shared.auth import AuthorizationError, require_group
     from shared.http import error, ok
 
+try:  # X-Ray: patch boto3 before any client is created.
+    import services.shared.tracing  # noqa: F401
+except ImportError:
+    import shared.tracing  # noqa: F401
+
 LOGGER = logging.getLogger(__name__)
 DEPARTMENTS = (
     ("engineering", "Engineering"), ("product", "Product"),
