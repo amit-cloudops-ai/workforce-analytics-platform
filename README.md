@@ -1,8 +1,10 @@
 # Workforce Analytics & Org Intelligence Dashboard
 
+[![CI/CD](https://github.com/amit-cloudops-ai/workforce-analytics-platform/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/amit-cloudops-ai/workforce-analytics-platform/actions/workflows/ci-cd.yml)
+
 A serverless HR analytics platform on AWS. A daily job turns workforce records into metrics and a transparent attrition-risk score; a Cognito-protected dashboard shows headcount, leave, recruitment, risk, an interactive org chart and live system health. All infrastructure is Terraform, deployed by GitHub Actions through OIDC with no stored AWS keys.
 
-> **The AWS environments were removed on 2026-12-09 after the project evaluation.** The links that were here no longer work. The code, Terraform, tests and screenshots below are the record of the deployed system; `docs/16-dev-operations.md` explains how to rebuild it.
+> **Dev was redeployed on 2026-12-22 for the production-hardening sprint** (ap-south-1). Prod remains removed. `docs/16-dev-operations.md` explains how to rebuild or tear down an environment.
 
 All data is **synthetic**. 
 
@@ -73,3 +75,7 @@ First-time AWS setup: [bootstrap guide](docs/09-bootstrap-console-guide.md). Dai
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## Production hardening sprint
+
+Hardened for production in the [production-hardening sprint](https://github.com/amit-cloudops-ai/production-hardening-sprint): X-Ray tracing on every Lambda, least-privilege IAM (before/after in [`docs/iam/wfa.md`](https://github.com/amit-cloudops-ai/production-hardening-sprint/blob/main/docs/iam/wfa.md)), alarms on error rate > 5 % and P95 > 3 s feeding SNS email, a unified CloudWatch dashboard, a cost optimisation and an Artillery load test. Runbook: [`docs/runbooks/wfa.md`](https://github.com/amit-cloudops-ai/production-hardening-sprint/blob/main/docs/runbooks/wfa.md).

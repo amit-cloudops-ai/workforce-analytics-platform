@@ -10,6 +10,11 @@ from typing import Any
 
 import boto3
 
+try:  # X-Ray: patch boto3 before any client is created.
+    import services.shared.tracing  # noqa: F401
+except ImportError:
+    import shared.tracing  # noqa: F401
+
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 TTL_SECONDS = 7 * 24 * 60 * 60

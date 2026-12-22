@@ -1,0 +1,99 @@
+name: ci-cd
+
+# Build -> Test -> Deploy. A failing test stops the run before Deploy (deploy `needs: test`).
+# Deploy runs only for pushes to main; pull requests run Build and Test.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  API_URL: https://jidcfxl84k.execute-api.ap-south-1.amazonaws.com
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Package Lambda zips (deterministic, arm64 wheels)
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lambda-packages
+          path: build/*.zip
+          retention-days: 7
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check services data tests scripts
+      - name: Unit, contract, golden and IAM policy tests
+        run: pytest -q tests
+
+  deploy:
+    name: Deploy (dev)
+    needs: [build, test]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lambda-packages
+          path: build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Update Lambda code with the AWS CLI
+        run: |
+          set -euo pipefail
+          for zip in build/*.zip; do
+            name="$(basename "$zip" .zip)"
+            fn="wfa-dev-${name//_/-}"
+            echo "::group::$fn"
+            aws lambda update-function-code --function-name "$fn" --zip-file "fileb://$zip" \
+              --publish --query '[FunctionName,Version,CodeSha256]' --output text
+            aws lambda wait function-updated-v2 --function-name "$fn"
+            echo "::endgroup::"
+          done
+      - name: API health check
+        run: |
+          set -euo pipefail
+          # Anonymous calls must reach API Gateway and be rejected by the Cognito JWT authorizer.
+          for path in /system/health /metrics/headcount; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$API_URL$path")"
+            echo "$path -> $code"; [[ "$code" == "401" ]]
+          done
+          # The deploy role cannot invoke functions (least privilege); verify the update landed instead.
+          status="$(aws lambda get-function-configuration --function-name wfa-dev-api-metrics \
+            --query LastUpdateStatus --output text)"
+          echo "wfa-dev-api-metrics LastUpdateStatus=$status"; [[ "$status" == "Successful" ]]
+      - name: Summary
+        run: |
+          echo "### Deployed to dev (ap-south-1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit \`${GITHUB_SHA::7}\` — $(ls build/*.zip | wc -l) Lambda functions updated." >> "$GITHUB_STEP_SUMMARY"

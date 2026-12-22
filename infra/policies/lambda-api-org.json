@@ -33,6 +33,25 @@
           ]
         }
       }
+    },
+    {
+      "Sid": "WriteXRayTraces",
+      "Effect": "Allow",
+      "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-south-1",
+          "aws:PrincipalTag/Project": "workforce-analytics-platform",
+          "aws:PrincipalTag/Env": [
+            "dev",
+            "prod"
+          ]
+        }
+      }
     }
   ]
 }

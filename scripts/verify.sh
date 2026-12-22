@@ -12,7 +12,7 @@ step "Required files"
 required=(
   README.md AGENTS.md Makefile LICENSE .gitignore
   .github/CODEOWNERS .github/pull_request_template.md
-  .github/workflows/ci.yml .github/workflows/deploy.yml
+  .github/workflows/ci-cd.yml
   docs/00-project-charter.md docs/01-requirements.md docs/02-architecture.md
   docs/03-data-model.md docs/04-scoring.md docs/openapi.yaml
   docs/06-sdlc-roadmap.md docs/07-team-and-workstreams.md
